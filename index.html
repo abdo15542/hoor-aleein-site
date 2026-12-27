@@ -110,7 +110,7 @@ header.store{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);b
 .filter-btn:hover{border-color:var(--gold);color:var(--navy)}
 .filter-btn.active{background:var(--navy);border-color:var(--navy);color:#f3df9a}
 .result-count{margin-inline-start:auto;color:var(--muted);font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .18s,transform .18s}
 .card:hover{box-shadow:var(--shadow);transform:translateY(-3px)}
 .card-img{position:relative;aspect-ratio:1/1;background:#e9edf4;overflow:hidden}
@@ -466,7 +466,7 @@ footer p{margin:13px auto 0;max-width:36rem}
 @media(max-width:640px){.sort-wrap{width:100%}.sort-wrap select{flex:1}.backup-row{grid-template-columns:1fr}.status-pill{margin-inline-start:0}}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.card,.toast,.drawer,.overlay{transition:none}}
-@media(max-width:1020px){.grid{grid-template-columns:repeat(3,1fr)}.trust-in{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1020px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.trust-in{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:860px){
   .bottom-nav{display:block}
   .head-search{display:none}
@@ -494,7 +494,7 @@ footer p{margin:13px auto 0;max-width:36rem}
 }
 @media(max-width:640px){
   body{font-size:16px}
-  .grid{grid-template-columns:repeat(2,1fr);gap:13px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
   .card-body{padding:13px 14px 15px}
   .card-actions{grid-template-columns:1fr;gap:8px}
   .brand b{font-size:1.05rem}
@@ -593,9 +593,11 @@ html[data-theme="dark"] .hero-imgs figcaption{color:var(--navy)}
 @media(prefers-reduced-motion:reduce){.mic-btn.listening{animation:none}}
 /* ===== card controls BELOW the photo: nothing overlays the image ===== */
 .card:hover .card-img-btn img{transform:none}
-.card-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px 6px 3px;border-bottom:1px solid var(--line);background:var(--surface)}
-.card-tools .card-tool{position:static;width:auto;height:auto;min-height:48px;border:none;border-radius:12px;background:transparent;padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--navy);font-family:inherit;font-size:.7rem;font-weight:800;line-height:1.25}
-.card-tools .card-tool svg{width:19px;height:19px}
+.card-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:5px 2px 3px;border-bottom:1px solid var(--line);background:var(--surface);width:100%;max-width:100%}
+.card-tools .card-tool{position:static;width:100%;min-width:0;max-width:100%;height:auto;min-height:48px;border:none;border-radius:12px;background:transparent;padding:5px 1px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--navy);font-family:inherit;font-size:.66rem;font-weight:800;line-height:1.25;overflow:hidden}
+.card-tools .card-tool span{display:block;max-width:100%;white-space:nowrap}
+.card-tools .card-tool svg{width:18px;height:18px}
+@media(max-width:640px){.card-tools .card-tool{font-size:.6rem}.card-tools .card-tool svg{width:17px;height:17px}}
 .card-tools .card-tool:hover{background:#eef1f7;color:var(--gold-dark)}
 .card-tools .fav-btn.on{color:var(--red)}
 .card-tools .compare-btn.on{background:var(--navy);color:#f3df9a}
