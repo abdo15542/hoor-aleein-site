@@ -591,6 +591,20 @@ html[data-theme="dark"] .cn-cont{background:var(--surface);color:var(--ink)}
 html[data-theme="dark"] .hero-imgs figure{background:var(--surface)}
 html[data-theme="dark"] .hero-imgs figcaption{color:var(--navy)}
 @media(prefers-reduced-motion:reduce){.mic-btn.listening{animation:none}}
+/* ===== card controls BELOW the photo: nothing overlays the image ===== */
+.card:hover .card-img-btn img{transform:none}
+.card-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px 6px 3px;border-bottom:1px solid var(--line);background:var(--surface)}
+.card-tools .card-tool{position:static;width:auto;height:auto;min-height:48px;border:none;border-radius:12px;background:transparent;padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--navy);font-family:inherit;font-size:.7rem;font-weight:800;line-height:1.25}
+.card-tools .card-tool svg{width:19px;height:19px}
+.card-tools .card-tool:hover{background:#eef1f7;color:var(--gold-dark)}
+.card-tools .fav-btn.on{color:var(--red)}
+.card-tools .compare-btn.on{background:var(--navy);color:#f3df9a}
+.card-tools .detail-tool{color:var(--gold-dark)}
+.card-cat-inline{align-self:flex-start;background:rgba(201,162,39,.16);color:var(--gold-dark);font-weight:900;font-size:.78rem;border-radius:999px;padding:2px 12px;margin-bottom:5px}
+html[data-theme="dark"] .card-tools .card-tool:hover{background:#1d294d}
+html[data-theme="dark"] .card-tools .compare-btn.on{background:var(--gold);color:#241a02}
+/* detail page: zoom hint as a bar under the photo, not over it */
+.zoom-chip{position:static;display:flex;justify-content:center;border-radius:0;padding:9px 14px;background:#0d1730}
 </style>
 </head>
 <body id="top">
@@ -1237,13 +1251,14 @@ function renderProducts(){
     if(activeFilter==="fav" && !favorites[p.id]) return;
     if(!matchesQuery(p,searchQuery)) return;
     shown++;
-    html+='<article class="card"><div class="card-img"><button class="card-img-btn" data-detail="'+p.id+'" aria-label="عرض تفاصيل '+esc(p.name)+'"><img src="'+p.img+'" alt="'+esc(p.name+" — "+p.color)+'" width="1200" height="1200" loading="eager" decoding="async"></button>'
-      +'<span class="card-cat">'+esc(p.catName)+'</span>'
-      +'<span class="detail-hint">'+ICON.eye+' اضغط للتفاصيل</span>'
-      +'<button class="fav-btn'+(favorites[p.id]?" on":"")+'" data-fav="'+p.id+'" aria-label="المفضلة: '+esc(p.name)+'" aria-pressed="'+!!favorites[p.id]+'">'+ICON.heart+'</button>'
-      +'<button class="share-btn" data-share="'+p.id+'" aria-label="مشاركة '+esc(p.name)+'">'+ICON.share+'</button>'
-      +'<button class="compare-btn'+(compareList.indexOf(p.id)!==-1?" on":"")+'" data-compare="'+p.id+'" aria-label="قارن '+esc(p.name)+' بمنتج آخر" aria-pressed="'+(compareList.indexOf(p.id)!==-1)+'">'+ICON.scale+'</button></div>'
-      +'<div class="card-body"><h3><button class="title-btn" data-detail="'+p.id+'">'+esc(p.name)+'</button></h3><span class="card-color">'+esc(p.color)+'</span>'
+    html+='<article class="card"><div class="card-img"><button class="card-img-btn" data-detail="'+p.id+'" aria-label="عرض تفاصيل '+esc(p.name)+'"><img src="'+p.img+'" alt="'+esc(p.name+" — "+p.color)+'" width="1200" height="1200" loading="eager" decoding="async"></button></div>'
+      +'<div class="card-tools">'
+      +'<button class="card-tool detail-tool" data-detail="'+p.id+'" aria-label="عرض تفاصيل '+esc(p.name)+'">'+ICON.eye+'<span>التفاصيل</span></button>'
+      +'<button class="card-tool fav-btn'+(favorites[p.id]?" on":"")+'" data-fav="'+p.id+'" aria-label="المفضلة: '+esc(p.name)+'" aria-pressed="'+!!favorites[p.id]+'">'+ICON.heart+'<span>المفضلة</span></button>'
+      +'<button class="card-tool share-btn" data-share="'+p.id+'" aria-label="مشاركة '+esc(p.name)+'">'+ICON.share+'<span>مشاركة</span></button>'
+      +'<button class="card-tool compare-btn'+(compareList.indexOf(p.id)!==-1?" on":"")+'" data-compare="'+p.id+'" aria-label="قارن '+esc(p.name)+' بمنتج آخر" aria-pressed="'+(compareList.indexOf(p.id)!==-1)+'">'+ICON.scale+'<span>مقارنة</span></button>'
+      +'</div>'
+      +'<div class="card-body"><span class="card-cat-inline">قسم '+esc(p.catName)+'</span><h3><button class="title-btn" data-detail="'+p.id+'">'+esc(p.name)+'</button></h3><span class="card-color">'+esc(p.color)+'</span>'
       +'<span class="card-price">'+ICON.tag+' السعر يُؤكد عند الطلب</span>'
       +'<div class="card-actions"><button class="add-btn" data-add="'+p.id+'">'+ICON.cart+' أضف للسلة</button>'
       +'<button class="buy-btn" data-buy="'+p.id+'">'+ICON.bolt+' اشترِ الآن</button></div></div></article>';
