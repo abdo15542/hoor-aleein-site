@@ -1024,6 +1024,36 @@ html[data-theme="dark"] .sc-size{background:var(--gold);color:#241a02}
   .sc-size{margin-inline-start:0}
 }
 @media(prefers-reduced-motion:reduce){.fam-tab,.occ-thumbs button{transition:none}}
+
+/* ===== v22 cart window: fixed full-screen, ONE inner scroll, fixed compact footer =====
+   Root cause of the overlap/jumping: the footer carried the coupon box, totals,
+   four tool buttons and both actions, so it squeezed the item list; and only
+   <body> got overflow:hidden, so the page behind kept scrolling (collapsing the
+   phone browser bar and resizing the drawer). Now: coupon+tools live inside the
+   single scrolling area, the footer is compact and never shrinks, and the
+   background is locked on <html> too (see the scroll-lock observer in JS). */
+html{scrollbar-gutter:stable}
+html.scroll-locked,html.scroll-locked body{overflow:hidden;overscroll-behavior:none}
+.overlay{touch-action:none;overscroll-behavior:none}
+.drawer{height:100vh;height:100dvh;max-height:100dvh;background:var(--surface);overscroll-behavior:contain;transition:transform .28s ease,visibility 0s linear .28s}
+.drawer.open{transition:transform .28s ease,visibility 0s}
+.drawer-head{flex:0 0 auto;position:relative;z-index:2;background:var(--surface);touch-action:none;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 14px}
+.drawer-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable;padding:6px 20px 20px}
+.drawer-foot{flex:0 0 auto;position:relative;z-index:2;background:var(--surface);touch-action:none;box-shadow:0 -10px 28px rgba(9,14,30,.10);padding:14px 20px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.drawer-foot .btn{margin-top:10px}
+.drawer-foot .total-row.grand{margin-top:0;border-top:none;padding-top:0;flex-wrap:wrap}
+.cart-extras{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.cart-item{align-items:flex-start;min-width:0}
+.cart-item img{aspect-ratio:1/1}
+.cart-item b,.cart-item small{overflow-wrap:anywhere;line-height:1.55}
+.ci-row{flex-wrap:wrap}
+.sheet,.detail-sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.cart-open .toast{bottom:auto;top:calc(78px + env(safe-area-inset-top,0px))}
+@media(max-width:860px){
+  .drawer{inset:0;width:100%;max-width:none}
+  .drawer-head,.drawer-body,.drawer-foot{padding-inline:16px}
+}
+@media(prefers-reduced-motion:reduce){.drawer,.drawer.open{transition:none}}
 </style>
 </head>
 <body id="top">
@@ -2024,6 +2054,7 @@ function addToCart(id,buyNow,qty){
 }
 function renderCart(){
   var body=$("cartBody"), foot=$("cartFoot"), ids=Object.keys(cart);
+  var keepTop=body.scrollTop; /* re-rendering must not make the list jump */
   if(!ids.length){
     body.innerHTML='<div class="cart-empty">'+ICON.cart+'<br>سلتك فارغة<br><small>أضف منتجات من المتجر لتبدأ الشراء</small></div>';
     foot.innerHTML='<button class="btn btn-gold" id="emptyGoShop">تصفح المنتجات</button>';
@@ -2038,14 +2069,15 @@ function renderCart(){
       +'<div class="ci-row"><span class="qty"><button data-dec="'+id+'" aria-label="إنقاص الكمية">−</button><span>'+cart[id]+'</span>'
       +'<button data-inc="'+id+'" aria-label="زيادة الكمية">+</button></span>'
       +'<button class="ci-del" data-del="'+id+'">'+ICON.trash+' حذف</button></div></div></div>';
-  }).join("");
-  foot.innerHTML=couponHTML("cart")
-    +'<div class="total-row" style="margin-top:12px"><span>عدد القطع</span><span>'+cartCount()+' قطعة</span></div>'
-    +'<div class="total-row grand"><span>المجموع</span><b>السعر يُؤكد عند الطلب</b></div>'
+  }).join("")
+    /* coupon + tools scroll WITH the items: the footer stays compact and fixed */
+    +'<div class="cart-extras">'+couponHTML("cart")
     +'<div class="cart-tools"><button id="saveCartBtn">'+ICON.save+' حفظ السلة</button><button id="shareCartBtn">'+ICON.share+' مشاركة السلة</button>'
-    +'<button id="familyCartBtn">'+ICON.users+' سلة العائلة</button><button id="giftCartBtn">'+ICON.gift+' إهداء هذه السلة</button></div>'
+    +'<button id="familyCartBtn">'+ICON.users+' سلة العائلة</button><button id="giftCartBtn">'+ICON.gift+' إهداء هذه السلة</button></div></div>';
+  foot.innerHTML='<div class="total-row grand"><span>المجموع ('+cartCount()+' قطعة)</span><b>السعر يُؤكد عند الطلب</b></div>'
     +'<button class="btn btn-gold" id="goCheckout">إتمام الشراء</button>'
     +'<button class="continue-link" id="continueShop">متابعة التسوق</button>';
+  body.scrollTop=keepTop;
   body.querySelectorAll("[data-inc]").forEach(function(b){ b.addEventListener("click",function(){ cart[b.getAttribute("data-inc")]++; updateBadges(); renderCart(); }); });
   body.querySelectorAll("[data-dec]").forEach(function(b){ b.addEventListener("click",function(){
     var id=b.getAttribute("data-dec"); cart[id]--; if(cart[id]<=0) delete cart[id]; updateBadges(); renderCart();
@@ -2061,12 +2093,28 @@ function renderCart(){
   $("goCheckout").addEventListener("click",function(){ closeCart(); openCheckout(); });
   $("continueShop").addEventListener("click",closeCart);
 }
-function openCart(){ renderCart(); $("cartDrawer").classList.add("open"); $("cartDrawer").setAttribute("aria-hidden","false"); $("overlay").classList.add("show"); document.body.style.overflow="hidden"; }
+function openCart(){ renderCart(); $("cartDrawer").classList.add("open"); $("cartDrawer").setAttribute("aria-hidden","false"); $("overlay").classList.add("show"); document.body.style.overflow="hidden"; $("cartBody").scrollTop=0; }
 function closeCart(){ $("cartDrawer").classList.remove("open"); $("cartDrawer").setAttribute("aria-hidden","true"); $("overlay").classList.remove("show"); document.body.style.overflow=""; }
 $("cartBtn").addEventListener("click",openCart);
 $("bnCart").addEventListener("click",openCart);
 $("closeCart").addEventListener("click",closeCart);
 $("overlay").addEventListener("click",closeCart);
+/* Background scroll lock for EVERY window (cart, checkout, sheets, lightbox):
+   locking only <body> let the page behind move on phones. This watches the
+   open/close classes, so no window can forget to lock or unlock. */
+(function(){
+  function syncScrollLock(){
+    var any=document.querySelector(".drawer.open,.sheet.open,.detail-sheet.open,.lightbox.open");
+    document.documentElement.classList.toggle("scroll-locked",!!any);
+    document.body.classList.toggle("cart-open",$("cartDrawer").classList.contains("open"));
+    document.body.style.overflow=any?"hidden":"";
+  }
+  var mo=new MutationObserver(syncScrollLock);
+  document.querySelectorAll(".drawer,.sheet,.detail-sheet,.lightbox").forEach(function(el){
+    mo.observe(el,{attributes:true,attributeFilter:["class"]});
+  });
+  syncScrollLock();
+})();
 
 function couponHTML(where){
   if(couponCode){
