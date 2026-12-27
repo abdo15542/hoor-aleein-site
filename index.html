@@ -931,6 +931,99 @@ img{height:auto}
   .asst-actions button{font-size:.88rem;padding-inline:3px}
 }
 html[data-theme="dark"] .asst-card{background:#e9e2d2}
+
+/* ===== v21 family corner: occasions / growth / prep list / size card ===== */
+.family-sec{background:linear-gradient(180deg,var(--bg),var(--surface));border-block:1px solid var(--line)}
+.fam-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fam-tab{border:1.5px solid var(--line);background:var(--surface);color:var(--navy);border-radius:16px;font-family:inherit;font-weight:900;font-size:.98rem;line-height:1.45;padding:12px 8px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
+.fam-tab svg{width:21px;height:21px;color:var(--gold-dark)}
+.fam-tab span{max-width:100%;overflow-wrap:anywhere}
+.fam-tab.on{background:var(--navy);border-color:var(--navy);color:#f3df9a}
+.fam-tab.on svg{color:var(--gold2)}
+html[data-theme="dark"] .fam-tab.on{background:var(--gold);border-color:var(--gold);color:#241a02}
+html[data-theme="dark"] .fam-tab.on svg{color:#241a02}
+.fam-panel{margin-top:20px}
+.fam-note{color:var(--muted);font-weight:700;margin:16px 0 0}
+.occ-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.occ-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.occ-card.nearest{border:2px solid var(--gold)}
+.occ-top{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.occ-top h3{font-family:"Amiri",serif;font-size:1.45rem;line-height:1.35}
+.occ-near-tag{background:var(--gold);color:#241a02;border-radius:999px;padding:2px 13px;font-size:.78rem;font-weight:900;margin-inline-start:auto}
+.occ-days{display:flex;align-items:baseline;gap:9px;margin-top:8px;flex-wrap:wrap}
+.occ-days b{font-family:"Amiri",serif;font-size:3rem;line-height:1;color:var(--gold-dark)}
+.occ-days span{font-weight:900;color:var(--navy);font-size:1.05rem}
+.occ-date{color:var(--muted);font-weight:800;display:block;line-height:1.7}
+.occ-desc{color:var(--muted);font-weight:700;margin:7px 0 0}
+.occ-thumbs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.occ-thumbs button{padding:0;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#f6f1e7;cursor:pointer;font-family:inherit;min-width:0}
+html[data-theme="dark"] .occ-thumbs button{background:#e9e2d2}
+.occ-thumbs img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;object-position:center;display:block}
+.occ-thumbs span{display:block;background:var(--surface);color:var(--navy);font-weight:900;font-size:.82rem;line-height:1.45;padding:7px 6px}
+.fam-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fam-actions .btn{flex:1 1 150px;padding:11px 14px;min-height:48px}
+.btn-outline-navy{background:transparent;border-color:var(--navy);color:var(--navy)}
+html[data-theme="dark"] .btn-outline-navy{border-color:var(--gold);color:var(--gold2)}
+.fam-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.fam-card h3{font-size:1.22rem;margin-bottom:6px}
+.fam-card p{color:var(--muted);font-weight:700;margin:0}
+.child-pick{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.child-pick button{border:1.5px solid var(--line);background:var(--bg);color:var(--navy);border-radius:999px;font-family:inherit;font-weight:900;padding:9px 18px;min-height:46px}
+.child-pick button.on{background:var(--navy);border-color:var(--navy);color:#f3df9a}
+html[data-theme="dark"] .child-pick button.on{background:var(--gold);border-color:var(--gold);color:#241a02}
+.growth-form{display:grid;grid-template-columns:1fr 1fr auto;gap:11px;align-items:end;margin-top:6px}
+.growth-form .field label,.fam-field label{font-weight:900;color:var(--navy);display:block;margin-bottom:6px}
+.growth-form input,.growth-form select,.fam-field input,.fam-field select{width:100%;font-family:inherit;font-size:1rem;font-weight:700;padding:12px 14px;border:1.5px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);min-height:52px;min-width:0}
+html[data-theme="dark"] .growth-form input,html[data-theme="dark"] .growth-form select,html[data-theme="dark"] .fam-field input,html[data-theme="dark"] .fam-field select{background:#0f1730;color:var(--ink)}
+.growth-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:17px}
+.gstat{border:1.5px solid var(--gold);background:#fdf8e7;border-radius:16px;padding:13px 14px;text-align:center;min-width:0}
+html[data-theme="dark"] .gstat{background:#2a2410}
+.gstat small{display:block;color:var(--muted);font-weight:900;line-height:1.5}
+.gstat b{display:block;color:var(--navy);font-size:1.18rem;line-height:1.5;overflow-wrap:anywhere}
+.growth-chart{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:12px 8px 6px}
+.growth-chart svg{width:100%;height:auto;display:block}
+.growth-list{margin-top:14px;display:grid;gap:8px}
+.growth-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:13px;padding:9px 13px;background:var(--bg);font-weight:800;color:var(--navy)}
+.growth-row small{color:var(--muted);font-weight:700}
+.growth-row button{margin-inline-start:auto;background:none;border:none;color:var(--red);font-family:inherit;font-weight:900;min-height:40px;padding:4px 8px}
+.prep-head{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.prep-ring{width:74px;height:74px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;font-weight:900;color:var(--navy);font-size:1.02rem}
+.prep-ring i{width:56px;height:56px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-style:normal}
+.prep-items{margin-top:15px;display:grid;gap:9px}
+.prep-item{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:15px;padding:10px 13px;background:var(--bg);min-width:0}
+.prep-toggle{width:44px;height:44px;min-height:44px;flex:0 0 auto;border-radius:50%;border:2px solid var(--gold);background:var(--surface);color:transparent;display:grid;place-items:center;padding:0}
+.prep-toggle svg{width:20px;height:20px}
+.prep-item.done .prep-toggle{background:var(--gold);color:#241a02}
+.prep-item .prep-label{flex:1;min-width:0;font-weight:900;color:var(--navy);line-height:1.55;overflow-wrap:anywhere}
+.prep-item.done .prep-label{color:var(--muted);text-decoration:line-through}
+.prep-shop{flex:0 0 auto;border:1.5px solid var(--gold);background:#fdf8e7;color:var(--gold-dark);border-radius:999px;font-family:inherit;font-weight:900;padding:7px 14px;min-height:42px}
+html[data-theme="dark"] .prep-shop{background:#2a2410}
+.prep-del{flex:0 0 auto;background:none;border:none;color:var(--red);font-family:inherit;font-weight:900;min-height:42px;padding:4px 6px}
+.prep-add{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:15px}
+.size-card{background:linear-gradient(160deg,#fdf8e7,var(--surface));border:2px solid var(--gold);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+html[data-theme="dark"] .size-card{background:linear-gradient(160deg,#2a2410,var(--surface))}
+.size-card h3{font-family:"Amiri",serif;font-size:1.55rem;text-align:center}
+.size-card .sc-sub{text-align:center;color:var(--muted);font-weight:800;margin:2px 0 16px}
+.sc-row{display:flex;align-items:center;gap:13px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin-bottom:11px}
+.sc-row .tic{border-radius:50%;font-family:"Amiri",serif;font-size:1.25rem;font-weight:700}
+.sc-row b{color:var(--navy);display:block;line-height:1.5}
+.sc-row small{color:var(--muted);font-weight:800;display:block;line-height:1.65}
+.sc-size{margin-inline-start:auto;background:var(--navy);color:#f3df9a;border-radius:14px;padding:8px 16px;text-align:center;font-weight:900;line-height:1.5}
+html[data-theme="dark"] .sc-size{background:var(--gold);color:#241a02}
+.sc-size small{color:inherit;opacity:.85}
+@media(max-width:760px){
+  .fam-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .occ-grid{grid-template-columns:minmax(0,1fr)}
+  .growth-stats{grid-template-columns:minmax(0,1fr)}
+  .growth-form{grid-template-columns:1fr 1fr}
+  .growth-form .btn{grid-column:1/-1}
+  .fam-card,.occ-card,.size-card{padding:16px}
+  .occ-days b{font-size:2.5rem}
+  .prep-add{grid-template-columns:minmax(0,1fr)}
+  .prep-add .btn{width:100%}
+  .sc-size{margin-inline-start:0}
+}
+@media(prefers-reduced-motion:reduce){.fam-tab,.occ-thumbs button{transition:none}}
 </style>
 </head>
 <body id="top">
@@ -988,6 +1081,7 @@ html[data-theme="dark"] .asst-card{background:#e9e2d2}
       <button class="cat-link cat-more" id="assistantLink" type="button" style="background:none;border:none;font-family:inherit;cursor:pointer">مساعد اختيار القطعة</button>
       <a class="cat-link" href="#sibling">طقم الإخوة</a>
       <a class="cat-link" href="#week">مخطط الأسبوع</a>
+      <a class="cat-link" href="#familyCorner">ركن العائلة</a>
       <button class="cat-link" id="reserveLink" type="button" style="background:none;border:none;font-family:inherit;cursor:pointer">حجز قطعة</button>
       <button class="cat-link" id="fontLink" type="button" style="background:none;border:none;font-family:inherit;cursor:pointer" aria-label="تكبير حجم الخط">حجم الخط: عادي</button>
     </div>
@@ -1118,6 +1212,17 @@ html[data-theme="dark"] .asst-card{background:#e9e2d2}
       <p>رتّب لبس طفلك من السبت إلى الجمعة مرة واحدة، وارتاح كل صباح. اضغط أي يوم واختر قطعته، أو دعنا نوزّع الأسبوع عنك.</p>
     </div>
     <div id="weekBox"></div>
+  </div>
+</section>
+
+
+<section class="family-sec" id="familyCorner">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>ركن <span class="gold">العائلة</span></h2>
+      <p>أدوات جديدة تجهّز عائلتك قبل المناسبة: عدّاد رمضان والعيدين، متتبّع نمو طفلك ومقاسه القادم، قائمة تجهيز لكل مناسبة، وبطاقة مقاسات العائلة في جيبك.</p>
+    </div>
+    <div id="familyCornerBox"></div>
   </div>
 </section>
 
@@ -1400,6 +1505,7 @@ html[data-theme="dark"] .asst-card{background:#e9e2d2}
       <button class="quick-btn" id="accWeek"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/></svg>مخطط الأسبوع<small>إطلالة كل يوم</small></button>
       <button class="quick-btn" id="accReserve"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>حجوزاتي<small id="accReserveCount">حجز 24 ساعة</small></button>
       <button class="quick-btn" id="accTrack"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8M8.5 11h5M11 8.5v5"/></svg>تتبع طلب<small>برقم الطلب</small></button>
+      <button class="quick-btn" id="accFamilyCorner"><svg class="ic" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>ركن العائلة<small>مناسبات ونمو ومقاسات</small></button>
     </div>
 
     <div class="form-sec"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c.8-3.2 3-4.8 6-4.8s5.2 1.6 6 4.8M16 5.6a3.2 3.2 0 0 1 0 5.9M17.8 15.5c1.7.7 2.8 2.2 3.2 4.5"/></svg> ملفات أطفالي</div>
@@ -1728,6 +1834,7 @@ var giftProductId=null, returnOrderRef="", famPreviewData=null;
 var lastOrderRef="";
 var reservations=[], weekPlan=[null,null,null,null,null,null,null];
 var siblingSet={boy:"boys-jacket-grey",girl:"girls-dress-red",boySize:"",girlSize:""};
+var growth=[], prepState={};
 function productById(id){ for(var i=0;i<PRODUCTS.length;i++) if(PRODUCTS[i].id===id) return PRODUCTS[i]; return null; }
 function cartCount(){ var n=0; for(var k in cart) n+=cart[k]; return n; }
 function updateBadges(){
@@ -2544,7 +2651,7 @@ function cleanStr(v,max){ return typeof v==="string"?v.slice(0,max||300):""; }
 function sanitizeData(data){
   if(!data || typeof data!=="object") return null;
   var out={profile:{name:"",phone:""},addresses:[],orders:[],favorites:[],cart:{},recent:[],coupon:"",sizeNotes:{},compare:[],savedCarts:[],sizeAlerts:[],theme:"light",
-    giftDraft:{enabled:false,to:"",from:"",msg:"",occasion:"بدون مناسبة"},familyCarts:[],notifications:[],returnRequests:[],familyOrderName:"",familyContributors:[],children:[],fontScale:1,scheduleDraft:{method:"pickup",slot:"أقرب وقت ممكن",date:""},reservations:[],weekPlan:[null,null,null,null,null,null,null],siblingSet:{boy:"boys-jacket-grey",girl:"girls-dress-red",boySize:"",girlSize:""}};
+    giftDraft:{enabled:false,to:"",from:"",msg:"",occasion:"بدون مناسبة"},familyCarts:[],notifications:[],returnRequests:[],familyOrderName:"",familyContributors:[],children:[],fontScale:1,scheduleDraft:{method:"pickup",slot:"أقرب وقت ممكن",date:""},reservations:[],weekPlan:[null,null,null,null,null,null,null],siblingSet:{boy:"boys-jacket-grey",girl:"girls-dress-red",boySize:"",girlSize:""},growth:[],prepState:{}};
   if(data.profile && typeof data.profile==="object"){
     out.profile={name:cleanStr(data.profile.name,80),phone:cleanStr(data.profile.phone,25)};
   }
@@ -2632,8 +2739,8 @@ function sanitizeData(data){
     });
   }
   if(Array.isArray(data.children)){
-    out.children=data.children.slice(0,12).filter(function(c){return c&&typeof c==="object"&&cleanStr(c.name,60);}).map(function(c){
-      return {name:cleanStr(c.name,60),cat:c.cat==="girls"?"girls":"boys",
+    out.children=data.children.slice(0,12).filter(function(c){return c&&typeof c==="object"&&cleanStr(c.name,60);}).map(function(c,ci){
+      return {id:cleanStr(c.id,40)||("legacy-"+ci),name:cleanStr(c.name,60),cat:c.cat==="girls"?"girls":"boys",
         age:Math.max(1,Math.min(16,parseInt(c.age,10)||5)),color:cleanStr(c.color,40),
         date:/^\d{4}-\d{2}-\d{2}$/.test(cleanStr(c.date,10))?cleanStr(c.date,10):""};
     });
@@ -2663,6 +2770,22 @@ function sanitizeData(data){
     out.siblingSet={boy:(sb&&sb.cat==="boys")?sb.id:"boys-jacket-grey",girl:(sg&&sg.cat==="girls")?sg.id:"girls-dress-red",
       boySize:cleanStr(data.siblingSet.boySize,60),girlSize:cleanStr(data.siblingSet.girlSize,60)};
   }
+  if(Array.isArray(data.growth)){
+    out.growth=data.growth.slice(0,240).filter(function(g){return g&&typeof g==="object"&&cleanStr(g.childId,40)&&/^\d{4}-\d{2}-\d{2}$/.test(cleanStr(g.date,10));}).map(function(g){
+      return {childId:cleanStr(g.childId,40),date:cleanStr(g.date,10),height:Math.max(60,Math.min(190,parseFloat(g.height)||0))};
+    }).filter(function(g){return g.height>=60;});
+  }
+  if(data.prepState && typeof data.prepState==="object" && !Array.isArray(data.prepState)){
+    Object.keys(data.prepState).slice(0,60).forEach(function(k){
+      var v=data.prepState[k];
+      if(!v||typeof v!=="object") return;
+      var done={};
+      if(v.done&&typeof v.done==="object") Object.keys(v.done).slice(0,80).forEach(function(dk){ if(v.done[dk]) done[cleanStr(dk,80)]=true; });
+      var custom=(Array.isArray(v.custom)?v.custom:[]).slice(0,30).filter(function(c){return c&&typeof c==="object"&&cleanStr(c.label,90);})
+        .map(function(c){ return {id:cleanStr(c.id,40)||("x"+Math.random().toString(36).slice(2,8)),label:cleanStr(c.label,90)}; });
+      out.prepState[cleanStr(k,80)]={done:done,custom:custom};
+    });
+  }
   if(data.sizeNotes && typeof data.sizeNotes==="object"){
     Object.keys(data.sizeNotes).slice(0,50).forEach(function(id){
       if(productById(id)) out.sizeNotes[id]=cleanStr(data.sizeNotes[id],60);
@@ -2679,6 +2802,7 @@ function applyData(clean){
   returnRequests=clean.returnRequests||[]; familyOrderName=clean.familyOrderName||""; familyContributors=clean.familyContributors||[];
   children=clean.children||[]; fontScale=clean.fontScale||1; scheduleDraft=clean.scheduleDraft||scheduleDraft;
   reservations=clean.reservations||[]; weekPlan=clean.weekPlan||weekPlan; siblingSet=clean.siblingSet||siblingSet;
+  growth=clean.growth||[]; prepState=clean.prepState||{};
 }
 var persistReady=false;
 function persist(){
@@ -2689,7 +2813,7 @@ function persist(){
       cart:cart,recent:recent,coupon:couponCode,sizeNotes:(typeof sizeNotes!=="undefined"?sizeNotes:{}),compare:compareList,savedCarts:savedCarts,sizeAlerts:sizeAlerts,theme:theme,
       giftDraft:giftDraft,familyCarts:familyCarts,notifications:notifications,returnRequests:returnRequests,
       familyOrderName:familyOrderName,familyContributors:familyContributors,children:children,fontScale:fontScale,scheduleDraft:scheduleDraft,
-      reservations:reservations,weekPlan:weekPlan,siblingSet:siblingSet
+      reservations:reservations,weekPlan:weekPlan,siblingSet:siblingSet,growth:growth,prepState:prepState
     }));
   }catch(e){}
 }
@@ -2707,7 +2831,7 @@ $("exportBackup").addEventListener("click",function(){
     profile:profile,addresses:addresses,orders:orders,favorites:Object.keys(favorites),
     cart:cart,recent:recent,coupon:couponCode,sizeNotes:sizeNotes,compare:compareList,savedCarts:savedCarts,sizeAlerts:sizeAlerts,theme:theme,
     giftDraft:giftDraft,familyCarts:familyCarts,notifications:notifications,returnRequests:returnRequests,
-    familyOrderName:familyOrderName,familyContributors:familyContributors,children:children,fontScale:fontScale,scheduleDraft:scheduleDraft,reservations:reservations,weekPlan:weekPlan,siblingSet:siblingSet};
+    familyOrderName:familyOrderName,familyContributors:familyContributors,children:children,fontScale:fontScale,scheduleDraft:scheduleDraft,reservations:reservations,weekPlan:weekPlan,siblingSet:siblingSet,growth:growth,prepState:prepState};
   downloadText("حور-العين-نسخة-بياناتي.json",JSON.stringify(data,null,2),"application/json;charset=utf-8");
   toast("✓ نُزّلت نسخة بياناتك وطلباتك");
 });
@@ -2722,7 +2846,7 @@ $("importBackup").addEventListener("change",function(e){
       var clean=sanitizeData(data);
       if(!clean) throw new Error("bad file");
       applyData(clean);
-      applyTheme(); applyFontScale(); updateBadges(); renderProducts(); renderCart(); renderRecent(); renderAccount(); renderCompareTray(); renderQuickReorder(); renderNotifyBadge(); renderGiftBox(); renderScheduleBox(); renderSibling(); renderWeek(); renderReservations();
+      applyTheme(); applyFontScale(); updateBadges(); renderProducts(); renderCart(); renderRecent(); renderAccount(); renderCompareTray(); renderQuickReorder(); renderNotifyBadge(); renderGiftBox(); renderScheduleBox(); renderSibling(); renderWeek(); renderReservations(); renderFamilyCorner();
       toast("✓ استُعيدت بياناتك وطلباتك بنجاح");
     }catch(err){ toast("هذا الملف ليس نسخة صحيحة من بيانات المتجر"); }
     e.target.value="";
@@ -3784,18 +3908,19 @@ function renderChildren(){
   });
   box.querySelectorAll("[data-child-delete]").forEach(function(b){
     b.addEventListener("click",function(){
-      children.splice(parseInt(b.getAttribute("data-child-delete"),10),1);
-      persist(); renderChildren(); toast("حُذف ملف الطفل");
+      var removed=children.splice(parseInt(b.getAttribute("data-child-delete"),10),1)[0];
+      if(removed&&removed.id) growth=growth.filter(function(g){ return g.childId!==removed.id; });
+      persist(); renderChildren(); if(typeof renderFamilyCorner==="function") renderFamilyCorner(); toast("حُذف ملف الطفل");
     });
   });
 }
 $("saveChild").addEventListener("click",function(){
   var name=$("childName").value.trim();
   if(name.length<2){ toast("اكتب اسم الطفل"); $("childName").focus(); return; }
-  children.push({name:name,cat:childCat,age:parseInt($("childAge").value,10)||6,
+  children.push({id:"c"+Date.now().toString(36),name:name,cat:childCat,age:parseInt($("childAge").value,10)||6,
     color:$("childColor").value,date:$("childDate").value||""});
   children=children.slice(0,12);
-  persist(); renderChildren();
+  persist(); renderChildren(); if(typeof renderFamilyCorner==="function") renderFamilyCorner();
   $("childName").value=""; $("childDate").value="";
   notify("info","حُفظ ملف "+name,"المقاس المقترح حسب العمر: "+suggestedSize(children[children.length-1].age)+". من «حسابي ← ملفات أطفالي» تتسوق له بضغطة واحدة.");
   toast("✓ حُفظ ملف "+name+" في «ملفات أطفالي»");
@@ -4285,10 +4410,494 @@ $("accReserve").addEventListener("click",function(){ closeAccount(); openReserve
 });
 
 
+
+/* ===== v21 family corner: occasions countdown / growth tracker / prep list / family size card ===== */
+var famTab="occ", growthChildId="", prepOcc="fitr", prepChildId="family";
+function childKey(c,i){ return c.id||("legacy-"+i); }
+function childByKey(key){
+  for(var i=0;i<children.length;i++) if(childKey(children[i],i)===key) return children[i];
+  return null;
+}
+function hijriParts(d){
+  try{
+    var p={}, parts=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(d);
+    parts.forEach(function(x){ p[x.type]=x.value; });
+    return {day:parseInt(p.day,10),month:parseInt(p.month,10),year:parseInt(p.year,10)};
+  }catch(e){ return null; }
+}
+function nextHijri(month,day){
+  var now=new Date(), d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  for(var i=0;i<400;i++){
+    var h=hijriParts(d);
+    if(h && h.month===month && h.day===day) return {date:d,days:i};
+    d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+  }
+  return null;
+}
+function nextGregorian(month,day){
+  var now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var d=new Date(today.getFullYear(),month-1,day);
+  if(d<today) d=new Date(today.getFullYear()+1,month-1,day);
+  return {date:d,days:Math.round((d-today)/86400000)};
+}
+function fmtGreg(d){
+  try{ return d.toLocaleDateString("ar-LY",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }
+  catch(e){ return d.toDateString(); }
+}
+function fmtHijri(d){
+  try{ return new Intl.DateTimeFormat("ar-LY-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d); }
+  catch(e){ return ""; }
+}
+function daysLabel(n){
+  if(n===0) return "اليوم";
+  if(n===1) return "غداً";
+  if(n===2) return "بعد يومين";
+  return "بعد "+n+" يوم";
+}
+var OCCASIONS=[
+  {k:"ramadan",name:"شهر رمضان المبارك",hijri:[9,1],prep:"ramadan",
+   desc:"جهّز ملابس الزيارات والتراويح من الآن بهدوء، قبل زحمة أول الشهر.",
+   thumbs:["boys-vest-grey","girls-dress-cream"]},
+  {k:"fitr",name:"عيد الفطر",hijri:[10,1],prep:"fitr",
+   desc:"إطلالة العيد لأطفالك: اختر القطع والمقاسات مبكراً وارتاح ليلة العيد.",
+   thumbs:["boys-jacket-worn","girls-dress-red"]},
+  {k:"adha",name:"عيد الأضحى",hijri:[12,10],prep:"adha",
+   desc:"ملابس العيد والزيارات العائلية — التجهيز المبكر يعني مقاسات مضمونة أكثر.",
+   thumbs:["boys-vests","girls-coat-cream"]},
+  {k:"school",name:"العودة للمدارس",greg:[9,1],prep:"school",approx:true,
+   desc:"حول بداية سبتمبر كل عام — تاريخ تقريبي يختلف من عام لآخر. جهّز ملابس المدرسة والجبوطي قبل الزحمة.",
+   thumbs:["boys-jacket-grey","girls-dress-cream"]},
+  {k:"winter",name:"بداية الشتاء",greg:[12,21],prep:"winter",
+   desc:"أقصر نهار في السنة وبداية البرد الحقيقي — تأكد أن جبوطي طفلك ما زال على مقاسه.",
+   thumbs:["boys-jacket-beige","girls-coat-cream"]}
+];
+function occasionList(){
+  return OCCASIONS.map(function(o){
+    var r=o.hijri?nextHijri(o.hijri[0],o.hijri[1]):nextGregorian(o.greg[0],o.greg[1]);
+    return {def:o,date:r?r.date:null,days:r?r.days:999};
+  }).filter(function(x){ return x.date; }).sort(function(a,b){ return a.days-b.days; });
+}
+var SIZE_BANDS=[[92,"2 سنة"],[98,"3 سنوات"],[104,"4 سنوات"],[110,"5 سنوات"],[116,"6 سنوات"],[122,"7 سنوات"],[128,"8 سنوات"],[134,"9 سنوات"],[140,"10 سنوات"],[146,"11 سنة"],[152,"12 سنة"],[158,"13 سنة"],[164,"14 سنة"]];
+function sizeByHeight(h){
+  for(var i=0;i<SIZE_BANDS.length;i++) if(h<=SIZE_BANDS[i][0]) return {idx:i,band:SIZE_BANDS[i],next:SIZE_BANDS[i+1]||null};
+  return {idx:SIZE_BANDS.length-1,band:SIZE_BANDS[SIZE_BANDS.length-1],next:null};
+}
+function growthOf(key){
+  return growth.filter(function(g){ return g.childId===key; })
+    .sort(function(a,b){ return a.date<b.date?-1:(a.date>b.date?1:0); });
+}
+function latestHeight(key){
+  var list=growthOf(key);
+  return list.length?list[list.length-1]:null;
+}
+function typicalGrowth(age){ if(age<=4) return 7; if(age<=9) return 5.5; return 6; }
+function growthPrediction(child,key){
+  var list=growthOf(key);
+  if(!list.length) return null;
+  var last=list[list.length-1], sz=sizeByHeight(last.height);
+  var rate=typicalGrowth(child.age), measured=false;
+  if(list.length>=2){
+    var first=list[0];
+    var span=(new Date(last.date)-new Date(first.date))/86400000;
+    var delta=last.height-first.height;
+    if(span>=45 && delta>0){ rate=Math.max(2,Math.min(12,delta/span*365)); measured=true; }
+  }
+  var out={last:last,size:sz,rate:rate,measured:measured,nextDate:null,need:null};
+  if(sz.next){
+    out.need=Math.max(0,sz.next[0]-last.height);
+    var ms=new Date(last.date).getTime()+(out.need/rate)*365.25*86400000;
+    out.nextDate=new Date(ms);
+  }
+  return out;
+}
+function growthChartSVG(list){
+  if(list.length<2) return "";
+  var W=640,H=300,padL=56,padR=26,padT=34,padB=48;
+  var t0=new Date(list[0].date).getTime(), t1=new Date(list[list.length-1].date).getTime();
+  if(t1===t0) t1=t0+86400000;
+  var hs=list.map(function(g){ return g.height; });
+  var hMin=Math.floor(Math.min.apply(null,hs)-4), hMax=Math.ceil(Math.max.apply(null,hs)+4);
+  function X(g){ return padL+(new Date(g.date).getTime()-t0)/(t1-t0)*(W-padL-padR); }
+  function Y(h){ return padT+(hMax-h)/(hMax-hMin)*(H-padT-padB); }
+  var pts=list.map(function(g){ return X(g).toFixed(1)+","+Y(g.height).toFixed(1); }).join(" ");
+  var dots=list.map(function(g){
+    return '<circle cx="'+X(g).toFixed(1)+'" cy="'+Y(g.height).toFixed(1)+'" r="7" fill="#0d1730" stroke="#c9a227" stroke-width="3"/>'
+      +'<text x="'+X(g).toFixed(1)+'" y="'+(Y(g.height)-16).toFixed(1)+'" text-anchor="middle" font-size="21" font-weight="800" fill="#8a6d14">'+g.height+'</text>';
+  }).join("");
+  var first=list[0], last=list[list.length-1];
+  return '<div class="growth-chart" dir="ltr"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="منحنى نمو الطفل بالسنتيمتر عبر الزمن">'
+    +'<line x1="'+padL+'" y1="'+(H-padB)+'" x2="'+(W-padR)+'" y2="'+(H-padB)+'" stroke="#c9cfe0" stroke-width="2"/>'
+    +'<polyline points="'+pts+'" fill="none" stroke="#c9a227" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>'
+    +dots
+    +'<text x="'+padL+'" y="'+(H-14)+'" font-size="19" font-weight="700" fill="#525d78">'+esc(first.date)+'</text>'
+    +'<text x="'+(W-padR)+'" y="'+(H-14)+'" text-anchor="end" font-size="19" font-weight="700" fill="#525d78">'+esc(last.date)+'</text>'
+    +'</svg></div>';
+}
+var PREP_OCC=[
+  {k:"fitr",label:"عيد الفطر"},{k:"adha",label:"عيد الأضحى"},{k:"ramadan",label:"رمضان"},
+  {k:"school",label:"المدرسة"},{k:"winter",label:"الشتاء"},{k:"trip",label:"سفر وزيارة"}
+];
+function prepTemplate(occ,cat){
+  var boy=cat==="boys", girl=cat==="girls";
+  var outfit=boy?"طقم العيد للولد":(girl?"فستان العيد للبنت":"ملابس العيد للأطفال");
+  var warm=boy?"جبوطي مبطن دافئ":(girl?"معطف دافئ":"جبوطي أو معطف دافئ لكل طفل");
+  var shopCat=boy?"boys":(girl?"girls":"all");
+  if(occ==="fitr"||occ==="adha") return [
+    {k:"outfit",label:outfit,shop:shopCat},
+    {k:"second",label:"قطعة ثانية لليوم الثاني من العيد",shop:shopCat},
+    {k:"shoes",label:"حذاء جديد مريح"},
+    {k:"socks",label:"جوارب وملابس داخلية جديدة"},
+    {k:"extra",label:girl?"إكسسوار شعر يليق بالفستان":(boy?"طاقية أو إكسسوار بسيط":"إكسسوارات العيد")},
+    {k:"envelope",label:"ظرف العيدية جاهز"},
+    {k:"bag",label:"حقيبة صغيرة للزيارات"}
+  ];
+  if(occ==="ramadan") return [
+    {k:"visit",label:"قطعة أنيقة لزيارات رمضان",shop:shopCat},
+    {k:"evening",label:"قطعة دافئة لأمسيات رمضان",shop:shopCat},
+    {k:"shoes",label:"حذاء مريح للمشاوير"},
+    {k:"socks",label:"جوارب وملابس داخلية"},
+    {k:"bag",label:"حقيبة صغيرة للخروج"}
+  ];
+  if(occ==="school") return [
+    {k:"uniform",label:"ملابس المدرسة كاملة",shop:shopCat},
+    {k:"warm",label:warm,shop:shopCat},
+    {k:"shoes",label:"حذاء مدرسي مريح"},
+    {k:"bag",label:"حقيبة مدرسية"},
+    {k:"socks",label:"جوارب وملابس داخلية لأسبوع كامل"},
+    {k:"sport",label:"ملابس رياضة للمدرسة"}
+  ];
+  if(occ==="winter") return [
+    {k:"warm",label:warm,shop:shopCat},
+    {k:"vest",label:boy?"صدرية إضافية للبرد":"قطعة إضافية فوق الفستان",shop:shopCat},
+    {k:"inner",label:"ملابس داخلية دافئة"},
+    {k:"gloves",label:"طاقية وقفازات"},
+    {k:"socks",label:"جوارب صوفية"},
+    {k:"shoes",label:"حذاء مغلق للمطر"}
+  ];
+  return [
+    {k:"comfy",label:"طقم سفر مريح",shop:shopCat},
+    {k:"spare",label:"قطعة احتياطية في الحقيبة",shop:shopCat},
+    {k:"jacket",label:"جاكيت خفيف للطريق",shop:shopCat},
+    {k:"shoes",label:"حذاء مشي مريح"},
+    {k:"bag",label:"حقيبة صغيرة لأغراضه"},
+    {k:"essentials",label:"مناديل وماء ووجبة خفيفة"}
+  ];
+}
+function prepKey(){ return prepOcc+"|"+prepChildId; }
+function prepStateFor(){
+  var k=prepKey();
+  if(!prepState[k]||typeof prepState[k]!=="object") prepState[k]={done:{},custom:[]};
+  if(!prepState[k].done||typeof prepState[k].done!=="object") prepState[k].done={};
+  if(!Array.isArray(prepState[k].custom)) prepState[k].custom=[];
+  return prepState[k];
+}
+function sizeCardText(){
+  var lines=["بطاقة مقاسات العائلة — مجمع حور العين للتسوق، زليتن",""];
+  children.forEach(function(c,i){
+    var lh=latestHeight(childKey(c,i));
+    lines.push("• "+c.name+" ("+(c.cat==="girls"?"بنت":"ولد")+"، "+c.age+" سنوات)");
+    lines.push("  المقاس المقترح بالعمر: "+suggestedSize(c.age)
+      +(lh?" — الطول "+lh.height+" سم، مقاسه بالطول: "+sizeByHeight(lh.height).band[1]:"")
+      +(c.color?" — اللون المفضل: "+c.color:""));
+  });
+  lines.push("","المقاسات مقترحة وتُؤكد عند الطلب من المجمع.");
+  return lines.join("\n");
+}
+function famEmptyChildren(){
+  return '<div class="fam-card"><h3>أضف أول طفل لتبدأ</h3>'
+    +'<p>ملف الطفل يفعّل متتبّع النمو وقائمة التجهيز وبطاقة المقاسات، وتتسوق له بضغطة واحدة كل مرة.</p>'
+    +'<div class="growth-form" style="margin-top:16px">'
+    +'<div class="field"><label for="famChildName">اسم الطفل</label><input id="famChildName" type="text" placeholder="مثال: يوسف"></div>'
+    +'<div class="field"><label for="famChildCat">ولد أم بنت</label><select id="famChildCat"><option value="boys">ولد</option><option value="girls">بنت</option></select></div>'
+    +'<div class="field"><label for="famChildAge">العمر</label><select id="famChildAge">'
+    +[2,3,4,5,6,7,8,9,10,11,12].map(function(a){ return '<option value="'+a+'"'+(a===6?" selected":"")+'>'+a+' سنوات</option>'; }).join("")
+    +'</select></div></div>'
+    +'<div class="fam-actions"><button class="btn btn-gold" id="famAddChild" type="button">حفظ ملف الطفل</button></div></div>';
+}
+function wireFamEmpty(box){
+  var btn=box.querySelector("#famAddChild");
+  if(!btn) return;
+  btn.addEventListener("click",function(){
+    var name=$("famChildName").value.trim();
+    if(name.length<2){ toast("اكتب اسم الطفل"); $("famChildName").focus(); return; }
+    children.push({id:"c"+Date.now().toString(36),name:name,cat:$("famChildCat").value,
+      age:parseInt($("famChildAge").value,10)||6,color:"",date:""});
+    children=children.slice(0,12);
+    persist(); renderChildren(); renderFamilyCorner();
+    toast("✓ حُفظ ملف "+name);
+  });
+}
+function renderFamilyCorner(){
+  var box=$("familyCornerBox"); if(!box) return;
+  var tabs=[
+    {k:"occ",label:"المناسبات القادمة",icon:'<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/>'},
+    {k:"growth",label:"نمو طفلي ومقاسه القادم",icon:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'},
+    {k:"prep",label:"قائمة تجهيز المناسبة",icon:'<path d="m4 12.5 4 4L20 5.5"/><path d="M4 20h16"/>'},
+    {k:"card",label:"بطاقة مقاسات العائلة",icon:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 17c.6-1.8 1.7-2.6 3-2.6s2.4.8 3 2.6M14.5 9.5H18M14.5 13.5H18"/>'}
+  ];
+  var html='<div class="fam-tabs" role="tablist" aria-label="أدوات ركن العائلة">'
+    +tabs.map(function(t){
+      return '<button type="button" role="tab" class="fam-tab'+(famTab===t.k?" on":"")+'" data-fam-tab="'+t.k+'" aria-selected="'+(famTab===t.k)+'">'
+        +'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+t.icon+'</svg><span>'+t.label+'</span></button>';
+    }).join("")+'</div><div class="fam-panel" id="famPanel"></div>';
+  box.innerHTML=html;
+  box.querySelectorAll("[data-fam-tab]").forEach(function(b){
+    b.addEventListener("click",function(){ famTab=b.getAttribute("data-fam-tab"); renderFamilyCorner(); });
+  });
+  var panel=$("famPanel");
+  if(famTab==="occ") renderOccasions(panel);
+  else if(famTab==="growth") renderGrowth(panel);
+  else if(famTab==="prep") renderPrep(panel);
+  else renderSizeCard(panel);
+}
+function renderOccasions(panel){
+  var list=occasionList();
+  panel.innerHTML='<div class="occ-grid">'+list.map(function(x,i){
+    var o=x.def;
+    var thumbs=o.thumbs.map(function(id){
+      var p=productById(id); if(!p) return "";
+      return '<button type="button" data-occ-product="'+p.id+'" aria-label="عرض تفاصيل '+esc(p.name)+'">'
+        +'<img src="'+p.img+'" alt="'+esc(p.name+" — "+p.color)+'" width="1200" height="1200" loading="lazy" decoding="async">'
+        +'<span>'+esc(p.name)+'<br>'+esc(p.color)+'</span></button>';
+    }).join("");
+    return '<article class="occ-card'+(i===0?" nearest":"")+'">'
+      +'<div class="occ-top"><span class="tic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg></span>'
+      +'<h3>'+esc(o.name)+'</h3>'+(i===0?'<span class="occ-near-tag">الأقرب</span>':"")+'</div>'
+      +'<div class="occ-days"><b>'+x.days+'</b><span>'+(x.days===0?"اليوم هو اليوم":(x.days===1?"يوم واحد — غداً":"يوماً متبقياً"))+'</span></div>'
+      +'<span class="occ-date">'+esc(fmtGreg(x.date))+(o.hijri&&fmtHijri(x.date)?" — "+esc(fmtHijri(x.date)):"")+'</span>'
+      +'<p class="occ-desc">'+esc(o.desc)+'</p>'
+      +'<div class="occ-thumbs">'+thumbs+'</div>'
+      +'<div class="fam-actions">'
+      +'<button class="btn btn-gold" type="button" data-occ-shop="'+esc(o.name)+'">تسوّق للتجهيز</button>'
+      +'<button class="btn btn-outline-navy" type="button" data-occ-prep="'+o.prep+'">قائمة تجهيزها</button>'
+      +'<button class="btn btn-outline-navy" type="button" data-occ-remind="'+i+'">ذكّرني في تنبيهاتي</button>'
+      +'</div></article>';
+  }).join("")+'</div>'
+  +'<p class="fam-note">تواريخ رمضان والعيدين محسوبة بالتقويم الهجري، وقد تختلف بيوم واحد حسب رؤية الهلال في ليبيا — تابع إعلان دار الإفتاء للتأكد.</p>';
+  panel.querySelectorAll("[data-occ-product]").forEach(function(b){
+    b.addEventListener("click",function(){ openProduct(b.getAttribute("data-occ-product")); });
+  });
+  panel.querySelectorAll("[data-occ-shop]").forEach(function(b){
+    b.addEventListener("click",function(){
+      setFilter("all");
+      document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+      toast("جهّز لـ"+b.getAttribute("data-occ-shop")+" من عروضنا الجديدة");
+    });
+  });
+  panel.querySelectorAll("[data-occ-prep]").forEach(function(b){
+    b.addEventListener("click",function(){
+      prepOcc=b.getAttribute("data-occ-prep"); famTab="prep"; renderFamilyCorner();
+      document.getElementById("familyCorner").scrollIntoView({behavior:"smooth"});
+    });
+  });
+  panel.querySelectorAll("[data-occ-remind]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var x=list[parseInt(b.getAttribute("data-occ-remind"),10)];
+      notify("alert","تجهيز "+x.def.name,
+        daysLabel(x.days)+" على "+x.def.name+" ("+fmtGreg(x.date)+"). افتح «ركن العائلة» في المتجر لقائمة التجهيز والتسوق المبكر.");
+      toast("✓ حُفظ التذكير في «تنبيهاتي» أعلى المتجر");
+    });
+  });
+}
+function renderGrowth(panel){
+  if(!children.length){ panel.innerHTML=famEmptyChildren(); wireFamEmpty(panel); return; }
+  if(!childByKey(growthChildId)) growthChildId=childKey(children[0],0);
+  var child=childByKey(growthChildId), list=growthOf(growthChildId), pred=growthPrediction(child,growthChildId);
+  var today=new Date(), iso=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+  var stats="";
+  if(pred){
+    var nextTxt=pred.size.next?pred.size.next[1]:"أكبر مقاس أطفال";
+    var whenTxt=pred.nextDate?pred.nextDate.toLocaleDateString("ar-LY",{month:"long",year:"numeric"}):"—";
+    stats='<div class="growth-stats">'
+      +'<div class="gstat"><small>آخر طول مسجل</small><b>'+pred.last.height+' سم</b><small>'+esc(pred.last.date)+'</small></div>'
+      +'<div class="gstat"><small>مقاسه بالطول الآن</small><b>'+esc(pred.size.band[1])+'</b><small>حتى طول '+pred.size.band[0]+' سم</small></div>'
+      +'<div class="gstat"><small>المقاس القادم '+esc(nextTxt)+' متوقع حول</small><b>'+esc(whenTxt)+'</b><small>'
+      +(pred.measured?"حسب سرعة نمو "+esc(child.name)+" المسجلة ("+pred.rate.toFixed(1)+" سم/سنة)":"تقدير حسب متوسط نمو عمره — سجّل قياساً ثانياً بعد أسابيع لدقة أعلى")
+      +'</small></div></div>'
+      +growthChartSVG(list)
+      +'<div class="fam-actions"><button class="btn btn-gold" type="button" id="growthShop">تسوّق لـ'+esc(child.name)+' الآن</button>'
+      +'<button class="btn btn-outline-navy" type="button" id="growthShopNext">جهّز المقاس القادم '+esc(nextTxt)+'</button></div>';
+  } else {
+    stats='<p class="fam-note">سجّل طول '+esc(child.name)+' اليوم، وسنحسب مقاسه بالطول ومتى سيحتاج المقاس الذي بعده — حتى لا تشتري قطعة تصغر عليه بسرعة.</p>';
+  }
+  var rows=list.slice().reverse().slice(0,6).map(function(g){
+    return '<div class="growth-row"><span>'+g.height+' سم</span><small>'+esc(g.date)+' — مقاس '+esc(sizeByHeight(g.height).band[1])+'</small>'
+      +'<button type="button" data-growth-del="'+esc(g.date)+'" aria-label="حذف قياس '+esc(g.date)+'">حذف</button></div>';
+  }).join("");
+  panel.innerHTML='<div class="fam-card"><h3>متتبّع نمو الطفل</h3>'
+    +'<p>قياس واحد كل شهرين يكفي لتعرف مقاس طفلك الحقيقي بالطول، ومتى تنتقل للمقاس التالي.</p>'
+    +'<div class="child-pick" role="group" aria-label="اختر الطفل">'
+    +children.map(function(c,i){
+      var k=childKey(c,i);
+      return '<button type="button" data-growth-child="'+esc(k)+'" class="'+(k===growthChildId?"on":"")+'" aria-pressed="'+(k===growthChildId)+'">'+esc(c.name)+'</button>';
+    }).join("")+'</div>'
+    +'<div class="growth-form">'
+    +'<div class="field"><label for="growthHeight">طول '+esc(child.name)+' بالسنتيمتر</label><input id="growthHeight" type="number" inputmode="decimal" min="60" max="190" step="0.5" placeholder="مثال: 118"></div>'
+    +'<div class="field"><label for="growthDate">تاريخ القياس</label><input id="growthDate" type="date" aria-label="تاريخ قياس الطول" value="'+iso+'" max="'+iso+'"></div>'
+    +'<button class="btn btn-gold" type="button" id="growthAdd">سجّل القياس</button></div>'
+    +stats
+    +(rows?'<div class="growth-list">'+rows+'</div>':"")
+    +'</div>';
+  panel.querySelectorAll("[data-growth-child]").forEach(function(b){
+    b.addEventListener("click",function(){ growthChildId=b.getAttribute("data-growth-child"); renderFamilyCorner(); });
+  });
+  $("growthAdd").addEventListener("click",function(){
+    var h=parseFloat($("growthHeight").value), d=$("growthDate").value||iso;
+    if(!(h>=60&&h<=190)){ toast("اكتب الطول بالسنتيمتر بين 60 و190"); $("growthHeight").focus(); return; }
+    growth=growth.filter(function(g){ return !(g.childId===growthChildId&&g.date===d); });
+    growth.push({childId:growthChildId,date:d,height:Math.round(h*2)/2});
+    growth=growth.slice(-240);
+    persist(); renderFamilyCorner();
+    toast("✓ سُجّل طول "+child.name+": "+h+" سم — مقاسه بالطول "+sizeByHeight(h).band[1]);
+  });
+  panel.querySelectorAll("[data-growth-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var d=b.getAttribute("data-growth-del");
+      growth=growth.filter(function(g){ return !(g.childId===growthChildId&&g.date===d); });
+      persist(); renderFamilyCorner(); toast("حُذف القياس");
+    });
+  });
+  var shopBtn=$("growthShop"), nextBtn=$("growthShopNext");
+  if(shopBtn) shopBtn.addEventListener("click",function(){
+    setFilter(child.cat);
+    document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+    toast("تسوّق لـ"+child.name+" — مقاسه بالطول "+(pred?pred.size.band[1]:suggestedSize(child.age)));
+  });
+  if(nextBtn) nextBtn.addEventListener("click",function(){
+    setFilter(child.cat);
+    document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+    toast("اختر مقاس "+(pred&&pred.size.next?pred.size.next[1]:"")+" من بطاقة القطعة — يُؤكد توفره عند الطلب");
+  });
+}
+function renderPrep(panel){
+  var child=prepChildId==="family"?null:childByKey(prepChildId);
+  if(prepChildId!=="family"&&!child) prepChildId="family";
+  var cat=child?child.cat:"family";
+  var items=prepTemplate(prepOcc,cat), st=prepStateFor();
+  var all=items.map(function(it){ return {k:it.k,label:it.label,shop:it.shop,custom:false}; })
+    .concat(st.custom.map(function(c){ return {k:"custom:"+c.id,label:c.label,shop:null,custom:true,id:c.id}; }));
+  var doneCount=all.filter(function(it){ return st.done[it.k]; }).length;
+  var pct=all.length?Math.round(doneCount/all.length*100):0;
+  var occLabel=(PREP_OCC.filter(function(o){ return o.k===prepOcc; })[0]||{}).label||"";
+  var who=child?child.name:"كل العائلة";
+  panel.innerHTML='<div class="fam-card">'
+    +'<div class="prep-head"><div class="prep-ring" style="background:conic-gradient(var(--gold) '+pct+'%,var(--line) 0)" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="نسبة تجهيز القائمة"><i>'+pct+'٪</i></div>'
+    +'<div style="flex:1;min-width:200px"><h3>قائمة تجهيز '+esc(occLabel)+' — '+esc(who)+'</h3>'
+    +'<p>جهّزت '+doneCount+' من '+all.length+' — اضغط الدائرة عند تجهيز كل بند، وقائمتك محفوظة على جهازك.</p></div></div>'
+    +'<div class="child-pick" role="group" aria-label="اختر المناسبة">'
+    +PREP_OCC.map(function(o){
+      return '<button type="button" data-prep-occ="'+o.k+'" class="'+(prepOcc===o.k?"on":"")+'" aria-pressed="'+(prepOcc===o.k)+'">'+o.label+'</button>';
+    }).join("")+'</div>'
+    +'<div class="child-pick" role="group" aria-label="القائمة لمن">'
+    +'<button type="button" data-prep-child="family" class="'+(prepChildId==="family"?"on":"")+'" aria-pressed="'+(prepChildId==="family")+'">كل العائلة</button>'
+    +children.map(function(c,i){
+      var k=childKey(c,i);
+      return '<button type="button" data-prep-child="'+esc(k)+'" class="'+(prepChildId===k?"on":"")+'" aria-pressed="'+(prepChildId===k)+'">'+esc(c.name)+'</button>';
+    }).join("")+'</div>'
+    +'<div class="prep-items">'+all.map(function(it){
+      var done=!!st.done[it.k];
+      return '<div class="prep-item'+(done?" done":"")+'">'
+        +'<button type="button" class="prep-toggle" data-prep-toggle="'+esc(it.k)+'" aria-pressed="'+done+'" aria-label="'+(done?"إلغاء تجهيز ":"تجهيز ")+esc(it.label)+'">'+ICON.check+'</button>'
+        +'<span class="prep-label">'+esc(it.label)+'</span>'
+        +(it.shop?'<button type="button" class="prep-shop" data-prep-shop="'+it.shop+'">تسوّق</button>':"")
+        +(it.custom?'<button type="button" class="prep-del" data-prep-del="'+esc(it.id)+'" aria-label="حذف بند '+esc(it.label)+'">حذف</button>':"")
+        +'</div>';
+    }).join("")+'</div>'
+    +(pct===100?'<p class="fam-note" style="color:var(--green);font-weight:900">✓ القائمة كاملة — '+esc(who)+' جاهز لـ'+esc(occLabel)+' بإذن الله.</p>':"")
+    +'<div class="prep-add"><div class="fam-field"><label for="prepCustom">أضف بنداً من عندك</label>'
+    +'<input id="prepCustom" type="text" maxlength="90" placeholder="مثال: هدية للجدة"></div>'
+    +'<button class="btn btn-gold" type="button" id="prepAdd" style="align-self:end">أضف للقائمة</button></div>'
+    +'<div class="fam-actions">'
+    +'<button class="btn btn-gold" type="button" id="prepShare">مشاركة القائمة</button>'
+    +'<button class="btn btn-outline-navy" type="button" id="prepCopy">نسخ القائمة</button>'
+    +'<button class="btn btn-outline-navy" type="button" id="prepReset">تصفير العلامات</button>'
+    +'</div></div>';
+  function prepText(){
+    var lines=["قائمة تجهيز "+occLabel+" — "+who+" (مجمع حور العين للتسوق)",""];
+    all.forEach(function(it){ lines.push((st.done[it.k]?"✓ ":"○ ")+it.label); });
+    lines.push("","جهّزت "+doneCount+" من "+all.length+" ("+pct+"٪)");
+    return lines.join("\n");
+  }
+  panel.querySelectorAll("[data-prep-occ]").forEach(function(b){
+    b.addEventListener("click",function(){ prepOcc=b.getAttribute("data-prep-occ"); renderFamilyCorner(); });
+  });
+  panel.querySelectorAll("[data-prep-child]").forEach(function(b){
+    b.addEventListener("click",function(){ prepChildId=b.getAttribute("data-prep-child"); renderFamilyCorner(); });
+  });
+  panel.querySelectorAll("[data-prep-toggle]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var k=b.getAttribute("data-prep-toggle");
+      if(st.done[k]) delete st.done[k]; else st.done[k]=true;
+      persist(); renderFamilyCorner();
+    });
+  });
+  panel.querySelectorAll("[data-prep-shop]").forEach(function(b){
+    b.addEventListener("click",function(){
+      setFilter(b.getAttribute("data-prep-shop"));
+      document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+    });
+  });
+  panel.querySelectorAll("[data-prep-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-prep-del");
+      st.custom=st.custom.filter(function(c){ return c.id!==id; });
+      delete st.done["custom:"+id];
+      persist(); renderFamilyCorner(); toast("حُذف البند");
+    });
+  });
+  $("prepAdd").addEventListener("click",function(){
+    var v=$("prepCustom").value.trim();
+    if(v.length<2){ toast("اكتب اسم البند"); $("prepCustom").focus(); return; }
+    st.custom.push({id:Date.now().toString(36),label:v.slice(0,90)});
+    st.custom=st.custom.slice(0,30);
+    persist(); renderFamilyCorner(); toast("✓ أُضيف للقائمة");
+  });
+  $("prepShare").addEventListener("click",function(){ openShare("قائمة تجهيز "+occLabel,prepText()); });
+  $("prepCopy").addEventListener("click",function(){
+    copyText(prepText()).then(function(ok){ toast(ok?"✓ نُسخت القائمة":"تعذّر النسخ التلقائي"); });
+  });
+  $("prepReset").addEventListener("click",function(){
+    st.done={}; persist(); renderFamilyCorner(); toast("صُفّرت علامات القائمة");
+  });
+}
+function renderSizeCard(panel){
+  if(!children.length){ panel.innerHTML=famEmptyChildren(); wireFamEmpty(panel); return; }
+  panel.innerHTML='<div class="size-card"><h3>بطاقة مقاسات العائلة</h3>'
+    +'<p class="sc-sub">مجمع حور العين للتسوق — زليتن · احفظها في هاتفك وشاركها مع من يتسوق لأطفالك</p>'
+    +children.map(function(c,i){
+      var lh=latestHeight(childKey(c,i));
+      return '<div class="sc-row"><span class="tic" aria-hidden="true">'+esc(c.name.charAt(0))+'</span>'
+        +'<div style="flex:1;min-width:170px"><b>'+esc(c.name)+' — '+(c.cat==="girls"?"بنت":"ولد")+'، '+c.age+' سنوات</b>'
+        +'<small>'+(lh?"الطول "+lh.height+" سم ("+esc(lh.date)+")":"لا قياس طول بعد — سجّله في «نمو طفلي»")
+        +(c.color?" · اللون المفضل: "+esc(c.color):"")+'</small></div>'
+        +'<span class="sc-size"><small>المقاس المقترح</small><br>'+esc(lh?sizeByHeight(lh.height).band[1]:suggestedSize(c.age))+'</span></div>';
+    }).join("")
+    +'<div class="fam-actions">'
+    +'<button class="btn btn-gold" type="button" id="scShare">مشاركة البطاقة</button>'
+    +'<button class="btn btn-outline-navy" type="button" id="scCopy">نسخ البطاقة</button>'
+    +'<button class="btn btn-outline-navy" type="button" id="scDownload">تنزيل البطاقة</button>'
+    +'</div>'
+    +'<p class="fam-note">المقاس بالطول أدق من المقاس بالعمر — حدّث قياس كل طفل في «نمو طفلي ومقاسه القادم» وستتحدث البطاقة وحدها. المقاسات تُؤكد عند الطلب.</p></div>';
+  $("scShare").addEventListener("click",function(){ openShare("بطاقة مقاسات العائلة",sizeCardText()); });
+  $("scCopy").addEventListener("click",function(){
+    copyText(sizeCardText()).then(function(ok){ toast(ok?"✓ نُسخت بطاقة المقاسات":"تعذّر النسخ التلقائي"); });
+  });
+  $("scDownload").addEventListener("click",function(){
+    downloadText("بطاقة-مقاسات-العائلة.txt",sizeCardText(),"text/plain;charset=utf-8");
+    toast("✓ نُزّلت بطاقة المقاسات");
+  });
+}
+var accCorner=$("accFamilyCorner");
+if(accCorner) accCorner.addEventListener("click",function(){
+  closeAccount();
+  document.getElementById("familyCorner").scrollIntoView({behavior:"smooth"});
+});
+
+
 loadPersisted();
 applyTheme(); applyFontScale(); renderChipFilters(); renderCompareTray(); renderQuickReorder();
 renderProducts(); renderCart(); renderRecent(); renderCouponBox(); updateBadges(); renderNotifyBadge(); renderGiftBox();
-renderSibling(); renderWeek(); renderReservations();
+renderSibling(); renderWeek(); renderReservations(); renderFamilyCorner();
 importFamilyFromHash();
 })();
 </script>
