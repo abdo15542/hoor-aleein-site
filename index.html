@@ -551,6 +551,22 @@ footer p{margin:13px auto 0;max-width:36rem}
 .alert-grid input{width:100%;font-family:inherit;font-size:1rem;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);min-height:50px}
 .alert-grid input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
 @media(max-width:640px){.compare-grid{grid-template-columns:1fr 1fr;gap:10px}.compare-col .cc-body{padding:12px}.cmp-table th,.cmp-table td{padding:9px 8px;font-size:.92rem}.alert-grid{grid-template-columns:1fr}.cart-tools{grid-template-columns:1fr 1fr}}
+/* share sheet: in-page, works even where the system share menu is blocked */
+.share-sheet{z-index:110}
+.share-card{max-width:540px}
+.share-text{width:100%;font-family:inherit;font-size:.98rem;line-height:1.8;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);min-height:104px;resize:vertical;text-align:right}
+.share-text:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.share-opts{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.share-opt{display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:12px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--navy);font-family:inherit;font-size:1rem;font-weight:900;text-decoration:none;text-align:center}
+.share-opt svg{width:22px;height:22px;flex:0 0 auto}
+.share-opt:active{transform:scale(.98)}
+.share-opt.native{grid-column:1/-1;background:var(--gold);border-color:var(--gold);color:#241a02}
+.share-opt.wa{background:#1faa55;border-color:#1faa55;color:#fff}
+.share-opt.fb{background:#1877f2;border-color:#1877f2;color:#fff}
+.share-opt.tg{background:#229ed9;border-color:#229ed9;color:#fff}
+.share-opt.copy{border-color:var(--gold);color:var(--gold-dark)}
+@media(max-width:420px){.share-opts{grid-template-columns:1fr}}
+html[data-theme="dark"] .share-text{background:#0f1730}
 /* dark mode */
 html[data-theme="dark"]{--bg:#0b1122;--surface:#151e38;--ink:#e8ecf7;--muted:#a9b4cf;--line:#2a3760;--navy:#eef1fb;--navy2:#dbe2f7;--gold-dark:#e6c65c;--shadow:0 12px 32px rgba(0,0,0,.45)}
 html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
@@ -1041,6 +1057,22 @@ html[data-theme="dark"] .hero-imgs figcaption{color:var(--navy)}
   </div>
 </div>
 
+<div class="sheet share-sheet" id="shareSheet" role="dialog" aria-modal="true" aria-label="مشاركة">
+  <div class="sheet-card share-card">
+    <div class="sheet-head"><h3 id="shareTitle">مشاركة</h3>
+      <button class="icon-x" id="shareClose" type="button" aria-label="إغلاق المشاركة"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="sheet-sub">اختر أين تريد إرسالها، أو انسخ النص وألصقه أينما تريد.</p>
+    <textarea class="share-text" id="shareText" readonly aria-label="نص المشاركة"></textarea>
+    <div class="share-opts">
+      <button class="share-opt native" id="shareNative" type="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.7-4M8.4 13.2l6.7 4"/></svg>مشاركة عبر تطبيقات الهاتف</button>
+      <a class="share-opt wa" id="shareWhats" href="https://wa.me/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9.2 8.6c.2 2.6 3.6 5.9 6.2 6.2l1-1.6-2.3-1-1 .8a6.4 6.4 0 0 1-2.2-2.2l.8-1-1-2.3-1.5 1.1Z"/></svg>واتساب</a>
+      <a class="share-opt fb" id="shareFace" href="https://www.facebook.com/sharer/sharer.php" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M14.5 8.5V7a1.5 1.5 0 0 1 1.5-1.5h1.5v-3H15a4 4 0 0 0-4 4v2H8.5v3H11v9h3.5v-9h2.6l.5-3h-3.1Z"/></svg>فيسبوك</a>
+      <a class="share-opt tg" id="shareTele" href="https://t.me/share/url" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M21 4 3.6 10.8l4.7 1.8 1.8 5.7 2.9-4 4.7 3.4L21 4Z"/><path d="M8.3 12.6 21 4"/></svg>تيليغرام</a>
+      <button class="share-opt copy" id="shareCopy" type="button"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(2 2)"/></svg>نسخ النص</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="cart-notice" id="cartNotice" role="status" aria-live="polite"></div>
 
@@ -1160,13 +1192,42 @@ function sortedProducts(){
   else if(sortMode==="girls-first") list.sort(function(a,b){return (a.cat===b.cat?0:(a.cat==="girls"?-1:1));});
   return list;
 }
+/* In-page share sheet. The system share menu (navigator.share) is blocked
+   inside some in-app browsers/iframes and rejects silently, so every share
+   button opens this sheet instead: it always appears, and WhatsApp /
+   Facebook / Telegram / copy work even when the system menu does not. */
+var shareData={title:"",text:""};
+function openShare(title,text){
+  shareData={title:title,text:text};
+  $("shareTitle").textContent=title;
+  $("shareText").value=text;
+  var page="https://www.facebook.com/HOORALEEIN.ZLITEN/";
+  $("shareWhats").href="https://wa.me/?text="+encodeURIComponent(text);
+  $("shareFace").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(page)+"&quote="+encodeURIComponent(text);
+  $("shareTele").href="https://t.me/share/url?url="+encodeURIComponent(page)+"&text="+encodeURIComponent(text);
+  $("shareNative").style.display=navigator.share?"":"none";
+  $("shareSheet").classList.add("open"); $("shareSheet").scrollTop=0;
+}
+function closeShare(){ $("shareSheet").classList.remove("open"); }
+$("shareClose").addEventListener("click",closeShare);
+$("shareSheet").addEventListener("click",function(e){ if(e.target===this) closeShare(); });
+$("shareNative").addEventListener("click",function(){
+  if(!navigator.share){ toast("اختر واتساب أو فيسبوك أو انسخ النص"); return; }
+  navigator.share({title:shareData.title,text:shareData.text}).then(function(){ closeShare(); },function(err){
+    if(err && err.name==="AbortError") return;
+    toast("المشاركة عبر التطبيقات غير متاحة هنا — اختر واتساب أو انسخ النص");
+  });
+});
+$("shareCopy").addEventListener("click",function(){
+  copyText(shareData.text).then(function(ok){
+    if(ok){ toast("✓ نُسخ النص — ألصقه أينما تريد"); closeShare(); }
+    else { var ta=$("shareText"); ta.focus(); ta.select(); toast("حدّد النص المظلَّل وانسخه يدوياً"); }
+  });
+});
 function shareProduct(p){
+  if(!p) return;
   var text=p.name+" — "+p.color+" | مجمع حور العين للتسوق، زليتن. نبيع القطعة بسعر الجملة، والسعر يُؤكد عند الطلب، والدفع بالتحويل المصرفي. صفحة المجمع: https://www.facebook.com/HOORALEEIN.ZLITEN/";
-  if(navigator.share){
-    navigator.share({title:p.name+" — مجمع حور العين",text:text}).catch(function(){});
-  } else {
-    copyText(text).then(function(ok){ toast(ok?"✓ نُسخت تفاصيل المنتج للمشاركة":"تعذّرت المشاركة التلقائية"); });
-  }
+  openShare("مشاركة "+p.name,text);
 }
 function renderProducts(){
   var grid=$("productGrid"), shown=0, html="";
@@ -1423,7 +1484,7 @@ $("bnOrders").addEventListener("click",openOrders);
 $("bnAccount").addEventListener("click",openAccount);
 document.querySelectorAll("[data-close-checkout]").forEach(function(b){ b.addEventListener("click",closeCheckout); });
 $("checkoutSheet").addEventListener("click",function(e){ if(e.target===this) closeCheckout(); });
-document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ if($("lightbox").classList.contains("open")) closeLightbox(); else if($("detailSheet").classList.contains("open")) closeProduct(); else { closeCart(); closeCheckout(); closeOrders(); closeAccount(); closeCompare(); closeSizeGuide(); } } });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ if($("shareSheet").classList.contains("open")) closeShare(); else if($("lightbox").classList.contains("open")) closeLightbox(); else if($("detailSheet").classList.contains("open")) closeProduct(); else { closeCart(); closeCheckout(); closeOrders(); closeAccount(); closeCompare(); closeSizeGuide(); } } });
 
 function setInvalid(fieldId,bad){ $(fieldId).classList.toggle("invalid",bad); return !bad; }
 $("checkoutForm").addEventListener("submit",function(e){
@@ -2044,9 +2105,7 @@ function saveCurrentCart(){
 }
 function shareCart(){
   if(!cartCount()){ toast("سلتك فارغة"); return; }
-  var text=cartText();
-  if(navigator.share){ navigator.share({title:"سلة تسوق — مجمع حور العين",text:text}).catch(function(){}); }
-  else copyText(text).then(function(ok){ toast(ok?"✓ نُسخت تفاصيل السلة للمشاركة":"تعذّرت المشاركة التلقائية"); });
+  openShare("مشاركة السلة",cartText());
 }
 function renderSavedCarts(){
   var box=$("savedCartsList"); if(!box) return;
@@ -2069,8 +2128,7 @@ function renderSavedCarts(){
     cart=Object.assign({},c.items); couponCode=c.coupon||"";
     var text=cartText(c.name+" — مجمع حور العين للتسوق");
     cart=keep; couponCode=keepCoupon;
-    if(navigator.share){ navigator.share({title:c.name,text:text}).catch(function(){}); }
-    else copyText(text).then(function(ok){ toast(ok?"✓ نُسخت السلة المحفوظة للمشاركة":"تعذّرت المشاركة"); });
+    openShare("مشاركة "+c.name,text);
   }); });
   box.querySelectorAll("[data-saved-delete]").forEach(function(b){ b.addEventListener("click",function(){
     savedCarts.splice(parseInt(b.getAttribute("data-saved-delete"),10),1); persist(); renderSavedCarts(); toast("حُذفت السلة المحفوظة");
