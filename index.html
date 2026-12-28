@@ -3359,7 +3359,7 @@ function renderOrders(){
   box.querySelectorAll("[data-order-reorder]").forEach(function(b){
     b.addEventListener("click",function(){
       var o=orders[parseInt(b.getAttribute("data-order-reorder"),10)];
-      o.items.forEach(function(it){ if(productById(it.id)){ cart[it.id]=(cart[it.id]||0)+it.qty; if(it.size) sizeNotes[it.id]=it.size; } });
+      o.items.forEach(function(it){ if(productById(it.id)){ cart[it.id]=(cart[it.id]||0)+it.qty; trackEvent("cart",{pid:it.id,qty:it.qty}); if(it.size) sizeNotes[it.id]=it.size; } });
       if(o.coupon) couponCode=o.coupon;
       updateBadges(); renderCart(); closeOrders(); openCart();
       toast("✓ أُعيدت منتجات الطلب إلى السلة");
@@ -3916,7 +3916,7 @@ function renderQuickReorder(){
     +'<p>آخر طلب لك <b dir="ltr">'+esc(last.ref)+'</b> — '+n+' قطعة. أعده كاملاً إلى السلة بضغطة واحدة، والسعر يُؤكد عند الطلب كالعادة.</p></div>'
     +'<button class="btn btn-gold" id="quickReorderBtn" type="button">أعد شراء آخر طلب</button>';
   $("quickReorderBtn").addEventListener("click",function(){
-    last.items.forEach(function(it){ if(productById(it.id)){ cart[it.id]=(cart[it.id]||0)+it.qty; if(it.size) sizeNotes[it.id]=it.size; } });
+    last.items.forEach(function(it){ if(productById(it.id)){ cart[it.id]=(cart[it.id]||0)+it.qty; trackEvent("cart",{pid:it.id,qty:it.qty}); if(it.size) sizeNotes[it.id]=it.size; } });
     if(last.coupon) couponCode=last.coupon;
     updateBadges(); renderCart(); openCart(); toast("✓ أُعيد آخر طلب إلى السلة");
   });
@@ -4154,6 +4154,7 @@ $("giftConfirm").addEventListener("click",function(){
   if(giftProductId){
     var p=productById(giftProductId);
     cart[giftProductId]=(cart[giftProductId]||0)+(detailId===giftProductId?detailQty:1);
+    trackEvent("cart",{pid:giftProductId,qty:(detailId===giftProductId?detailQty:1)});
     updateBadges(); renderCart();
     notify("gift","هدية جاهزة إلى "+g.to,"أُضيف "+p.name+" — "+p.color+" كهدية برسالتك. أكمل الطلب لتصل البطاقة مع القطعة دون سعر.");
   } else {
@@ -4233,6 +4234,7 @@ function familyShareText(fam){
 function mergeFamilyIntoCart(fam,saveToo){
   fam.items.forEach(function(it){
     cart[it.id]=(cart[it.id]||0)+it.qty;
+    trackEvent("cart",{pid:it.id,qty:it.qty});
     if(it.size && !sizeNotes[it.id]) sizeNotes[it.id]=it.size;
   });
   familyOrderName=fam.name;
@@ -5032,8 +5034,8 @@ function renderSibling(){
   $("setAddBoth").addEventListener("click",function(){
     if(siblingSet.boySize) sizeNotes[boy.id]=siblingSet.boySize;
     if(siblingSet.girlSize) sizeNotes[girl.id]=siblingSet.girlSize;
-    cart[boy.id]=(cart[boy.id]||0)+1;
-    cart[girl.id]=(cart[girl.id]||0)+1;
+    cart[boy.id]=(cart[boy.id]||0)+1; trackEvent("cart",{pid:boy.id,qty:1});
+    cart[girl.id]=(cart[girl.id]||0)+1; trackEvent("cart",{pid:girl.id,qty:1});
     updateBadges(); renderCart();
     toast("✓ أُضيف طقم الإخوة إلى السلة — قطعتان متناسقتان");
     notify("info","طقم الإخوة في سلتك",boy.name+" ("+boy.color+") + "+girl.name+" ("+girl.color+") — تناسق الألوان "+h.s+"٪. أكمل الطلب من السلة متى شئت.");
@@ -5126,7 +5128,7 @@ function renderWeek(){
     var ids=[];
     weekPlan.forEach(function(id){ if(id&&ids.indexOf(id)===-1) ids.push(id); });
     if(!ids.length){ toast("مخطط الأسبوع فارغ — اختر قطعة ليوم واحد على الأقل"); return; }
-    ids.forEach(function(id){ cart[id]=(cart[id]||0)+1; });
+    ids.forEach(function(id){ cart[id]=(cart[id]||0)+1; trackEvent("cart",{pid:id,qty:1}); });
     updateBadges(); renderCart();
     toast("✓ أُضيفت قطع الأسبوع إلى السلة — "+ids.length+" قطعة");
     notify("info","قطع الأسبوع في سلتك","أضفت "+ids.length+" قطعة من مخطط إطلالات الأسبوع إلى السلة. أكمل الطلب من السلة متى شئت.");
@@ -5813,7 +5815,7 @@ function renderFavActions(){
 }
 $("favAddAll").addEventListener("click",function(){
   var ids=Object.keys(favorites); if(!ids.length){ toast("مفضلتك فارغة"); return; }
-  ids.forEach(function(id){ cart[id]=(cart[id]||0)+1; });
+  ids.forEach(function(id){ cart[id]=(cart[id]||0)+1; trackEvent("cart",{pid:id,qty:1}); });
   updateBadges(); renderCart(); openCart();
   toast("✓ أُضيفت كل المفضلة ("+ids.length+" قطعة) إلى السلة");
 });
@@ -6001,6 +6003,7 @@ function renderWishPreview(w){
     +'<button class="btn btn-gold" id="wishPrevAddAll" type="button" style="width:100%;margin-top:6px">أضف كل أمنيات '+esc(w.name)+' إلى سلتي</button></div>';
   function addOne(it){
     cart[it.id]=(cart[it.id]||0)+1;
+    trackEvent("cart",{pid:it.id,qty:1});
     if(it.size&&!sizeNotes[it.id]) sizeNotes[it.id]=it.size;
   }
   box.querySelectorAll("[data-wishprev-add]").forEach(function(b){ b.addEventListener("click",function(){
@@ -6085,7 +6088,7 @@ function renderBudgetResult(){
     +'<button id="budgetAsk" type="button">أرسل خطتي للمجمع لتأكيد الأسعار</button>'
     +'<button id="budgetCopy" type="button">نسخ خطة الميزانية</button></div>';
   $("budgetAddAll").addEventListener("click",function(){
-    budgetBasket().forEach(function(it){ cart[it.id]=(cart[it.id]||0)+it.qty; });
+    budgetBasket().forEach(function(it){ cart[it.id]=(cart[it.id]||0)+it.qty; trackEvent("cart",{pid:it.id,qty:it.qty}); });
     updateBadges(); renderCart(); closeBudget(); openCart();
     toast("✓ أُضيفت السلة المقترحة إلى سلتك — عدّلها كما تريد قبل الشراء");
   });
@@ -7341,8 +7344,57 @@ function loadOwnerData(){
 function saveOwnerData(){
   try{ localStorage.setItem(OWNER_KEY,JSON.stringify(ownerData)); }catch(e){}
 }
+/* Real cross-device counters: silent GET hits only. Keys carry the event
+   type, the local date, the product's index in PRODUCTS (which is already
+   in the canonical 0..11 order) and its category — never a name, phone,
+   city or any other personal data. Nothing here is shown to customers. */
+var COUNTER_BASE="https://abacus.jasoncameron.dev/hit/hoor-aleein-9x4k7m2q/";
+function counterHit(key){
+  try{
+    var url=COUNTER_BASE+key;
+    if(window.fetch){
+      var p=fetch(url,{method:"GET",mode:"no-cors",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",keepalive:true});
+      if(p&&p.catch) p.catch(function(){});
+    }else{
+      var img=new Image();
+      img.referrerPolicy="no-referrer";
+      img.src=url;
+    }
+  }catch(e){}
+}
+function productIndexById(id){
+  for(var i=0;i<PRODUCTS.length;i++) if(PRODUCTS[i].id===id) return i;
+  return -1;
+}
+function sendRemoteCounters(type,data){
+  if(type!=="visit"&&type!=="view"&&type!=="cart"&&type!=="checkout"&&type!=="order") return;
+  var now=new Date();
+  var mm=now.getMonth()+1, dd=now.getDate();
+  var day=String(now.getFullYear())+(mm<10?"0":"")+mm+(dd<10?"0":"")+dd;
+  counterHit("total-"+type);
+  counterHit("d"+day+"-"+type);
+  if((type==="view"||type==="cart")&&data&&data.pid){
+    var idx=productIndexById(data.pid);
+    if(idx>=0){
+      counterHit("total-"+type+"-p"+idx);
+      if(type==="view"){
+        var cat=PRODUCTS[idx].cat;
+        if(cat==="boys"||cat==="girls"||cat==="women") counterHit("total-cat-"+cat);
+      }
+    }
+  }
+  if(type==="order"&&data&&data.items&&data.items.length){
+    var pieces=0;
+    data.items.forEach(function(it){
+      var idx=productIndexById(it.pid);
+      if(idx>=0) counterHit("total-order-p"+idx);
+      var q=parseInt(it.qty,10);
+      if(q>0) pieces+=Math.min(q,999);
+    });
+    for(var i=0;i<pieces;i++) counterHit("total-pieces");
+  }
+}
 function trackEvent(type,data){
-  if(!ownerData) return;
   var now=Date.now();
   if(type==="view"){
     if(lastViewTrack.pid===(data&&data.pid)&&now-lastViewTrack.t<2000) return;
@@ -7352,6 +7404,8 @@ function trackEvent(type,data){
     if(now-lastCheckoutTrack<3000) return;
     lastCheckoutTrack=now;
   }
+  sendRemoteCounters(type,data);
+  if(!ownerData) return;
   var ev={t:now,y:type};
   if(data) for(var k in data) ev[k]=data[k];
   ownerData.events.push(ev);
