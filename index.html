@@ -4293,6 +4293,22 @@ function oosChoiceHTML(ref,selected,pending){
    connection returns or the store is opened again. */
 var ACTION_QUEUE_KEY="hoor-aleein-action-queue-v1";
 var actionQueue=loadActionQueue(), actionQueuePromise=null, actionWaiters={};
+var actionRetryTimer=null, actionRetryStep=0;
+var ACTION_RETRY_DELAYS=[2000,5000,10000,20000];
+function scheduleActionRetry(){
+  if(actionRetryTimer||!actionQueue.length) return;
+  var delay=ACTION_RETRY_DELAYS[Math.min(actionRetryStep,ACTION_RETRY_DELAYS.length-1)];
+  actionRetryStep=Math.min(actionRetryStep+1,ACTION_RETRY_DELAYS.length-1);
+  actionRetryTimer=setTimeout(function(){
+    actionRetryTimer=null;
+    processActionQueue();
+  },delay);
+}
+function kickActionQueue(){
+  if(actionRetryTimer){ clearTimeout(actionRetryTimer); actionRetryTimer=null; }
+  actionRetryStep=0;
+  processActionQueue();
+}
 function loadActionQueue(){
   try{
     var d=JSON.parse(localStorage.getItem(ACTION_QUEUE_KEY)||"[]");
@@ -4317,20 +4333,11 @@ function enqueueAction(entry){
   return entry;
 }
 function postChatMessage(entry){
-  if(!window.fetch) return Promise.resolve(false);
-  var controller=null, timer=null;
-  var opts={method:"POST",headers:ownerHeaders(true),
-    body:JSON.stringify({thread_type:entry.threadType,ref:entry.ref,sender:"customer",body:entry.body})};
-  try{
-    if(window.AbortController){
-      controller=new AbortController(); opts.signal=controller.signal;
-      timer=setTimeout(function(){ try{ controller.abort(); }catch(e){} },12000);
-    }
-  }catch(e){}
-  return fetch(HOOR_SB+"/rest/v1/hoor_messages",opts).then(function(res){
-    if(timer) clearTimeout(timer);
-    return res.status>=200&&res.status<300;
-  },function(){ if(timer) clearTimeout(timer); return false; });
+  /* Direct insert into hoor_messages is refused by RLS (401); the
+     hoor_send_message RPC is the only accepted path, and only an
+     explicit true from it counts as delivered. */
+  return hoorRpc("hoor_send_message",{p_thread_type:entry.threadType,p_ref:entry.ref,p_body:entry.body})
+    .then(function(data){ return data===true; },function(){ return false; });
 }
 function performAction(entry){
   if(entry.kind==="message") return postChatMessage(entry);
@@ -4386,6 +4393,8 @@ function processActionQueue(){
       waiters.forEach(function(resolve){ resolve(ok); });
     }
     actionQueuePromise=null;
+    if(actionQueue.length) scheduleActionRetry();
+    else actionRetryStep=0;
     return true;
   })();
   return actionQueuePromise;
@@ -4398,7 +4407,11 @@ function sendAction(entry){
     processActionQueue();
   });
 }
-window.addEventListener("online",function(){ processActionQueue(); });
+window.addEventListener("online",kickActionQueue);
+window.addEventListener("focus",kickActionQueue);
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible") kickActionQueue();
+});
 
 /* ---- remote order status (status + history + choice + issues) ---- */
 function extractOrderStatusInfo(data){
@@ -4768,7 +4781,7 @@ function sendChat(){
     }else{
       renderChatMessages(lastChatRows);
       var err=$("chatError");
-      err.textContent="لم تصل رسالتك إلى المجمع بعد بسبب الاتصال — لم تضِع: حُفظت في قائمة الإرسال على جهازك وتظهر فوق بعلامة «بانتظار الإرسال»، وستُرسل تلقائياً عند عودة النت أو فتح الموقع.";
+      err.textContent="جارٍ إعادة الإرسال تلقائياً…";
       err.hidden=false;
       toast("حُفظت رسالتك وستُرسل تلقائياً عند عودة النت");
     }
