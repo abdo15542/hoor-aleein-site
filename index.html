@@ -1261,69 +1261,12 @@ html[data-theme="dark"] .pair-match img{background:#0f1730}
 .pair-match-body .btn{margin-top:10px;width:100%;padding:10px 14px;min-height:48px}
 @media(max-width:560px){.pair-match-grid{grid-template-columns:1fr}.pair-row{align-items:flex-start;flex-direction:column;gap:8px}}
 
-/* ===== owner dashboard + catalog + visit list + personal rating ===== */
-.owner-sheet .sheet-card{max-width:1020px}
-.owner-lock{max-width:430px;margin:8px auto 4px;text-align:center}
-.owner-lock .lock-ic{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;background:rgba(201,162,39,.15);color:var(--gold-dark);display:grid;place-items:center}
-.owner-lock .lock-ic svg{width:34px;height:34px}
-.owner-lock h4{margin:0 0 6px;color:var(--navy);font-size:1.25rem}
-.owner-lock p{color:var(--muted);font-weight:700;margin:0 0 18px}
-.owner-pin{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:1.15rem;font-weight:900;text-align:center;letter-spacing:.35em;min-height:54px}
-.owner-pin:focus{outline:2px solid var(--gold);border-color:var(--gold)}
-.owner-err{color:var(--red);font-weight:900;min-height:1.7em;margin:8px 0 0}
-.owner-note{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.45);border-radius:14px;padding:14px 16px;font-weight:800;color:var(--ink);margin:0 0 18px}
-.owner-note b{color:var(--gold-dark)}
-.owner-periods{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
-.owner-periods button{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 20px;font-weight:900}
-.owner-periods button.on{background:#0d1730;border-color:#0d1730;color:#f3df9a}
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin-bottom:22px}
-.kpi{border:1px solid var(--line);border-radius:16px;padding:16px 14px;background:var(--bg)}
-.kpi small{display:block;color:var(--muted);font-weight:900;line-height:1.45}
-.kpi b{display:block;color:var(--navy);font-size:1.9rem;line-height:1.25;font-weight:900}
-.kpi span{display:block;color:var(--gold-dark);font-weight:800;font-size:.86rem}
-.owner-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
-.owner-panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--surface);min-width:0}
-.owner-panel h4{margin:0 0 4px;color:var(--navy);font-size:1.12rem}
-.owner-panel .panel-sub{color:var(--muted);font-weight:700;font-size:.9rem;margin:0 0 14px}
-.bar-row{display:grid;grid-template-columns:minmax(86px,150px) 1fr 44px;gap:10px;align-items:center;margin:9px 0;font-weight:800}
-.bar-row .bar-lbl{overflow-wrap:anywhere;line-height:1.4}
-.bar-track{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
-.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--gold2));min-width:0}
-.bar-fill.navy{background:#16224d}
-html[data-theme="dark"] .bar-fill.navy{background:#7d94d8}
-.bar-val{text-align:left;font-weight:900;color:var(--navy)}
-.day-chart{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:8px}
-.day-col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-.day-bars{display:flex;align-items:flex-end;gap:2px;height:112px}
-.day-bar{width:9px;border-radius:4px 4px 0 0;background:var(--gold);min-height:2px}
-.day-bar.ord{background:#16224d}
-html[data-theme="dark"] .day-bar.ord{background:#7d94d8}
-.day-col small{color:var(--muted);font-weight:800;font-size:.68rem;line-height:1.3;text-align:center}
-.chart-legend{display:flex;gap:18px;flex-wrap:wrap;font-weight:800;color:var(--muted);margin-top:8px}
-.chart-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--gold);margin-inline-end:6px}
-.chart-legend i.ord{background:#16224d}
-html[data-theme="dark"] .chart-legend i.ord{background:#7d94d8}
-.owner-prod{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
-.owner-prod:last-child{border-bottom:none}
-.owner-prod img{width:58px;height:58px;object-fit:contain;background:#f6f1e7;border-radius:12px;border:1px solid var(--line)}
-html[data-theme="dark"] .owner-prod img{background:#0b1122}
-.owner-prod b{color:var(--navy);line-height:1.45}
-.owner-prod .op-color{color:var(--muted);font-weight:700;font-size:.9rem}
-.op-stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
-.op-stats span{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:2px 11px;font-size:.84rem;font-weight:900;color:var(--ink)}
-.op-stats span b{color:var(--gold-dark)}
-.owner-empty{color:var(--muted);font-weight:800;text-align:center;padding:20px 10px;margin:0}
-.owner-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.owner-actions .btn{width:auto;margin-top:0;flex:1 1 180px}
+/* ===== catalog + visit list + personal rating ===== */
+.visit-note{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.45);border-radius:14px;padding:14px 16px;font-weight:800;color:var(--ink);margin:0 0 18px}
+.visit-note b{color:var(--gold-dark)}
+.visit-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.visit-actions .btn{width:auto;margin-top:0;flex:1 1 180px}
 .btn-danger{border-color:var(--red);color:var(--red)}
-.owner-order{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--bg)}
-.owner-order b{color:var(--navy)}
-.owner-order small{display:block;color:var(--muted);font-weight:700}
-.rank-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-weight:800}
-.rank-row:last-child{border-bottom:none}
-.rank-num{width:30px;height:30px;flex:0 0 auto;border-radius:50%;background:rgba(201,162,39,.16);color:var(--gold-dark);display:grid;place-items:center;font-weight:900}
-.rank-row .rank-name{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}
-.rank-row .rank-val{font-weight:900;color:var(--navy);white-space:nowrap}
 .visit-item{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
 .visit-item:last-child{border-bottom:none}
 .visit-item img{width:64px;height:64px;object-fit:contain;background:#f6f1e7;border-radius:12px;border:1px solid var(--line)}
@@ -1344,13 +1287,7 @@ html[data-theme="dark"] .visit-item img{background:#0b1122}
 .shop-cta-btns{display:flex;gap:10px;flex-wrap:wrap}
 .shop-cta-btns .btn{margin-top:0}
 @media(max-width:760px){
-  .owner-cols{grid-template-columns:1fr}
-  .kpi-grid{grid-template-columns:repeat(2,1fr)}
-  .bar-row{grid-template-columns:minmax(74px,118px) 1fr 38px}
-  .day-bar{width:6px}
-  .day-col:nth-child(even) small{visibility:hidden}
-  .day-col small{font-size:.62rem;white-space:nowrap}
-  .owner-actions .btn{flex:1 1 100%}
+  .visit-actions .btn{flex:1 1 100%}
 }
 </style>
 </head>
@@ -1973,7 +1910,6 @@ html[data-theme="dark"] .visit-item img{background:#0b1122}
       <button type="button" id="footSizeGuide">دليل مقاسات الأطفال</button>
       <button type="button" id="footVisit">قائمة زيارتي للمجمع</button>
       <button type="button" id="footCatalog">تنزيل كتالوج المتجر</button>
-      <button type="button" id="footOwner">واجهة المالك</button>
       <a href="#top">العودة للأعلى ↑</a>
     </div>
   </div>
@@ -2531,14 +2467,6 @@ html[data-theme="dark"] .visit-item img{background:#0b1122}
 </div>
 
 
-<div class="sheet top-sheet owner-sheet" id="ownerSheet" role="dialog" aria-modal="true" aria-label="واجهة المالك والإحصائيات">
-  <div class="sheet-card">
-    <div class="sheet-head"><h3><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 15v2.5"/></svg> واجهة المالك — الإحصائيات</h3>
-      <button class="icon-x" data-close-owner type="button" aria-label="إغلاق واجهة المالك"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div id="ownerBox"></div>
-  </div>
-</div>
-
 <div class="sheet top-sheet" id="visitSheet" role="dialog" aria-modal="true" aria-label="قائمة زيارة المجمع">
   <div class="sheet-card">
     <div class="sheet-head"><h3><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z"/><path d="m9 9 2 2 4-4.5M9 16h6"/></svg> قائمة زيارتي للمجمع</h3>
@@ -3038,7 +2966,6 @@ document.addEventListener("keydown",function(e){ if(e.key!=="Escape") return;
   /* close only the topmost window, in stacking order */
   if($("lightbox").classList.contains("open")) closeLightbox();
   else if($("shareSheet").classList.contains("open")) closeShare();
-  else if($("ownerSheet").classList.contains("open")) closeOwner();
   else if($("visitSheet").classList.contains("open")) hideSheet("visitSheet");
   else if($("costwearSheet").classList.contains("open")) hideSheet("costwearSheet");
   else if($("splitSheet").classList.contains("open")) hideSheet("splitSheet");
@@ -3144,7 +3071,7 @@ $("checkoutForm").addEventListener("submit",function(e){
     items:Object.keys(cart).map(function(id){ var pr=productById(id);
       return {id:id,name:pr.name,color:pr.color,img:pr.img,qty:cart[id],size:sizeNotes[id]||""}; })
   };
-  orders.unshift(order); lastOrderRef=ref; trackOrder(order);
+  orders.unshift(order); lastOrderRef=ref; recordOrderEvent(order);
   if(typeof clearCheckoutDraft==="function") clearCheckoutDraft();
   var earnedPoints=25+10*order.items.reduce(function(n,it){return n+it.qty;},0);
   notify("order","تم تجهيز طلبك "+ref,"طلبك محفوظ في «طلباتي» برقمه وحالته. كسبت به "+earnedPoints+" نقطة ولاء محلية، ومجموع نقاطك الآن "+totalPoints()+". أرسله للمجمع في ماسنجر ليبدأ تأكيده.");
@@ -4036,7 +3963,7 @@ $("themeBtn").addEventListener("click",function(){
 function showSheet(id){ $(id).classList.add("open"); $(id).scrollTop=0; document.body.style.overflow="hidden"; var x=$(id).querySelector(".icon-x"); if(x) x.focus({preventScroll:true}); }
 function hideSheet(id){
   $(id).classList.remove("open");
-  var any=["checkoutSheet","ordersSheet","accountSheet","detailSheet","compareSheet","sizeGuideSheet","giftSheet","familySheet","notifySheet","returnSheet","assistantSheet","askSheet","reserveSheet","wishSheet","budgetSheet","specialSheet","wardrobeSheet","convertSheet","weatherSheet","savingSheet","laundrySheet","costwearSheet","splitSheet","stainSheet","washsortSheet","shoeSheet","qualitySheet","proofSheet","wordsSheet","measureSheet","pairingSheet","shareSheet","ownerSheet","visitSheet"]
+  var any=["checkoutSheet","ordersSheet","accountSheet","detailSheet","compareSheet","sizeGuideSheet","giftSheet","familySheet","notifySheet","returnSheet","assistantSheet","askSheet","reserveSheet","wishSheet","budgetSheet","specialSheet","wardrobeSheet","convertSheet","weatherSheet","savingSheet","laundrySheet","costwearSheet","splitSheet","stainSheet","washsortSheet","shoeSheet","qualitySheet","proofSheet","wordsSheet","measureSheet","pairingSheet","shareSheet","visitSheet"]
     .some(function(x){ return $(x).classList.contains("open"); });
   if(!any && !$("cartDrawer").classList.contains("open")) document.body.style.overflow="";
 }
@@ -7381,24 +7308,18 @@ var successProofBtn=$("successProof");
 if(successProofBtn) successProofBtn.addEventListener("click",function(){ closeCheckout(); openProof(lastOrderRef); });
 
 
-/* ===== owner dashboard (PIN) + real on-device counters + catalog + visit list + personal rating =====
-   Honest scope: this is a static site with no server, so counters record only what
-   happens in this browser on this device. Nothing is invented: every number below
-   comes from an event recorded here, or from this device's own saved orders. */
+/* ===== silent on-device event counters (no UI) + catalog + visit list + personal rating ===== */
 var OWNER_KEY="hoor-aleein-owner-v1";
 var ownerData=loadOwnerData();
-var ownerUnlocked=false, ownerPeriod="30", ownerConfirmClear=false, ownerChangingPin=false;
 var lastViewTrack={pid:"",t:0}, lastCheckoutTrack=0, searchTrackTimer=null, lastSearchTrack={q:"",t:0};
 
 function loadOwnerData(){
-  var blank={pinHash:"",pinSalt:"",events:[],backfilled:false,ratings:{},visit:{}};
+  var blank={events:[],backfilled:false,ratings:{},visit:{}};
   try{
     var raw=localStorage.getItem(OWNER_KEY);
     if(!raw) return blank;
     var d=JSON.parse(raw);
     if(!d||typeof d!=="object") return blank;
-    blank.pinHash=typeof d.pinHash==="string"?d.pinHash:"";
-    blank.pinSalt=typeof d.pinSalt==="string"?d.pinSalt:"";
     blank.backfilled=!!d.backfilled;
     if(Array.isArray(d.events)){
       blank.events=d.events.filter(function(e){return e&&typeof e==="object"&&typeof e.t==="number"&&typeof e.y==="string";}).slice(-8000);
@@ -7443,7 +7364,7 @@ function simpleHash(str){
   for(var i=0;i<str.length;i++){ var c=str.charCodeAt(i); h1=((h1*33)^c)>>>0; h2=((h2*31)+c)>>>0; }
   return h1.toString(36)+"-"+h2.toString(36);
 }
-function trackOrder(order){
+function recordOrderEvent(order){
   trackEvent("order",{
     ref:order.ref,
     items:order.items.map(function(it){return {pid:it.id,qty:it.qty};}),
@@ -7463,7 +7384,7 @@ function scheduleSearchTrack(value){
     trackEvent("search",{q:q.slice(0,60)});
   },1400);
 }
-function initOwnerStats(){
+function initSilentCounters(){
   /* backfill this device's real past orders once, with their real dates */
   if(!ownerData.backfilled){
     orders.slice().reverse().forEach(function(o){
@@ -7488,316 +7409,9 @@ function initOwnerStats(){
   }catch(e){ trackEvent("visit",{}); }
 }
 
-/* ---- PIN (stored only as a salted hash on this device) ---- */
-function hashPin(pin,salt){
-  var text=salt+"::"+pin;
-  if(window.crypto&&crypto.subtle&&crypto.subtle.digest&&window.TextEncoder){
-    return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
-      return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
-    }).catch(function(){ return "s-"+simpleHash(text)+simpleHash(text.split("").reverse().join("")); });
-  }
-  return Promise.resolve("s-"+simpleHash(text)+simpleHash(text.split("").reverse().join("")));
-}
-function newSalt(){
-  var s="";
-  try{
-    var a=new Uint8Array(12); crypto.getRandomValues(a);
-    s=Array.prototype.map.call(a,function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
-  }catch(e){ s=String(Date.now())+String(Math.random()); }
-  return s;
-}
-function validPin(pin){ return /^[0-9]{4,10}$/.test(pin); }
-
-/* ---- aggregation ---- */
-function periodStart(period){
-  var d=new Date(); d.setHours(0,0,0,0);
-  if(period==="today") return d.getTime();
-  if(period==="7") return d.getTime()-6*24*60*60*1000;
-  if(period==="30") return d.getTime()-29*24*60*60*1000;
-  return 0;
-}
-function aggregate(period){
-  var from=periodStart(period);
-  var a={visits:0,views:0,cartAdds:0,cartPieces:0,favs:0,searches:0,shares:0,checkouts:0,
-    orders:0,buyers:{},pieces:0,catalogs:0,per:{},cities:{},banks:{},terms:{},cats:{}};
-  PRODUCTS.forEach(function(p){ a.per[p.id]={views:0,cart:0,cartPieces:0,fav:0,ordered:0,orderCount:0}; });
-  ownerData.events.forEach(function(e){
-    if(e.t<from) return;
-    if(e.y==="visit") a.visits++;
-    else if(e.y==="view"){ a.views++; if(a.per[e.pid]) a.per[e.pid].views++; }
-    else if(e.y==="cart"){ a.cartAdds++; a.cartPieces+=(e.qty||1); if(a.per[e.pid]){a.per[e.pid].cart++;a.per[e.pid].cartPieces+=(e.qty||1);} }
-    else if(e.y==="fav"){ a.favs++; if(a.per[e.pid]) a.per[e.pid].fav++; }
-    else if(e.y==="search"){ a.searches++; if(e.q) a.terms[e.q]=(a.terms[e.q]||0)+1; }
-    else if(e.y==="share") a.shares++;
-    else if(e.y==="checkout") a.checkouts++;
-    else if(e.y==="catalog") a.catalogs++;
-    else if(e.y==="order"){
-      a.orders++;
-      if(e.buyer) a.buyers[e.buyer]=true;
-      if(e.city) a.cities[e.city]=(a.cities[e.city]||0)+1;
-      if(e.bank) a.banks[e.bank]=(a.banks[e.bank]||0)+1;
-      (e.items||[]).forEach(function(it){
-        a.pieces+=(it.qty||1);
-        if(a.per[it.pid]){ a.per[it.pid].ordered+=(it.qty||1); a.per[it.pid].orderCount++; }
-      });
-    }
-  });
-  a.buyerCount=Object.keys(a.buyers).length;
-  PRODUCTS.forEach(function(p){
-    var c=a.cats[p.catName]||(a.cats[p.catName]={views:0,ordered:0,cart:0});
-    c.views+=a.per[p.id].views; c.ordered+=a.per[p.id].ordered; c.cart+=a.per[p.id].cart;
-  });
-  return a;
-}
 function fmtNum(n){
   try{ return Number(n||0).toLocaleString("ar-LY-u-nu-latn"); }catch(e){ return String(n||0); }
 }
-function pct(part,whole){
-  if(!whole) return "—";
-  return (Math.round(part/whole*1000)/10)+"%";
-}
-function barRow(label,value,max,navy){
-  var w=max?Math.max(2,Math.round(value/max*100)):0;
-  return '<div class="bar-row"><span class="bar-lbl">'+esc(label)+'</span>'
-    +'<span class="bar-track"><span class="bar-fill'+(navy?" navy":"")+'" style="display:block;width:'+w+'%"></span></span>'
-    +'<span class="bar-val">'+fmtNum(value)+'</span></div>';
-}
-function topEntries(obj,n){
-  return Object.keys(obj).map(function(k){return {k:k,v:obj[k]};})
-    .sort(function(x,y){return y.v-x.v;}).slice(0,n||5);
-}
-function dayChartHTML(){
-  var days=[],labels=[];
-  var today=new Date(); today.setHours(0,0,0,0);
-  for(var i=13;i>=0;i--){
-    var d=new Date(today.getTime()-i*24*60*60*1000);
-    days.push({from:d.getTime(),to:d.getTime()+24*60*60*1000,visits:0,orders:0});
-    try{ labels.push(d.toLocaleDateString("ar-LY-u-nu-latn",{day:"numeric",month:"numeric"})); }
-    catch(e){ labels.push(d.getDate()+"/"+(d.getMonth()+1)); }
-  }
-  ownerData.events.forEach(function(e){
-    if(e.y!=="visit"&&e.y!=="order") return;
-    for(var i=0;i<days.length;i++){
-      if(e.t>=days[i].from&&e.t<days[i].to){
-        if(e.y==="visit") days[i].visits++; else days[i].orders++;
-        break;
-      }
-    }
-  });
-  var max=1;
-  days.forEach(function(d){ max=Math.max(max,d.visits,d.orders); });
-  return '<div class="day-chart">'+days.map(function(d,i){
-    return '<div class="day-col" title="'+esc(labels[i])+' — زيارات: '+d.visits+'، طلبات: '+d.orders+'">'
-      +'<div class="day-bars"><span class="day-bar" style="height:'+Math.max(2,Math.round(d.visits/max*112))+'px"></span>'
-      +'<span class="day-bar ord" style="height:'+Math.max(2,Math.round(d.orders/max*112))+'px"></span></div>'
-      +'<small>'+esc(labels[i])+'</small></div>';
-  }).join("")+'</div>'
-    +'<div class="chart-legend"><span><i></i>الزيارات</span><span><i class="ord"></i>الطلبات</span></div>';
-}
-
-/* ---- owner sheet rendering ---- */
-var LOCK_SVG='<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 15v2.5"/></svg>';
-function ownerNoteHTML(){
-  return '<p class="owner-note"><b>تنبيه صادق عن نطاق هذه الأرقام:</b> الموقع الحالي ثابت بلا خادم، '
-    +'لذلك هذه العدّادات تسجّل حقيقياً ما يحدث <b>على هذا الجهاز والمتصفح فقط</b> منذ تفعيلها، '
-    +'ولا تشمل زوار الأجهزة الأخرى. الإحصائية الشاملة لكل الزوار والمشترين تحتاج ربط الموقع بقاعدة بيانات، '
-    +'والعدّادات مجهّزة هنا بحيث تعمل فوراً على هذا الجهاز من الآن. لا تظهر هذه الأرقام للزبائن أبداً.</p>';
-}
-function renderOwner(){
-  var box=$("ownerBox");
-  ownerConfirmClear=false;
-  if(!ownerData.pinHash||ownerChangingPin){
-    box.innerHTML='<div class="owner-lock"><div class="lock-ic">'+LOCK_SVG+'</div>'
-      +'<h4>'+(ownerChangingPin?"تغيير رمز دخول المالك":"إنشاء رمز دخول المالك")+'</h4>'
-      +'<p>'+(ownerChangingPin?"اختر رمزاً جديداً من 4 إلى 10 أرقام.":"هذه أول مرة تُفتح فيها واجهة المالك على هذا الجهاز. اختر رمزاً من 4 إلى 10 أرقام واحفظه جيداً؛ به وحده تُفتح الإحصائيات.")+'</p>'
-      +'<input class="owner-pin" id="ownerPinNew" type="password" inputmode="numeric" autocomplete="new-password" placeholder="الرمز الجديد" aria-label="رمز دخول المالك الجديد">'
-      +'<input class="owner-pin" id="ownerPinNew2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="أعد كتابة الرمز" aria-label="تأكيد رمز دخول المالك" style="margin-top:10px">'
-      +'<p class="owner-err" id="ownerErr" role="alert"></p>'
-      +'<button class="btn btn-gold" id="ownerPinSave" type="button">'+(ownerChangingPin?"حفظ الرمز الجديد":"إنشاء الرمز وفتح الإحصائيات")+'</button>'
-      +(ownerChangingPin?'<button class="btn" id="ownerPinCancel" type="button" style="color:var(--navy)">إلغاء التغيير</button>':"")
-      +'</div>'+ownerNoteHTML();
-    $("ownerPinSave").addEventListener("click",function(){
-      var p1=$("ownerPinNew").value.trim(),p2=$("ownerPinNew2").value.trim();
-      if(!validPin(p1)){ $("ownerErr").textContent="الرمز يجب أن يكون من 4 إلى 10 أرقام فقط."; return; }
-      if(p1!==p2){ $("ownerErr").textContent="الرمزان غير متطابقين — أعد كتابتهما."; return; }
-      var salt=newSalt();
-      hashPin(p1,salt).then(function(h){
-        ownerData.pinHash=h; ownerData.pinSalt=salt; saveOwnerData();
-        ownerChangingPin=false; ownerUnlocked=true;
-        toast("✓ حُفظ رمز المالك");
-        renderOwner();
-      });
-    });
-    var cancel=$("ownerPinCancel");
-    if(cancel) cancel.addEventListener("click",function(){ ownerChangingPin=false; renderOwner(); });
-    setTimeout(function(){ var el=$("ownerPinNew"); if(el) el.focus({preventScroll:true}); },60);
-    return;
-  }
-  if(!ownerUnlocked){
-    box.innerHTML='<div class="owner-lock"><div class="lock-ic">'+LOCK_SVG+'</div>'
-      +'<h4>واجهة خاصة بالمالك</h4>'
-      +'<p>أدخل رمز الدخول الذي اخترته أول مرة لعرض إحصائيات المتجر. الزبائن لا يرون أي رقم من هذه الواجهة.</p>'
-      +'<input class="owner-pin" id="ownerPinIn" type="password" inputmode="numeric" autocomplete="current-password" placeholder="رمز الدخول" aria-label="رمز دخول المالك">'
-      +'<p class="owner-err" id="ownerErr" role="alert"></p>'
-      +'<button class="btn btn-gold" id="ownerPinGo" type="button">فتح الإحصائيات</button>'
-      +'</div>';
-    function tryUnlock(){
-      var pin=$("ownerPinIn").value.trim();
-      hashPin(pin,ownerData.pinSalt).then(function(h){
-        if(h===ownerData.pinHash){ ownerUnlocked=true; renderOwner(); }
-        else{ $("ownerErr").textContent="الرمز غير صحيح — حاول مرة أخرى."; $("ownerPinIn").value=""; $("ownerPinIn").focus(); }
-      });
-    }
-    $("ownerPinGo").addEventListener("click",tryUnlock);
-    $("ownerPinIn").addEventListener("keydown",function(e){ if(e.key==="Enter") tryUnlock(); });
-    setTimeout(function(){ var el=$("ownerPinIn"); if(el) el.focus({preventScroll:true}); },60);
-    return;
-  }
-  renderOwnerDashboard(box);
-}
-function renderOwnerDashboard(box){
-  var a=aggregate(ownerPeriod);
-  var periods=[["today","اليوم"],["7","آخر 7 أيام"],["30","آخر 30 يوماً"],["all","منذ البدء"]];
-  var periodLabel=periods.filter(function(p){return p[0]===ownerPeriod;})[0][1];
-  var hasBackfill=ownerData.events.some(function(e){return e.bf;});
-  var funnelMax=Math.max(a.visits,a.views,a.cartAdds,a.checkouts,a.orders,1);
-  var sorted=PRODUCTS.slice().sort(function(x,y){
-    return (a.per[y.id].views-a.per[x.id].views)||(a.per[y.id].ordered-a.per[x.id].ordered);
-  });
-  var topViewed=sorted.filter(function(p){return a.per[p.id].views>0;}).slice(0,5);
-  var topBought=PRODUCTS.slice().sort(function(x,y){return a.per[y.id].ordered-a.per[x.id].ordered;})
-    .filter(function(p){return a.per[p.id].ordered>0;}).slice(0,5);
-  var catRows=Object.keys(a.cats).map(function(name){
-    return {name:name,views:a.cats[name].views,ordered:a.cats[name].ordered,cart:a.cats[name].cart};
-  }).sort(function(x,y){return y.views-x.views;});
-  var catMax=Math.max.apply(null,catRows.map(function(c){return c.views;}).concat([1]));
-
-  box.innerHTML=ownerNoteHTML()
-    +'<div class="owner-periods" role="group" aria-label="فترة الإحصائيات">'
-    +periods.map(function(p){return '<button type="button" data-owner-period="'+p[0]+'" class="'+(ownerPeriod===p[0]?"on":"")+'" aria-pressed="'+(ownerPeriod===p[0])+'">'+p[1]+'</button>';}).join("")
-    +'</div>'
-    +'<div class="kpi-grid">'
-    +kpi("دخول المتجر (زيارات)",a.visits,"جلسات تصفح على هذا الجهاز")
-    +kpi("مشاهدات المنتجات",a.views,"فتح صفحة منتج")
-    +kpi("إضافات إلى السلة",a.cartAdds,fmtNum(a.cartPieces)+" قطعة أُضيفت")
-    +kpi("بدء إتمام الشراء",a.checkouts,"فتح نموذج الطلب")
-    +kpi("الطلبات",a.orders,fmtNum(a.pieces)+" قطعة مطلوبة")
-    +kpi("المشترون",a.buyerCount,"أرقام هواتف مختلفة في الطلبات")
-    +kpi("نسبة الشراء من الزيارات",pct(a.orders,a.visits),"طلبات ÷ زيارات")
-    +kpi("المفضلة والمشاركة",fmtNum(a.favs)+" / "+fmtNum(a.shares),"إضافة مفضلة / مشاركة منتج")
-    +kpi("عمليات البحث",a.searches,"بحث داخل المتجر")
-    +kpi("تنزيل الكتالوج",a.catalogs,"مرة نُزّل كتالوج المتجر")
-    +'</div>'
-    +'<div class="owner-cols">'
-    +'<div class="owner-panel"><h4>رحلة الزبون — '+esc(periodLabel)+'</h4><p class="panel-sub">من دخول المتجر حتى إتمام الطلب، والنسبة من عدد الزيارات.</p>'
-    +barRow("دخل المتجر",a.visits,funnelMax,false)
-    +barRow("شاهد منتجاً",a.views,funnelMax,false)
-    +barRow("أضاف للسلة",a.cartAdds,funnelMax,false)
-    +barRow("بدأ إتمام الشراء",a.checkouts,funnelMax,true)
-    +barRow("أتمّ الطلب",a.orders,funnelMax,true)
-    +'<p class="panel-sub" style="margin:12px 0 0">شاهد منتجاً: '+pct(a.views,a.visits)+' من الزيارات — أضاف للسلة: '+pct(a.cartAdds,a.views)+' من المشاهدات — اشترى: '+pct(a.orders,a.cartAdds)+' من إضافات السلة.</p>'
-    +'</div>'
-    +'<div class="owner-panel"><h4>آخر 14 يوماً</h4><p class="panel-sub">الزيارات والطلبات يوماً بيوم على هذا الجهاز.</p>'
-    +dayChartHTML()+'</div>'
-    +'</div>'
-    +'<div class="owner-cols">'
-    +'<div class="owner-panel"><h4>الأكثر مشاهدة</h4><p class="panel-sub">حسب فتح صفحة المنتج — '+esc(periodLabel)+'.</p>'
-    +(topViewed.length?topViewed.map(function(p,i){return rankRow(i+1,p.name+" — "+p.color,a.per[p.id].views+" مشاهدة");}).join(""):'<p class="owner-empty">لا مشاهدات مسجلة بعد في هذه الفترة.</p>')
-    +'</div>'
-    +'<div class="owner-panel"><h4>الأكثر شراءً</h4><p class="panel-sub">حسب القطع المطلوبة في الطلبات — '+esc(periodLabel)+'.</p>'
-    +(topBought.length?topBought.map(function(p,i){return rankRow(i+1,p.name+" — "+p.color,a.per[p.id].ordered+" قطعة");}).join(""):'<p class="owner-empty">لا طلبات مسجلة بعد في هذه الفترة.</p>')
-    +'</div>'
-    +'</div>'
-    +'<div class="owner-panel" style="margin-bottom:22px"><h4>كل منتج على حدة</h4><p class="panel-sub">مشاهدات وإضافات سلة وقطع مطلوبة لكل منتج — '+esc(periodLabel)+'.'
-    +(hasBackfill?" الطلبات السابقة المحفوظة على هذا الجهاز أُضيفت من سجل «طلباتي» بتاريخها الحقيقي؛ أما المشاهدات والزيارات فتبدأ من تفعيل العدّادات.":"")
-    +'</p>'
-    +sorted.map(function(p){
-      var s=a.per[p.id], rating=ownerData.ratings[p.id];
-      return '<div class="owner-prod"><img src="'+p.img+'" alt="">'
-        +'<div><b>'+esc(p.name)+'</b> <span class="op-color">— '+esc(p.color)+' — قسم '+esc(p.catName)+'</span>'
-        +'<div class="op-stats">'
-        +'<span>مشاهدات <b>'+fmtNum(s.views)+'</b></span>'
-        +'<span>إضافة سلة <b>'+fmtNum(s.cart)+'</b></span>'
-        +'<span>قطع مطلوبة <b>'+fmtNum(s.ordered)+'</b></span>'
-        +'<span>في طلبات <b>'+fmtNum(s.orderCount)+'</b></span>'
-        +'<span>مفضلة <b>'+fmtNum(s.fav)+'</b></span>'
-        +'<span>مشاهدة ← شراء <b>'+pct(s.orderCount,s.views)+'</b></span>'
-        +(rating?'<span>تقييم على هذا الجهاز <b>'+rating+' من 5</b></span>':"")
-        +'</div></div></div>';
-    }).join("")
-    +'</div>'
-    +'<div class="owner-cols">'
-    +'<div class="owner-panel"><h4>الأقسام</h4><p class="panel-sub">مشاهدات كل قسم — '+esc(periodLabel)+'.</p>'
-    +catRows.map(function(c){return barRow("قسم "+c.name+" ("+fmtNum(c.ordered)+" قطعة مطلوبة)",c.views,catMax,false);}).join("")
-    +'</div>'
-    +'<div class="owner-panel"><h4>أكثر كلمات البحث</h4><p class="panel-sub">ما بحث عنه الزبائن داخل المتجر — '+esc(periodLabel)+'.</p>'
-    +(topEntries(a.terms,6).length?topEntries(a.terms,6).map(function(t,i){return rankRow(i+1,t.k,fmtNum(t.v)+" مرة");}).join(""):'<p class="owner-empty">لا عمليات بحث مسجلة بعد.</p>')
-    +'</div>'
-    +'</div>'
-    +'<div class="owner-cols">'
-    +'<div class="owner-panel"><h4>مدن المشترين</h4><p class="panel-sub">من عناوين الطلبات — '+esc(periodLabel)+'.</p>'
-    +(topEntries(a.cities,6).length?topEntries(a.cities,6).map(function(t,i){return rankRow(i+1,t.k,fmtNum(t.v)+" طلب");}).join(""):'<p class="owner-empty">لا طلبات مسجلة بعد.</p>')
-    +'</div>'
-    +'<div class="owner-panel"><h4>مصارف التحويل المختارة</h4><p class="panel-sub">المصرف الذي اختاره المشتري عند الطلب — '+esc(periodLabel)+'.</p>'
-    +(topEntries(a.banks,6).length?topEntries(a.banks,6).map(function(t,i){return rankRow(i+1,t.k,fmtNum(t.v)+" طلب");}).join(""):'<p class="owner-empty">لا طلبات مسجلة بعد.</p>')
-    +'</div>'
-    +'</div>'
-    +'<div class="owner-panel"><h4>أحدث الطلبات على هذا الجهاز</h4><p class="panel-sub">من سجل طلبات هذا الجهاز، الأحدث أولاً.</p>'
-    +(orders.length?orders.slice(0,8).map(function(o){
-      var when=""; try{ when=new Date(o.date).toLocaleString("ar-LY-u-nu-latn",{day:"numeric",month:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}); }catch(e){ when=o.date; }
-      return '<div class="owner-order"><b dir="ltr">'+esc(o.ref)+'</b> — '+esc((ORDER_STATUS[o.status]||{}).label||o.status)
-        +'<small>'+esc(when)+' — '+esc(o.customer?o.customer.name:"")+(o.customer&&o.customer.city?" — "+esc(o.customer.city):"")+'</small>'
-        +'<small>'+o.items.map(function(it){return esc(it.name)+" ("+esc(it.color)+") × "+it.qty;}).join("، ")+'</small></div>';
-    }).join(""):'<p class="owner-empty">لا طلبات محفوظة على هذا الجهاز بعد.</p>')
-    +'</div>'
-    +'<div class="owner-actions">'
-    +'<button class="btn btn-gold" id="ownerExport" type="button">تنزيل الإحصائيات (CSV)</button>'
-    +'<button class="btn" id="ownerChangePin" type="button" style="color:var(--navy)">تغيير رمز الدخول</button>'
-    +'<button class="btn" id="ownerLockNow" type="button" style="color:var(--navy)">قفل الواجهة الآن</button>'
-    +'<button class="btn btn-danger" id="ownerClear" type="button">تصفير العدّادات</button>'
-    +'</div>';
-
-  box.querySelectorAll("[data-owner-period]").forEach(function(b){
-    b.addEventListener("click",function(){ ownerPeriod=b.getAttribute("data-owner-period"); renderOwnerDashboard(box); });
-  });
-  $("ownerExport").addEventListener("click",function(){ exportOwnerStats(a,periodLabel); });
-  $("ownerChangePin").addEventListener("click",function(){ ownerChangingPin=true; renderOwner(); $("ownerSheet").scrollTop=0; });
-  $("ownerLockNow").addEventListener("click",function(){ ownerUnlocked=false; renderOwner(); $("ownerSheet").scrollTop=0; toast("قُفلت واجهة المالك"); });
-  $("ownerClear").addEventListener("click",function(){
-    if(!ownerConfirmClear){
-      ownerConfirmClear=true;
-      this.textContent="متأكد؟ اضغط مرة أخرى لتصفير كل العدّادات";
-      return;
-    }
-    ownerData.events=[]; ownerData.backfilled=true; saveOwnerData();
-    ownerConfirmClear=false;
-    toast("صُفّرت عدّادات الإحصائيات على هذا الجهاز");
-    renderOwnerDashboard(box);
-  });
-}
-function kpi(label,value,sub){
-  return '<div class="kpi"><small>'+esc(label)+'</small><b>'+esc(String(value))+'</b><span>'+esc(sub)+'</span></div>';
-}
-function rankRow(n,name,val){
-  return '<div class="rank-row"><span class="rank-num">'+n+'</span><span class="rank-name">'+esc(name)+'</span><span class="rank-val">'+esc(val)+'</span></div>';
-}
-function exportOwnerStats(a,periodLabel){
-  var lines=["إحصائيات مجمع حور العين — على هذا الجهاز فقط — الفترة: "+periodLabel,
-    "الزيارات,مشاهدات المنتجات,إضافات السلة,بدء إتمام الشراء,الطلبات,المشترون,القطع المطلوبة",
-    [a.visits,a.views,a.cartAdds,a.checkouts,a.orders,a.buyerCount,a.pieces].join(","),
-    "",
-    "المنتج,اللون,القسم,المشاهدات,إضافات السلة,القطع المطلوبة,عدد الطلبات,المفضلة"];
-  PRODUCTS.forEach(function(p){
-    var s=a.per[p.id];
-    lines.push([p.name,p.color,p.catName,s.views,s.cart,s.ordered,s.orderCount,s.fav]
-      .map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(","));
-  });
-  downloadText("إحصائيات-حور-العين.csv","﻿"+lines.join("\n"),"text/csv;charset=utf-8");
-  toast("✓ نُزّلت الإحصائيات");
-}
-function openOwner(){ renderOwner(); showSheet("ownerSheet"); }
-function closeOwner(){ ownerUnlocked=false; ownerChangingPin=false; hideSheet("ownerSheet"); }
-
 /* ---- downloadable store catalog (full, uncropped photos) ---- */
 function buildCatalogHTML(){
   var cats=[["women","ملابس نسائية"],["boys","ملابس أولاد"],["girls","ملابس بنات"]];
@@ -7854,7 +7468,7 @@ function visitSelected(){
 }
 function renderVisit(){
   var box=$("visitBox"), sel=visitSelected();
-  box.innerHTML='<p class="owner-note">المختار حتى الآن: <b>'+fmtNum(sel.length)+' قطعة</b>. '
+  box.innerHTML='<p class="visit-note">المختار حتى الآن: <b>'+fmtNum(sel.length)+' قطعة</b>. '
     +'القائمة محفوظة على جهازك، وتستطيع تنزيلها أو نسخها أو إضافة قطعها إلى سلة الشراء.</p>'
     +PRODUCTS.map(function(p){
       var on=Object.prototype.hasOwnProperty.call(ownerData.visit,p.id);
@@ -7865,7 +7479,7 @@ function renderVisit(){
         +(on?'<input class="visit-size" data-visit-size="'+p.id+'" type="text" placeholder="المقاس الذي أبحث عنه" aria-label="المقاس المطلوب لـ '+esc(p.name)+'" value="'+esc(ownerData.visit[p.id]||"")+'">':"")
         +'</div></div></div>';
     }).join("")
-    +'<div class="owner-actions">'
+    +'<div class="visit-actions">'
     +'<button class="btn btn-gold" id="visitDownload" type="button">تنزيل قائمة الزيارة</button>'
     +'<button class="btn" id="visitCopy" type="button" style="color:var(--navy)">نسخ القائمة</button>'
     +'<button class="btn" id="visitToCart" type="button" style="color:var(--navy)">إضافة المختار إلى السلة</button>'
@@ -7951,16 +7565,14 @@ function wireRating(p){
 }
 
 /* ---- entry points ---- */
-[["footOwner",openOwner],["footVisit",openVisit],["visitBtn",openVisit],
+[["footVisit",openVisit],["visitBtn",openVisit],
  ["catalogBtn",downloadCatalog],["footCatalog",downloadCatalog],["shareStoreBtn",shareStore]
 ].forEach(function(pair){
   var el=$(pair[0]); if(el) el.addEventListener("click",pair[1]);
 });
-document.querySelectorAll("[data-close-owner]").forEach(function(b){ b.addEventListener("click",closeOwner); });
 document.querySelectorAll("[data-close-visit]").forEach(function(b){
   b.addEventListener("click",function(){ hideSheet("visitSheet"); });
 });
-$("ownerSheet").addEventListener("click",function(e){ if(e.target===this) closeOwner(); });
 $("visitSheet").addEventListener("click",function(e){ if(e.target===this) hideSheet("visitSheet"); });
 
 
@@ -7971,7 +7583,7 @@ renderSibling(); renderWeek(); renderReservations(); renderFamilyCorner();
 renderBanks(); renderFavActions(); updateNxCounts();
 importFamilyFromHash();
 importProductWishFromHash();
-initOwnerStats();
+initSilentCounters();
 })();
 </script>
 </body>
