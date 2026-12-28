@@ -244,7 +244,7 @@ footer p{margin:13px auto 0;max-width:36rem}
 .field textarea{min-height:78px;resize:vertical}
 .field input:focus,.field textarea:focus{outline:2px solid var(--gold);border-color:var(--gold);background:#fff}
 .field .err{color:var(--red);font-weight:800;font-size:.87rem;display:none}
-.field.invalid input{border-color:var(--red)}
+.field.invalid input,.field.invalid textarea{border-color:var(--red)}
 .field.invalid .err{display:block}
 .form-sec{font-weight:900;color:var(--navy);font-size:1.1rem;margin:26px 0 12px;display:flex;align-items:center;gap:9px}
 .form-sec svg{color:var(--gold-dark)}
@@ -1445,6 +1445,12 @@ html[data-theme="dark"] .issue-tag.pending_send{background:#331612;color:#f3b8ae
 .login-brand small{display:block;color:#c3cbdf;font-weight:800;margin-top:4px;line-height:1.7}
 .login-brand .login-slogan{color:#f3df9a}
 .field .hint{color:var(--muted);font-weight:700;font-size:.86rem;line-height:1.6}
+.field .char-count{color:var(--muted);font-weight:700;font-size:.82rem;line-height:1.6}
+.field .char-count.full{color:var(--red);font-weight:900}
+.rejected-box{border:1.5px solid var(--red);background:#fdecea;color:#8c2b20;border-radius:15px;padding:14px 16px;font-weight:800;line-height:1.8;margin-top:14px;text-align:right}
+html[data-theme="dark"] .rejected-box{background:#331612;color:#f3b8ae}
+.rejected-edit{display:grid;gap:12px;margin-top:12px}
+.rejected-edit .order-actions{margin-top:2px}
 .field input[dir="ltr"]{letter-spacing:.04em}
 .login-note{border:1px solid var(--line);background:var(--bg);border-radius:15px;padding:13px 16px;font-weight:700;color:var(--muted);line-height:1.85;margin-top:16px}
 .login-note b{color:var(--navy)}
@@ -2147,8 +2153,9 @@ html[data-theme="dark"] .login-note{background:#0f1730}
         <div class="f-grid">
           <div class="field" id="f-name">
             <label for="inName">الاسم الكامل *</label>
-            <input id="inName" type="text" autocomplete="name" placeholder="مثال: محمد أحمد">
-            <span class="err">اكتب اسمك الكامل</span>
+            <input id="inName" type="text" autocomplete="name" maxlength="80" placeholder="مثال: محمد أحمد" aria-describedby="inNameCount inNameErr">
+            <span class="char-count" id="inNameCount">0/80 حرفاً كحد أقصى</span>
+            <span class="err" id="inNameErr" role="alert">اكتب اسمك الكامل</span>
           </div>
           <div class="field" id="f-phone">
             <label for="inPhone">رقم الهاتف *</label>
@@ -2164,25 +2171,30 @@ html[data-theme="dark"] .login-note{background:#0f1730}
           </div>
           <div class="field" id="f-city">
             <label for="inCity">المدينة *</label>
-            <input id="inCity" type="text" autocomplete="address-level2" placeholder="مثال: زليتن">
-            <span class="err">اكتب مدينتك</span>
+            <input id="inCity" type="text" autocomplete="address-level2" maxlength="60" placeholder="مثال: زليتن" aria-describedby="inCityCount inCityErr">
+            <span class="char-count" id="inCityCount">0/60 حرفاً كحد أقصى</span>
+            <span class="err" id="inCityErr" role="alert">اكتب مدينتك</span>
           </div>
           <div class="field" id="f-address">
             <label for="inAddress">العنوان *</label>
-            <input id="inAddress" type="text" autocomplete="street-address" placeholder="الحي / الشارع / أقرب معلم">
+            <input id="inAddress" type="text" autocomplete="street-address" maxlength="200" placeholder="الحي / الشارع / أقرب معلم" aria-describedby="inAddressCount inAddressErr">
             <button type="button" id="gpsBtn" class="btn" style="margin-top:10px;color:var(--navy)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg> حدّد موقعي للتوصيل</button>
             <span class="hint" id="gpsHint">اختياري: يرفق رابط موقعك مع الطلب ليصل إليك المندوب بدقة، ويتصل بك قبل الوصول.</span>
-            <span class="err">اكتب عنوانك</span>
+            <span class="char-count" id="inAddressCount">0/200 حرف كحد أقصى</span>
+            <span class="err" id="inAddressErr" role="alert">اكتب عنوانك</span>
           </div>
           <div class="field" id="f-second-contact">
             <label for="inSecondContact">وسيلة تواصل ثانية (اختياري)</label>
-            <input id="inSecondContact" type="text" autocomplete="off" placeholder="رقم هاتف آخر أو اسم حساب ماسنجر" aria-describedby="inSecondContactHint inSecondContactErr">
+            <input id="inSecondContact" type="text" autocomplete="off" maxlength="80" placeholder="رقم هاتف آخر أو اسم حساب ماسنجر" aria-describedby="inSecondContactHint inSecondContactCount inSecondContactErr">
             <span class="hint" id="inSecondContactHint">نصل إليك بها إن كان هاتفك مقفلاً أو لا يرد</span>
+            <span class="char-count" id="inSecondContactCount">0/80 حرفاً كحد أقصى</span>
             <span class="err" id="inSecondContactErr" role="alert">اكتب رقماً ليبياً صحيحاً أو اسم حساب ماسنجر</span>
           </div>
-          <div class="field full">
+          <div class="field full" id="f-notes">
             <label for="inNotes">ملاحظات (المقاس أو اللون المطلوب)</label>
-            <textarea id="inNotes" placeholder="مثال: المقاس 8 سنوات، اللون الرمادي"></textarea>
+            <textarea id="inNotes" maxlength="300" placeholder="مثال: المقاس 8 سنوات، اللون الرمادي" aria-describedby="inNotesCount inNotesErr"></textarea>
+            <span class="char-count" id="inNotesCount">0/300 حرف كحد أقصى</span>
+            <span class="err" id="inNotesErr" role="alert">الملاحظات طويلة — الحد الأقصى 300 حرف، قصّرها ثم أعد الإرسال</span>
           </div>
         </div>
         <div class="info-note checkout-phone-note"><b>تأكد من رقم هاتفك قبل إرسال الطلب.</b> إن كان هاتفك مقفلاً أو خاطئاً أو لا يرد، سيراسلك المجمع في محادثة الطلب وعلى وسيلة التواصل الثانية التي تركتها، ولن يخرج طلبك حتى يتواصل معك. وإن اكتشفت خطأ في الرقم بعد الطلب، صحّحه من محادثة الطلب أو من «عندي مشكلة في طلبي» ثم «عنوان أو هاتف خاطئ».</div>
@@ -2260,9 +2272,9 @@ html[data-theme="dark"] .login-note{background:#0f1730}
       <h4><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8M8.5 11h5"/></svg> ضاع رقم طلبي؟</h4>
       <p>طلبات هذا الجهاز محفوظة في «طلباتي» بالأسفل برقمها وحالتها. إن طلبت من جهاز آخر أو ضاع الرقم، املأ بياناتك كما طلبت بها، وسيطابقها المجمع مع طلباتك ويرد عليك برقم طلبك في محادثة هذا الاستفسار بعد التحقق من بياناتك.</p>
       <div class="f-grid">
-        <div class="field"><label for="lostName">الاسم الذي طلبت به *</label><input id="lostName" type="text" autocomplete="name" placeholder="مثال: محمد أحمد"></div>
+        <div class="field"><label for="lostName">الاسم الذي طلبت به *</label><input id="lostName" type="text" autocomplete="name" maxlength="80" placeholder="مثال: محمد أحمد"></div>
         <div class="field"><label for="lostPhone">رقم الهاتف الذي طلبت به *</label><input id="lostPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx" dir="ltr" style="text-align:right"></div>
-        <div class="field"><label for="lostCity">المدينة *</label><input id="lostCity" type="text" placeholder="مثال: زليتن"></div>
+        <div class="field"><label for="lostCity">المدينة *</label><input id="lostCity" type="text" maxlength="60" placeholder="مثال: زليتن"></div>
         <div class="field"><label for="lostDate">تاريخ الطلب التقريبي</label><input id="lostDate" type="text" placeholder="مثال: قبل أسبوع / 27 ديسمبر"></div>
       </div>
       <button class="btn btn-gold" id="lostSend" type="button" style="width:100%;margin-top:14px">إرسال بياناتي للمجمع</button>
@@ -2338,8 +2350,8 @@ html[data-theme="dark"] .login-note{background:#0f1730}
     <div id="addrList"></div>
     <div class="f-grid">
       <div class="field"><label for="addrLabel">اسم العنوان</label><input id="addrLabel" type="text" placeholder="مثال: البيت / العمل"></div>
-      <div class="field"><label for="addrCity">المدينة</label><input id="addrCity" type="text" placeholder="مثال: زليتن"></div>
-      <div class="field full"><label for="addrText">العنوان</label><input id="addrText" type="text" placeholder="الحي / الشارع / أقرب معلم"></div>
+      <div class="field"><label for="addrCity">المدينة</label><input id="addrCity" type="text" maxlength="60" placeholder="مثال: زليتن"></div>
+      <div class="field full"><label for="addrText">العنوان</label><input id="addrText" type="text" maxlength="200" placeholder="الحي / الشارع / أقرب معلم"></div>
     </div>
     <button class="btn btn-gold" id="saveAddress" type="button" style="width:100%;margin-top:16px">حفظ العنوان</button>
 
@@ -2376,7 +2388,7 @@ html[data-theme="dark"] .login-note{background:#0f1730}
       <div class="f-grid">
         <div class="field full" id="lf-name">
           <label for="loginName">الاسم الكامل *</label>
-          <input id="loginName" type="text" autocomplete="name" placeholder="مثال: محمد أحمد" aria-describedby="loginNameErr">
+          <input id="loginName" type="text" autocomplete="name" maxlength="80" placeholder="مثال: محمد أحمد" aria-describedby="loginNameErr">
           <span class="err" id="loginNameErr" role="alert">اكتب اسمك الكامل</span>
         </div>
         <div class="field" id="lf-phone">
@@ -2393,12 +2405,12 @@ html[data-theme="dark"] .login-note{background:#0f1730}
         </div>
         <div class="field" id="lf-city">
           <label for="loginCity">المدينة *</label>
-          <input id="loginCity" type="text" autocomplete="address-level2" placeholder="مثال: زليتن" aria-describedby="loginCityErr">
+          <input id="loginCity" type="text" autocomplete="address-level2" maxlength="60" placeholder="مثال: زليتن" aria-describedby="loginCityErr">
           <span class="err" id="loginCityErr" role="alert">اكتب مدينتك</span>
         </div>
         <div class="field" id="lf-second">
           <label for="loginSecond">وسيلة تواصل ثانية (اختياري)</label>
-          <input id="loginSecond" type="text" autocomplete="off" placeholder="رقم هاتف آخر أو اسم حساب ماسنجر" aria-describedby="loginSecondHint loginSecondErr">
+          <input id="loginSecond" type="text" autocomplete="off" maxlength="80" placeholder="رقم هاتف آخر أو اسم حساب ماسنجر" aria-describedby="loginSecondHint loginSecondErr">
           <span class="hint" id="loginSecondHint">نصل إليك بها إن كان هاتفك مقفلاً أو لا يرد</span>
           <span class="err" id="loginSecondErr" role="alert">اكتب رقماً ليبياً صحيحاً أو اسم حساب ماسنجر</span>
         </div>
@@ -2939,6 +2951,22 @@ function updateBadges(){
   if(typeof renderQuickReorder==="function") renderQuickReorder();
 }
 
+/* ===== limits the server accepts + coupon format =====
+   The server refuses (401) an order whose name/city/address/notes/second
+   contact exceed these lengths or whose coupon has other characters, so the
+   form enforces exactly the same limits visibly, before anything is sent. */
+var FIELD_LIMITS={name:80,city:60,address:200,notes:300,secondContact:80};
+function couponCodeError(code){
+  var c=String(code||"").trim();
+  if(!c) return "";
+  if(c.length<3) return "كوبون الخصم قصير — اكتبه كاملاً (من 3 إلى 24 حرفاً)";
+  if(c.length>24) return "كوبون الخصم طويل — الحد الأقصى 24 حرفاً، راجعه أو أزله";
+  if(!/^[A-Za-z0-9\u0621-\u064A\u0660-\u0669\u06F0-\u06F9_-]+$/.test(c))
+    return "كوبون الخصم يقبل الحروف العربية واللاتينية والأرقام و- و_ فقط، بلا مسافات أو رموز أخرى";
+  return "";
+}
+function isValidCouponCode(code){ return !!String(code||"").trim() && !couponCodeError(code); }
+
 /* ===== direct delivery to the mall (orders + inquiries) =====
    The shopper can only insert a new order/inquiry and ask for the status
    or reply belonging to a reference they already hold. If delivery fails,
@@ -2988,6 +3016,7 @@ function markSentToOwner(table,ref){
   var rec=localOwnerRecord(table,ref);
   if(rec){
     rec.sentToOwner=true;
+    rec.sendRejected=false;
     if(table==="hoor_orders"&&rec.status==="pending_send") rec.status="awaiting_transfer";
   }
   persist();
@@ -2999,7 +3028,7 @@ function markSentToOwner(table,ref){
 }
 function enqueueOwner(table,ref,payload){
   var existing=ownerQueue.filter(function(e){ return e.table===table&&e.ref===ref; })[0];
-  if(existing) return existing;
+  if(existing){ existing.payload=payload; saveOwnerQueue(); return existing; }
   var entry={table:table,ref:ref,payload:payload,queuedAt:new Date().toISOString(),attempts:0};
   ownerQueue.push(entry);
   saveOwnerQueue();
@@ -3023,7 +3052,12 @@ function attemptOwnerPost(entry){
   }catch(e){}
   return fetch(HOOR_SB+"/rest/v1/"+entry.table,opts).then(function(res){
     if(timer) clearTimeout(timer);
-    return res.status===409||(res.status>=200&&res.status<300);
+    if(res.status===409||(res.status>=200&&res.status<300)) return true;
+    /* A permanent refusal (4xx: data the server will never accept, e.g. an
+       over-long note or a malformed coupon) must not retry forever.
+       408 (timeout) and 429 (rate limit) are transient and stay queued. */
+    if(res.status>=400&&res.status<500&&res.status!==408&&res.status!==429) return "rejected";
+    return false;
   },function(){
     if(timer) clearTimeout(timer);
     return false;
@@ -3049,15 +3083,24 @@ function processOwnerQueue(){
       var rec=localOwnerRecord(entry.table,entry.ref);
       var ok=!!(rec&&rec.sentToOwner);
       if(!ok) ok=await attemptOwnerPost(entry);
-      if(ok){
+      if(ok===true){
         ownerQueue=ownerQueue.filter(function(e){ return !(e.table===entry.table&&e.ref===entry.ref); });
         saveOwnerQueue();
         markSentToOwner(entry.table,entry.ref);
+      }else if(ok==="rejected"){
+        /* leave the retry queue for good; the record stays editable and
+           resendable from «طلباتي» instead of looping as «بانتظار الإرسال» */
+        ownerQueue=ownerQueue.filter(function(e){ return !(e.table===entry.table&&e.ref===entry.ref); });
+        saveOwnerQueue();
+        if(rec){ rec.sendRejected=true;
+          if(entry.table==="hoor_orders"&&rec.status!=="cancelled") rec.status="pending_send"; }
+        persist();
+        try{ if(typeof renderOrders==="function"&&$("ordersList")) renderOrders(); }catch(e){}
       }else{
         entry.attempts=(entry.attempts||0)+1;
         saveOwnerQueue();
       }
-      resolveOwnerWaiters(entry.table,entry.ref,ok);
+      resolveOwnerWaiters(entry.table,entry.ref,ok===true);
     }
     ownerQueuePromise=null;
     return true;
@@ -3067,6 +3110,7 @@ function processOwnerQueue(){
 function sendToOwner(table,ref,payload){
   var rec=localOwnerRecord(table,ref);
   if(rec&&rec.sentToOwner) return Promise.resolve(true);
+  if(rec) rec.sendRejected=false;
   enqueueOwner(table,ref,payload);
   return new Promise(function(resolve){
     var key=ownerQueueKey(table,ref);
@@ -3201,6 +3245,51 @@ function orderPayload(order){
     history:(order.history&&order.history.length)?order.history:[{status:"awaiting_transfer",at:order.date||new Date().toISOString(),note:"بانتظار تأكيد دخول المبلغ في حساب المجمع — لا يُسلَّم الطلب قبل التأكيد"}],
     customerChoice:order.customerChoice||""
   };
+}
+function buildOrderText(order){
+  var cust=order.customer||{};
+  var bank=null;
+  for(var i=0;i<BANKS.length;i++) if(BANKS[i].name===order.bank) bank=BANKS[i];
+  var lines=["طلب شراء جديد — متجر مجمع حور العين للتسوق","رقم الطلب: "+order.ref,"————————————"];
+  (order.items||[]).forEach(function(it,i){
+    lines.push((i+1)+". "+it.name+" — "+it.color+" × "+it.qty+(it.size?" (المقاس المطلوب: "+it.size+")":""));
+  });
+  lines.push("عدد القطع: "+(order.items||[]).reduce(function(n,it){return n+it.qty;},0));
+  lines.push("السعر: يُؤكد عند الطلب");
+  if(order.coupon) lines.push("كوبون الخصم: "+order.coupon+" (يُتحقق منه عند تأكيد السعر)");
+  if(order.familyName){
+    lines.push("طلب جماعي للعائلة: "+order.familyName);
+    if(order.contributors&&order.contributors.length) lines.push("أصحاب القطع: "+order.contributors.join("، "));
+  }
+  if(order.gift){
+    lines.push("————————————");
+    lines.push("هذا الطلب هدية ("+order.gift.occasion+") — أرجو إرفاق بطاقة الهدية مع القطعة دون ذكر أي سعر:");
+    lines.push("إلى: "+order.gift.to);
+    lines.push("الرسالة: "+order.gift.msg);
+    if(order.gift.from) lines.push("من: "+order.gift.from);
+  }
+  lines.push("————————————");
+  lines.push("الاسم: "+(cust.name||""));
+  lines.push("الهاتف: "+(cust.phone||""));
+  if(cust.secondContact) lines.push("وسيلة تواصل ثانية: "+cust.secondContact);
+  lines.push("إن كان هاتفي مقفلاً أو لا يرد: راسلوني في محادثة الطلب"+(cust.secondContact?" وعلى وسيلة التواصل الثانية":""));
+  lines.push("المدينة: "+(cust.city||""));
+  lines.push("العنوان: "+(cust.address||""));
+  if(cust.location) lines.push("رابط موقع التوصيل: "+cust.location);
+  lines.push("طريقة الاستلام: "+(order.schedule&&order.schedule.method==="delivery"?"توصيل لعنواني":"استلام من المجمع"));
+  lines.push("الموعد المفضل: "+scheduleLabel(order.schedule)+" (يُؤكد من المجمع عند تأكيد الطلب)");
+  if(cust.notes) lines.push("ملاحظات: "+cust.notes);
+  lines.push("————————————");
+  lines.push("مصرف التحويل: "+(order.bank||""));
+  if(bank){
+    lines.push("المستفيد: "+bank.beneficiary);
+    lines.push("رقم الحساب: "+bank.account);
+    lines.push("الآيبان: "+bank.iban);
+  }
+  lines.push("————————————");
+  lines.push("حالة الطلب: بانتظار تأكيد التحويل");
+  lines.push("تنبيه: لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه، وصورة إشعار التحويل وحدها لا تكفي.");
+  return lines.join("\n");
 }
 function sendOrderToOwner(order){
   return sendToOwner("hoor_orders",order.ref,orderPayload(order));
@@ -3439,11 +3528,18 @@ $("loginForm").addEventListener("submit",function(e){
   var confirm=checkPhoneConfirm($("loginPhone").value,$("loginPhoneConfirm").value);
   var second=checkSecondContact($("loginSecond").value,phone.ok?phone.phone:"");
   var ok=true;
-  ok=setFieldError("lf-name","loginNameErr","loginName",name.length<3?"اكتب اسمك الكامل":"")&&ok;
+  ok=setFieldError("lf-name","loginNameErr","loginName",
+    name.length<3?"اكتب اسمك الكامل":
+    name.length>FIELD_LIMITS.name?"الاسم طويل — الحد الأقصى "+FIELD_LIMITS.name+" حرفاً، قصّره ثم أعد المحاولة":"")&&ok;
   ok=setFieldError("lf-phone","loginPhoneErr","loginPhone",phone.ok?"":phone.error)&&ok;
   ok=setFieldError("lf-phone-confirm","loginPhoneConfirmErr","loginPhoneConfirm",confirm.ok?"":confirm.error)&&ok;
-  ok=setFieldError("lf-city","loginCityErr","loginCity",city.length<2?"اكتب مدينتك":"")&&ok;
-  ok=setFieldError("lf-second","loginSecondErr","loginSecond",second.ok?"":second.error)&&ok;
+  ok=setFieldError("lf-city","loginCityErr","loginCity",
+    city.length<2?"اكتب مدينتك":
+    city.length>FIELD_LIMITS.city?"المدينة طويلة — الحد الأقصى "+FIELD_LIMITS.city+" حرفاً، قصّرها ثم أعد المحاولة":"")&&ok;
+  ok=setFieldError("lf-second","loginSecondErr","loginSecond",
+    $("loginSecond").value.trim().length>FIELD_LIMITS.secondContact
+      ?"وسيلة التواصل الثانية طويلة — الحد الأقصى "+FIELD_LIMITS.secondContact+" حرفاً، قصّرها ثم أعد المحاولة"
+      :(second.ok?"":second.error))&&ok;
   if(!ok){
     toast("راجع البيانات المظللة بالأحمر");
     var bad=document.querySelector("#loginForm .field.invalid input");
@@ -3730,13 +3826,15 @@ function couponHTML(where){
   }
   return '<div class="coupon-row"><input id="couponInput-'+where+'" type="text" placeholder="عندك كوبون خصم؟ اكتبه هنا" aria-label="كوبون الخصم" autocomplete="off">'
     +'<button type="button" id="couponApply-'+where+'">تطبيق</button></div>'
-    +'<p class="coupon-note">إن كان عندك كوبون من المجمع اكتبه هنا، وسيُرفق بطلبك للتحقق منه عند تأكيد السعر.</p>';
+    +'<p class="coupon-note">إن كان عندك كوبون من المجمع اكتبه هنا (حروف عربية أو لاتينية وأرقام و- و_ فقط، من 3 إلى 24 حرفاً)، وسيُرفق بطلبك للتحقق منه عند تأكيد السعر.</p>';
 }
 function wireCoupon(where,rerender){
   var apply=$("couponApply-"+where), remove=$("couponRemove-"+where), input=$("couponInput-"+where);
   if(apply) apply.addEventListener("click",function(){
     var code=input.value.trim().toUpperCase();
-    if(code.length<3){ toast("اكتب كود الكوبون كاملاً"); input.focus(); return; }
+    if(!code){ toast("اكتب كود الكوبون كاملاً"); input.focus(); return; }
+    var cerr=couponCodeError(code);
+    if(cerr){ toast(cerr); input.focus(); return; }
     couponCode=code; toast("✓ أُرفق الكوبون بطلبك — سيتحقق منه المجمع"); rerender(); renderCouponBox();
   });
   if(input) input.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); apply.click(); } });
@@ -3841,6 +3939,7 @@ function openCheckout(){
     for(var bi=0;bi<BANKS.length;bi++) if(BANKS[bi].name===myBankName) selectedBank=bi;
   }
   renderCouponBox(); renderGiftBox(); renderScheduleBox();
+  if(typeof updateCheckoutCounters==="function") updateCheckoutCounters();
   renderBankOpts(); renderBankDetail(); renderOrderSum();
   $("checkoutSheet").classList.add("open"); $("checkoutSheet").scrollTop=0;
   document.body.style.overflow="hidden";
@@ -3907,16 +4006,32 @@ $("checkoutForm").addEventListener("submit",function(e){
   var secondCheck=checkSecondContact($("inSecondContact").value,phone);
   var secondContact=secondCheck.ok?secondCheck.value:"";
   var city=$("inCity").value.trim(), address=$("inAddress").value.trim(), notes=$("inNotes").value.trim();
+  var secondRaw=$("inSecondContact").value.trim();
+  var secondErr=secondRaw.length>FIELD_LIMITS.secondContact
+    ? "وسيلة التواصل الثانية طويلة — الحد الأقصى "+FIELD_LIMITS.secondContact+" حرفاً، قصّرها ثم أعد الإرسال"
+    : (secondCheck.ok?"":secondCheck.error);
   var ok=true;
-  ok=setInvalid("f-name",name.length<3)&&ok;
+  ok=setFieldError("f-name","inNameErr","inName",
+    name.length<3?"اكتب اسمك الكامل":
+    name.length>FIELD_LIMITS.name?"الاسم طويل — الحد الأقصى "+FIELD_LIMITS.name+" حرفاً، قصّره ثم أعد الإرسال":"")&&ok;
   ok=setFieldError("f-phone","inPhoneErr","inPhone",phoneCheck.ok?"":phoneCheck.error)&&ok;
   ok=setFieldError("f-phone-confirm","inPhoneConfirmErr","inPhoneConfirm",confirmCheck.ok?"":confirmCheck.error)&&ok;
-  ok=setFieldError("f-second-contact","inSecondContactErr","inSecondContact",secondCheck.ok?"":secondCheck.error)&&ok;
-  ok=setInvalid("f-city",city.length<2)&&ok;
-  ok=setInvalid("f-address",address.length<4)&&ok;
-  if(!ok){ toast("راجع البيانات المظللة بالأحمر — وتأكد من رقم هاتفك وتأكيده"); var bad0=document.querySelector("#checkoutForm .field.invalid input"); if(bad0){ bad0.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(function(){ try{ bad0.focus({preventScroll:true}); }catch(err){} },350); } return; }
+  ok=setFieldError("f-second-contact","inSecondContactErr","inSecondContact",secondErr)&&ok;
+  ok=setFieldError("f-city","inCityErr","inCity",
+    city.length<2?"اكتب مدينتك":
+    city.length>FIELD_LIMITS.city?"المدينة طويلة — الحد الأقصى "+FIELD_LIMITS.city+" حرفاً، قصّرها ثم أعد الإرسال":"")&&ok;
+  ok=setFieldError("f-address","inAddressErr","inAddress",
+    address.length<4?"اكتب عنوانك":
+    address.length>FIELD_LIMITS.address?"العنوان طويل — الحد الأقصى "+FIELD_LIMITS.address+" حرف، قصّره ثم أعد الإرسال":"")&&ok;
+  ok=setFieldError("f-notes","inNotesErr","inNotes",
+    notes.length>FIELD_LIMITS.notes?"الملاحظات طويلة — الحد الأقصى "+FIELD_LIMITS.notes+" حرف، قصّرها ثم أعد الإرسال":"")&&ok;
+  if(!ok){ toast("راجع البيانات المظللة بالأحمر — وتأكد من رقم هاتفك وتأكيده"); var bad0=document.querySelector("#checkoutForm .field.invalid input, #checkoutForm .field.invalid textarea"); if(bad0){ bad0.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(function(){ try{ bad0.focus({preventScroll:true}); }catch(err){} },350); } return; }
   if(!cartCount()){ toast("سلتك فارغة — أضف منتجاً أولاً"); closeCheckout(); return; }
   if(selectedBank<0){ toast("اختر مصرف التحويل أولاً"); $("bankOpts").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  if(couponCode&&couponCodeError(couponCode)){
+    toast(couponCodeError(couponCode)+" — أصلحه أو أزله ثم أكّد الطلب");
+    $("couponBox").scrollIntoView({behavior:"smooth",block:"center"}); return;
+  }
   syncGiftFromCheckout(); syncScheduleFromCheckout();
   if(scheduleDraft.date){
     var _t=new Date(), _today=_t.getFullYear()+"-"+String(_t.getMonth()+1).padStart(2,"0")+"-"+String(_t.getDate()).padStart(2,"0");
@@ -3929,48 +4044,9 @@ $("checkoutForm").addEventListener("submit",function(e){
   var b=BANKS[selectedBank], now=new Date();
   function pad(n){ return String(n).padStart(2,"0"); }
   var ref=hoorRef("HA");
-  var lines=["طلب شراء جديد — متجر مجمع حور العين للتسوق","رقم الطلب: "+ref,"————————————"];
-  Object.keys(cart).forEach(function(id,i){
-    var p=productById(id);
-    lines.push((i+1)+". "+p.name+" — "+p.color+" × "+cart[id]+(sizeNotes[id]?" (المقاس المطلوب: "+sizeNotes[id]+")":""));
-  });
-  lines.push("عدد القطع: "+cartCount());
-  lines.push("السعر: يُؤكد عند الطلب");
-  if(couponCode) lines.push("كوبون الخصم: "+couponCode+" (يُتحقق منه عند تأكيد السعر)");
-  if(familyOrderName){
-    lines.push("طلب جماعي للعائلة: "+familyOrderName);
-    if(familyContributors.length) lines.push("أصحاب القطع: "+familyContributors.join("، "));
-  }
-  if(giftDraft.enabled){
-    lines.push("————————————");
-    lines.push("هذا الطلب هدية ("+giftDraft.occasion+") — أرجو إرفاق بطاقة الهدية مع القطعة دون ذكر أي سعر:");
-    lines.push("إلى: "+giftDraft.to);
-    lines.push("الرسالة: "+giftDraft.msg);
-    if(giftDraft.from) lines.push("من: "+giftDraft.from);
-  }
-  lines.push("————————————");
-  lines.push("الاسم: "+name);
-  lines.push("الهاتف: "+phone);
-  if(secondContact) lines.push("وسيلة تواصل ثانية: "+secondContact);
-  lines.push("إن كان هاتفي مقفلاً أو لا يرد: راسلوني في محادثة الطلب"+(secondContact?" وعلى وسيلة التواصل الثانية":""));
-  lines.push("المدينة: "+city);
-  lines.push("العنوان: "+address);
-  if(checkoutLocation) lines.push("رابط موقع التوصيل: "+checkoutLocation);
-  lines.push("طريقة الاستلام: "+(scheduleDraft.method==="delivery"?"توصيل لعنواني":"استلام من المجمع"));
-  lines.push("الموعد المفضل: "+scheduleLabel(scheduleDraft)+" (يُؤكد من المجمع عند تأكيد الطلب)");
-  if(notes) lines.push("ملاحظات: "+notes);
-  lines.push("————————————");
-  lines.push("مصرف التحويل: "+b.name);
-  lines.push("المستفيد: "+b.beneficiary);
-  lines.push("رقم الحساب: "+b.account);
-  lines.push("الآيبان: "+b.iban);
-  lines.push("————————————");
-  lines.push("حالة الطلب: بانتظار تأكيد التحويل");
-  lines.push("تنبيه: لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه، وصورة إشعار التحويل وحدها لا تكفي.");
-  var orderText=lines.join("\n");
 
   var order={
-    ref:ref, date:now.toISOString(), status:"pending_send", sentToOwner:false, text:orderText, coupon:couponCode,
+    ref:ref, date:now.toISOString(), status:"pending_send", sentToOwner:false, sendRejected:false, text:"", coupon:couponCode,
     gift:giftDraft.enabled?{to:giftDraft.to,from:giftDraft.from,msg:giftDraft.msg,occasion:giftDraft.occasion}:null,
     familyName:familyOrderName, contributors:familyContributors.slice(),
     schedule:{method:scheduleDraft.method,slot:scheduleDraft.slot,date:scheduleDraft.date},
@@ -3980,6 +4056,7 @@ $("checkoutForm").addEventListener("submit",function(e){
     items:Object.keys(cart).map(function(id){ var pr=productById(id);
       return {id:id,name:pr.name,color:pr.color,img:pr.img,qty:cart[id],size:sizeNotes[id]||""}; })
   };
+  order.text=buildOrderText(order); var orderText=order.text;
   orders.unshift(order); lastOrderRef=ref; recordOrderEvent(order);
   if(typeof clearCheckoutDraft==="function") clearCheckoutDraft();
   var earnedPoints=25+10*order.items.reduce(function(n,it){return n+it.qty;},0);
@@ -4002,7 +4079,7 @@ $("checkoutForm").addEventListener("submit",function(e){
   $("checkoutFormWrap").hidden=true; $("checkoutSuccess").hidden=false;
   $("successPoints").innerHTML=ICON.award+" كسبت <b>"+earnedPoints+" نقطة ولاء</b> بهذا الطلب — مجموع نقاطك المحلية: <b>"+totalPoints()+" نقطة</b> ("+loyaltyLevel(totalPoints()).name+"). النقاط سجل على جهازك ولا تعني خصماً مضموناً.";
   $("checkoutSheet").scrollTop=0;
-  cart={}; updateBadges(); renderCart();
+  cart={}; couponCode=""; renderCouponBox(); updateBadges(); renderCart();
   copyText(orderText);
   sendOrderToOwner(order).then(function(sent){
     if(lastOrderRef===ref){
@@ -4012,6 +4089,12 @@ $("checkoutForm").addEventListener("submit",function(e){
         $("successMessenger").className="btn";
         $("successMessenger").style.color="var(--navy)";
         $("successMessengerLabel").textContent="أو راسلنا في ماسنجر";
+      }else if(order.sendRejected){
+        $("successTitle").textContent="لم يصل طلبك إلى المجمع";
+        $("successMsg").textContent="لم يصل طلبك — قصّر الملاحظات أو أزل الكوبون وأعد الإرسال من «طلباتي». طلبك محفوظ برقم "+ref+" وفاتورته جاهزة بالأسفل، لكنه لم يصل إلى المجمع ولن يُرسل تلقائياً. عدّله من بطاقة الطلب في «طلباتي» ثم أعد إرساله، أو أرسله الآن عبر ماسنجر.";
+        $("successMessenger").className="btn btn-fb";
+        $("successMessenger").style.color="";
+        $("successMessengerLabel").textContent="إرسال الطلب عبر ماسنجر";
       }else{
         $("successTitle").textContent="تم حفظ طلبك — لم يصل بعد";
         $("successMsg").textContent="حُفظ طلبك برقم "+ref+" في «طلباتي» وفاتورته جاهزة بالأسفل، ولم يصل إلى المجمع بعد بسبب الاتصال. سنعيد إرساله تلقائياً عند عودة النت أو فتح الموقع، أو أرسله الآن عبر ماسنجر. وحالته «بانتظار تأكيد التحويل»: لا يُجهَّز ولا يُسلَّم قبل تأكيد المجمع دخول المبلغ في حسابه.";
@@ -4020,10 +4103,11 @@ $("checkoutForm").addEventListener("submit",function(e){
         $("successMessengerLabel").textContent="إرسال الطلب عبر ماسنجر";
       }
     }
-    notify("order",sent?("وصل طلبك "+ref+" إلى المجمع"):("طلبك "+ref+" بانتظار الإرسال"),
+    notify("order",sent?("وصل طلبك "+ref+" إلى المجمع"):(order.sendRejected?("لم يصل طلبك "+ref+" إلى المجمع"):("طلبك "+ref+" بانتظار الإرسال")),
       sent?("وصل طلبك إلى المجمع مباشرة، وسيؤكده لك. كسبت به "+earnedPoints+" نقطة ولاء محلية، ومجموع نقاطك الآن "+totalPoints()+".")
-          :("طلبك محفوظ في «طلباتي» ولم يصل إلى المجمع بعد. سيُرسل تلقائياً عند عودة النت أو فتح الموقع، أو أرسله عبر ماسنجر. كسبت به "+earnedPoints+" نقطة ولاء محلية."));
-    toast(sent?"✓ وصل طلبك إلى المجمع مباشرة":"حُفظ طلبك وسيُرسل تلقائياً عند عودة النت");
+          :(order.sendRejected?("لم يصل طلبك — قصّر الملاحظات أو أزل الكوبون وأعد الإرسال من «طلباتي».")
+          :("طلبك محفوظ في «طلباتي» ولم يصل إلى المجمع بعد. سيُرسل تلقائياً عند عودة النت أو فتح الموقع، أو أرسله عبر ماسنجر. كسبت به "+earnedPoints+" نقطة ولاء محلية.")));
+    toast(sent?"✓ وصل طلبك إلى المجمع مباشرة":(order.sendRejected?"لم يصل طلبك — عدّله من «طلباتي» وأعد الإرسال":"حُفظ طلبك وسيُرسل تلقائياً عند عودة النت"));
     updateBadges();
   });
 });
@@ -4031,6 +4115,24 @@ $("checkoutForm").addEventListener("submit",function(e){
  ["inSecondContact","f-second-contact","inSecondContactErr"]].forEach(function(t){
   $(t[0]).addEventListener("input",function(){ setFieldError(t[1],t[2],t[0],""); });
 });
+var CHECKOUT_COUNTERS=[["inName","inNameCount",FIELD_LIMITS.name],["inCity","inCityCount",FIELD_LIMITS.city],
+  ["inAddress","inAddressCount",FIELD_LIMITS.address],["inSecondContact","inSecondContactCount",FIELD_LIMITS.secondContact],
+  ["inNotes","inNotesCount",FIELD_LIMITS.notes]];
+function updateCheckoutCounters(){
+  CHECKOUT_COUNTERS.forEach(function(t){
+    var input=$(t[0]), count=$(t[1]); if(!input||!count) return;
+    var n=input.value.length;
+    count.textContent=n+"/"+t[2]+(n>=t[2]?" — وصلت للحد الأقصى، ما زاد لن يُرسل":" حرفاً كحد أقصى");
+    count.classList.toggle("full",n>=t[2]);
+  });
+}
+CHECKOUT_COUNTERS.forEach(function(t){
+  $(t[0]).addEventListener("input",function(){
+    updateCheckoutCounters();
+    var f=$(t[0]).closest(".field"); if(f) f.classList.remove("invalid");
+  });
+});
+updateCheckoutCounters();
 $("copyOrderAgain").addEventListener("click",function(){
   copyText($("orderText").value).then(function(ok){ toast(ok?"✓ نُسخت تفاصيل الطلب":"انسخ النص يدوياً من الخانة أعلاه"); });
 });
@@ -4994,8 +5096,10 @@ function sendLostRef(){
   var name=$("lostName").value.trim(), phone=$("lostPhone").value.trim();
   var city=$("lostCity").value.trim(), when=$("lostDate").value.trim();
   if(name.length<3){ toast("اكتب الاسم الذي طلبت به"); $("lostName").focus(); return; }
+  if(name.length>FIELD_LIMITS.name){ toast("الاسم طويل — الحد الأقصى "+FIELD_LIMITS.name+" حرفاً"); $("lostName").focus(); return; }
   if(!validPhone(phone)){ toast("اكتب رقم الهاتف الذي طلبت به"); $("lostPhone").focus(); return; }
   if(city.length<2){ toast("اكتب مدينتك"); $("lostCity").focus(); return; }
+  if(city.length>FIELD_LIMITS.city){ toast("المدينة طويلة — الحد الأقصى "+FIELD_LIMITS.city+" حرفاً"); $("lostCity").focus(); return; }
   var ref=hoorRef("HA-Q"), now=new Date();
   var question="ضاع رقم طلبي — الاسم: "+name+"، الهاتف: "+phone+"، المدينة: "+city
     +(when?"، تاريخ الطلب التقريبي: "+when:"")+". أرجو مطابقة بياناتي وإرسال رقم طلبي بعد التحقق.";
@@ -5028,6 +5132,56 @@ function sendLostRef(){
 $("lostSend").addEventListener("click",sendLostRef);
 
 
+function rejectedOrderHTML(o,idx){
+  var c=o.customer||{};
+  return '<div class="rejected-box" role="alert"><b>لم يصل طلبك إلى المجمع.</b> '
+    +'رفض الخادم استلامه، ولن يُرسل تلقائياً. قصّر الملاحظات أو أزل الكوبون وأعد الإرسال من هنا:'
+    +'<div class="rejected-edit">'
+    +'<div class="field"><label for="rej-name-'+idx+'">الاسم الكامل (الحد الأقصى '+FIELD_LIMITS.name+' حرفاً)</label>'
+    +'<input id="rej-name-'+idx+'" type="text" maxlength="'+FIELD_LIMITS.name+'" value="'+esc(c.name||"")+'"></div>'
+    +'<div class="field"><label for="rej-city-'+idx+'">المدينة (الحد الأقصى '+FIELD_LIMITS.city+' حرفاً)</label>'
+    +'<input id="rej-city-'+idx+'" type="text" maxlength="'+FIELD_LIMITS.city+'" value="'+esc(c.city||"")+'"></div>'
+    +'<div class="field"><label for="rej-address-'+idx+'">العنوان (الحد الأقصى '+FIELD_LIMITS.address+' حرف)</label>'
+    +'<input id="rej-address-'+idx+'" type="text" maxlength="'+FIELD_LIMITS.address+'" value="'+esc(c.address||"")+'"></div>'
+    +'<div class="field"><label for="rej-second-'+idx+'">وسيلة تواصل ثانية (الحد الأقصى '+FIELD_LIMITS.secondContact+' حرفاً)</label>'
+    +'<input id="rej-second-'+idx+'" type="text" maxlength="'+FIELD_LIMITS.secondContact+'" value="'+esc(c.secondContact||"")+'"></div>'
+    +'<div class="field"><label for="rej-notes-'+idx+'">ملاحظات (الحد الأقصى '+FIELD_LIMITS.notes+' حرف)</label>'
+    +'<textarea id="rej-notes-'+idx+'" maxlength="'+FIELD_LIMITS.notes+'" aria-describedby="rej-notes-count-'+idx+'">'+esc(c.notes||"")+'</textarea>'
+    +'<span class="char-count" id="rej-notes-count-'+idx+'">'+String(c.notes||"").length+'/'+FIELD_LIMITS.notes+' حرفاً كحد أقصى</span></div>'
+    +'<div class="field"><label for="rej-coupon-'+idx+'">كوبون الخصم (حروف وأرقام و- و_ فقط، 3–24 حرفاً — اتركه فارغاً للإزالة)</label>'
+    +'<input id="rej-coupon-'+idx+'" type="text" value="'+esc(o.coupon||"")+'"></div>'
+    +'<div class="order-actions">'
+    +'<button type="button" class="primary" data-rejected-resend="'+idx+'">حفظ التعديل وإعادة الإرسال</button>'
+    +'<button type="button" data-rejected-nocoupon="'+idx+'">إزالة الكوبون وإعادة الإرسال</button>'
+    +'</div></div></div>';
+}
+function resendRejectedOrder(idx,removeCoupon){
+  var o=orders[idx]; if(!o) return;
+  var name=$("rej-name-"+idx).value.trim(), city=$("rej-city-"+idx).value.trim(),
+      address=$("rej-address-"+idx).value.trim(), secondRaw=$("rej-second-"+idx).value.trim(),
+      notes=$("rej-notes-"+idx).value.trim(),
+      coupon=removeCoupon?"":$("rej-coupon-"+idx).value.trim().toUpperCase();
+  function bad(msg,id){ toast(msg); var el=$(id); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.focus(); } }
+  if(name.length<3||name.length>FIELD_LIMITS.name){ bad("راجع الاسم — من 3 إلى "+FIELD_LIMITS.name+" حرفاً","rej-name-"+idx); return; }
+  if(city.length<2||city.length>FIELD_LIMITS.city){ bad("راجع المدينة — الحد الأقصى "+FIELD_LIMITS.city+" حرفاً","rej-city-"+idx); return; }
+  if(address.length<4||address.length>FIELD_LIMITS.address){ bad("راجع العنوان — الحد الأقصى "+FIELD_LIMITS.address+" حرف","rej-address-"+idx); return; }
+  if(secondRaw.length>FIELD_LIMITS.secondContact){ bad("وسيلة التواصل الثانية طويلة — الحد الأقصى "+FIELD_LIMITS.secondContact+" حرفاً","rej-second-"+idx); return; }
+  var secondCheck=checkSecondContact(secondRaw,o.customer?o.customer.phone:"");
+  if(!secondCheck.ok){ bad(secondCheck.error,"rej-second-"+idx); return; }
+  if(notes.length>FIELD_LIMITS.notes){ bad("الملاحظات طويلة — الحد الأقصى "+FIELD_LIMITS.notes+" حرف، قصّرها ثم أعد الإرسال","rej-notes-"+idx); return; }
+  var cerr=couponCodeError(coupon);
+  if(cerr){ bad(cerr+" — أصلحه أو أزله ثم أعد الإرسال","rej-coupon-"+idx); return; }
+  o.customer.name=name; o.customer.city=city; o.customer.address=address;
+  o.customer.secondContact=secondCheck.value; o.customer.notes=notes;
+  o.coupon=coupon; o.sendRejected=false; o.status="pending_send"; o.text=buildOrderText(o);
+  persist(); renderOrders(); toast("جارٍ إعادة إرسال طلبك إلى المجمع…");
+  sendOrderToOwner(o).then(function(sent){
+    renderOrders(); updateBadges();
+    if(sent) toast("✓ وصل طلبك إلى المجمع مباشرة");
+    else if(o.sendRejected) toast("لم يصل طلبك — قصّر الملاحظات أو أزل الكوبون وأعد الإرسال");
+    else toast("حُفظ طلبك وسيُرسل تلقائياً عند عودة النت");
+  });
+}
 function renderOrders(){
   var box=$("ordersList");
   if(!orders.length){
@@ -5056,7 +5210,7 @@ function renderOrders(){
       +(o.schedule?'<br>'+(o.schedule.method==="delivery"?"التوصيل":"الاستلام")+' المفضل: <b>'+esc(scheduleLabel(o.schedule))+'</b> — يُؤكد من المجمع':"")
       +(o.familyName?'<br>طلب جماعي للعائلة: <b>'+esc(o.familyName)+'</b>'+(o.contributors&&o.contributors.length?' — أصحاب القطع: '+esc(o.contributors.join("، ")):""):"")
       +(o.gift?'<br>هدية إلى: <b>'+esc(o.gift.to)+'</b> ('+esc(o.gift.occasion)+') — الرسالة مرفقة بالطلب دون سعر في البطاقة':"")
-      +'<br>'+(o.sentToOwner?'وصل إلى المجمع مباشرة':(isQueuedToOwner("hoor_orders",o.ref)?'بانتظار الإرسال إلى المجمع — حُفظ على جهازك وسيُرسل تلقائياً عند عودة النت أو فتح الموقع':'لم يُرسل إلى المجمع بعد'))
+      +'<br>'+((o.sendRejected&&!o.sentToOwner)?'لم يصل إلى المجمع — رفضه الخادم، عدّله بالأسفل وأعد إرساله':(o.sentToOwner?'وصل إلى المجمع مباشرة':(isQueuedToOwner("hoor_orders",o.ref)?'بانتظار الإرسال إلى المجمع — حُفظ على جهازك وسيُرسل تلقائياً عند عودة النت أو فتح الموقع':'لم يُرسل إلى المجمع بعد')))
       +(o.cancelPending?'<br><b>طلب إلغاء هذا الطلب بانتظار الإرسال</b> — لم يُلغَ بعد، وسيُرسل تلقائياً عند عودة النت.':"")
       +'<br>نقاط الولاء من هذا الطلب: <b>'+pointsForOrder(o)+' نقطة</b>'
       +'</div>'
@@ -5072,6 +5226,7 @@ function renderOrders(){
       +(o.status==="delivered"
         ? '<div class="transfer-warn"><b>تم التسليم:</b> استلمت طلبك، وتاريخ التسليم مسجل في خطوات طلبك بالأسفل. إن وجدت تلفاً أو عيباً فافتح «عندي مشكلة في طلبي».</div>'
         : "")
+      +(o.sendRejected&&!o.sentToOwner?rejectedOrderHTML(o,idx):"")
       +historyHTML(displayHistory(o.status,o.history,o.statusUpdatedAt,o.date))
       +(o.status==="out_of_stock"?oosChoiceHTML(o.ref,o.customerChoice||"",!!o.choicePending):"")
       +issuesHTML(o.ref)
@@ -5093,7 +5248,7 @@ function renderOrders(){
     b.addEventListener("click",function(){
       var o=orders[parseInt(b.getAttribute("data-order-reorder"),10)];
       o.items.forEach(function(it){ if(productById(it.id)){ cart[it.id]=(cart[it.id]||0)+it.qty; trackEvent("cart",{pid:it.id,qty:it.qty}); if(it.size) sizeNotes[it.id]=it.size; } });
-      if(o.coupon) couponCode=o.coupon;
+      couponCode=isValidCouponCode(o.coupon)?o.coupon:"";
       updateBadges(); renderCart(); closeOrders(); openCart();
       toast("✓ أُعيدت منتجات الطلب إلى السلة");
     });
@@ -5115,6 +5270,20 @@ function renderOrders(){
     b.addEventListener("click",function(){
       orders.splice(parseInt(b.getAttribute("data-order-delete"),10),1);
       updateBadges(); renderOrders(); toast("حُذف الطلب من قائمتك على هذا الجهاز");
+    });
+  });
+  box.querySelectorAll("[data-rejected-resend]").forEach(function(b){
+    b.addEventListener("click",function(){ resendRejectedOrder(parseInt(b.getAttribute("data-rejected-resend"),10),false); });
+  });
+  box.querySelectorAll("[data-rejected-nocoupon]").forEach(function(b){
+    b.addEventListener("click",function(){ resendRejectedOrder(parseInt(b.getAttribute("data-rejected-nocoupon"),10),true); });
+  });
+  box.querySelectorAll("[id^='rej-notes-']").forEach(function(t){
+    if(t.tagName!=="TEXTAREA") return;
+    t.addEventListener("input",function(){
+      var count=$(t.id.replace("rej-notes-","rej-notes-count-"));
+      if(count){ count.textContent=t.value.length+"/"+FIELD_LIMITS.notes+(t.value.length>=FIELD_LIMITS.notes?" — وصلت للحد الأقصى، ما زاد لن يُرسل":" حرفاً كحد أقصى");
+        count.classList.toggle("full",t.value.length>=FIELD_LIMITS.notes); }
     });
   });
   box.querySelectorAll("[data-order-return]").forEach(function(b){
@@ -5197,7 +5366,9 @@ $("accountSheet").addEventListener("click",function(e){ if(e.target===this) clos
 $("saveAddress").addEventListener("click",function(){
   var label=$("addrLabel").value.trim()||"عنواني", city=$("addrCity").value.trim(), text=$("addrText").value.trim();
   if(city.length<2){ toast("اكتب المدينة"); $("addrCity").focus(); return; }
+  if(city.length>FIELD_LIMITS.city){ toast("المدينة طويلة — الحد الأقصى "+FIELD_LIMITS.city+" حرفاً"); $("addrCity").focus(); return; }
   if(text.length<4){ toast("اكتب العنوان كاملاً"); $("addrText").focus(); return; }
+  if(text.length>FIELD_LIMITS.address){ toast("العنوان طويل — الحد الأقصى "+FIELD_LIMITS.address+" حرف"); $("addrText").focus(); return; }
   if(editingAddress>=0 && addresses[editingAddress]){
     addresses[editingAddress].label=label; addresses[editingAddress].city=city; addresses[editingAddress].text=text;
     toast("✓ حُفظ تعديل العنوان");
@@ -5246,7 +5417,7 @@ function sanitizeData(data){
       var cust=(o.customer&&typeof o.customer==="object")?o.customer:{};
       return {
         ref:cleanStr(o.ref,40)||"HA-طلب", date:cleanStr(o.date,40),
-        status:ORDER_STATUS[(o.status==="sent"||o.status==="awaiting")?"awaiting_transfer":o.status]?((o.status==="sent"||o.status==="awaiting")?"awaiting_transfer":o.status):"pending_send", sentToOwner:!!o.sentToOwner,
+        status:ORDER_STATUS[(o.status==="sent"||o.status==="awaiting")?"awaiting_transfer":o.status]?((o.status==="sent"||o.status==="awaiting")?"awaiting_transfer":o.status):"pending_send", sentToOwner:!!o.sentToOwner, sendRejected:!!o.sendRejected&&!o.sentToOwner,
         history:cleanOrderHistory(o.history),
         customerChoice:["alternative","wait","refund"].indexOf(o.customerChoice)!==-1?o.customerChoice:"",
         choicePending:!!o.choicePending, cancelPending:!!o.cancelPending,
@@ -5274,14 +5445,14 @@ function sanitizeData(data){
   if(Array.isArray(data.recent)){
     out.recent=data.recent.filter(function(id){ return !!productById(cleanStr(id,60)); }).slice(0,8);
   }
-  out.coupon=cleanStr(data.coupon,40);
+  out.coupon=isValidCouponCode(cleanStr(data.coupon,40))?cleanStr(data.coupon,40):"";
   out.theme=data.theme==="dark"?"dark":data.theme==="light"?"light":(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
   if(Array.isArray(data.compare)) out.compare=data.compare.filter(function(id){return !!productById(cleanStr(id,60));}).slice(0,2);
   if(Array.isArray(data.savedCarts)){
     out.savedCarts=data.savedCarts.slice(0,20).filter(function(c){return c&&typeof c==="object";}).map(function(c){
       var items={};
       if(c.items&&typeof c.items==="object") Object.keys(c.items).slice(0,50).forEach(function(id){ if(productById(id)) items[id]=Math.max(1,Math.min(99,parseInt(c.items[id],10)||1)); });
-      return {name:cleanStr(c.name,60)||"سلة محفوظة",date:cleanStr(c.date,40),items:items,coupon:cleanStr(c.coupon,40)};
+      return {name:cleanStr(c.name,60)||"سلة محفوظة",date:cleanStr(c.date,40),items:items,coupon:isValidCouponCode(cleanStr(c.coupon,40))?cleanStr(c.coupon,40):""};
     }).filter(function(c){return Object.keys(c.items).length;});
   }
   if(Array.isArray(data.sizeAlerts)){
@@ -5667,12 +5838,12 @@ function renderSavedCarts(){
   }).join("");
   box.querySelectorAll("[data-saved-restore]").forEach(function(b){ b.addEventListener("click",function(){
     var c=savedCarts[parseInt(b.getAttribute("data-saved-restore"),10)];
-    cart=Object.assign({},c.items); couponCode=c.coupon||"";
+    cart=Object.assign({},c.items); couponCode=isValidCouponCode(c.coupon)?c.coupon:"";
     updateBadges(); renderCart(); closeAccount(); openCart(); toast("✓ استُعيدت السلة المحفوظة");
   }); });
   box.querySelectorAll("[data-saved-share]").forEach(function(b){ b.addEventListener("click",function(){
     var c=savedCarts[parseInt(b.getAttribute("data-saved-share"),10)], keep=cart, keepCoupon=couponCode;
-    cart=Object.assign({},c.items); couponCode=c.coupon||"";
+    cart=Object.assign({},c.items); couponCode=isValidCouponCode(c.coupon)?c.coupon:"";
     var text=cartText(c.name+" — مجمع حور العين للتسوق");
     cart=keep; couponCode=keepCoupon;
     openShare("مشاركة "+c.name,text);
