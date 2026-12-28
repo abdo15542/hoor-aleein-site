@@ -4207,7 +4207,7 @@ function renderDetail(){
     +'<span class="color-chip">'+esc(p.color)+'</span>'
     +'<div class="opt-label">'+ICON.ruler+' المقاس المطلوب</div>'
     +'<p class="size-note">'+(p.sizeLabel?esc(p.sizeLabel)+". ":"")+'المقاسات المتوفرة تُؤكد عند الطلب — اكتب المقاس'+(p.sizes?"":" أو العمر")+' الذي تريده وسنؤكد توفره قبل الدفع.</p>'
-    +'<input class="size-input" id="detailSize" type="text" placeholder="مثال: 8 سنوات / مقاس M" aria-label="المقاس المطلوب" value="'+esc(sizeNotes[p.id]||"")+'">'
+    +'<input class="size-input" id="detailSize" type="text" maxlength="60" placeholder="مثال: 8 سنوات / مقاس M" aria-label="المقاس المطلوب" value="'+esc(sizeNotes[p.id]||"")+'">'
     +'<div class="opt-label">'+ICON.cart+' الكمية</div>'
     +'<div class="qty-row"><span class="qty big"><button id="detailDec" aria-label="إنقاص الكمية">−</button><span id="detailQtyVal">'+detailQty+'</span><button id="detailInc" aria-label="زيادة الكمية">+</button></span>'
     +'<span style="color:var(--muted);font-weight:800">قطعة بسعر الجملة</span></div>'
@@ -5647,6 +5647,43 @@ function loadPersisted(){
   persistReady=true;
 }
 
+/* Multi-tab sync: another tab of the store on this device shares the same
+   localStorage. Without this, a stale tab's next persist() would silently
+   wipe the other tab's cart/favorites/orders, and queued sends could be
+   lost the same way. Reload the shared state and repaint the surfaces. */
+window.addEventListener("storage",function(e){
+  try{
+    if(!e.key) return;
+    if(e.key===STORE_KEY){
+      if(!e.newValue) return;
+      var clean=sanitizeData(JSON.parse(e.newValue));
+      if(!clean) return;
+      applyData(clean);
+      if(typeof applyTheme==="function") applyTheme();
+      if(typeof applyFontScale==="function") applyFontScale();
+      if(typeof renderProducts==="function") renderProducts();
+      if(typeof renderCart==="function") renderCart();
+      if(typeof renderRecent==="function") renderRecent();
+      if(typeof renderCouponBox==="function") renderCouponBox();
+      if(typeof renderCompareTray==="function") renderCompareTray();
+      if(typeof renderQuickReorder==="function") renderQuickReorder();
+      if(typeof renderFavActions==="function") renderFavActions();
+      if(typeof renderNotifyBadge==="function") renderNotifyBadge();
+      if(typeof updateBadges==="function") updateBadges();
+      if(typeof renderCustomerUI==="function") renderCustomerUI();
+      if($("ordersSheet")&&$("ordersSheet").classList.contains("open")&&typeof renderOrders==="function") renderOrders();
+      if($("accountSheet")&&$("accountSheet").classList.contains("open")&&typeof renderAccount==="function") renderAccount();
+      if($("checkoutSheet")&&$("checkoutSheet").classList.contains("open")&&typeof renderOrderSum==="function") renderOrderSum();
+    }else if(e.key===OWNER_QUEUE_KEY&&typeof loadOwnerQueue==="function"){
+      ownerQueue=loadOwnerQueue();
+    }else if(e.key===ACTION_QUEUE_KEY&&typeof loadActionQueue==="function"){
+      actionQueue=loadActionQueue();
+    }else if(e.key===CUSTOMER_QUEUE_KEY&&typeof loadCustomerQueue==="function"){
+      customerQueue=loadCustomerQueue();
+    }
+  }catch(err){}
+});
+
 /* backup export / import */
 $("exportBackup").addEventListener("click",function(){
   var data={app:"hoor-aleein-store",version:1,exportedAt:new Date().toISOString(),
@@ -5668,6 +5705,7 @@ $("importBackup").addEventListener("change",function(e){
       var clean=sanitizeData(data);
       if(!clean) throw new Error("bad file");
       applyData(clean);
+      persist();
       applyTheme(); applyFontScale(); updateBadges(); renderProducts(); renderCart(); renderRecent(); renderAccount(); renderCompareTray(); renderQuickReorder(); renderNotifyBadge(); renderGiftBox(); renderScheduleBox(); renderSibling(); renderWeek(); renderReservations(); renderFamilyCorner();
       renderBanks(); renderFavActions(); updateNxCounts();
       toast("✓ استُعيدت بياناتك وطلباتك بنجاح");
@@ -6019,8 +6057,9 @@ function giftFieldsHTML(prefix,g){
     +'</div>';
 }
 function readGiftFields(prefix){
-  return {enabled:true,to:$(prefix+"To").value.trim(),from:$(prefix+"From").value.trim(),
-    msg:$(prefix+"Msg").value.trim(),occasion:giftDraft.occasion||"بدون مناسبة"};
+  var to=$(prefix+"To"), from=$(prefix+"From"), msg=$(prefix+"Msg");
+  return {enabled:true,to:to?to.value.trim():(giftDraft.to||""),from:from?from.value.trim():(giftDraft.from||""),
+    msg:msg?msg.value.trim():(giftDraft.msg||""),occasion:giftDraft.occasion||"بدون مناسبة"};
 }
 function wireGiftFields(prefix,onChange){
   [prefix+"To",prefix+"From",prefix+"Msg"].forEach(function(id){
@@ -6093,8 +6132,8 @@ document.querySelectorAll("[data-close-gift]").forEach(function(b){ b.addEventLi
 $("giftSheet").addEventListener("click",function(e){ if(e.target===this) closeGift(); });
 function validGiftOrToast(){
   var g=readGiftFields("g");
-  if(g.to.length<2){ toast("اكتب اسم المُهدى إليه"); $("gTo").focus(); return null; }
-  if(g.msg.length<2){ toast("اكتب رسالة الهدية"); $("gMsg").focus(); return null; }
+  if(g.to.length<2){ toast("اكتب اسم المُهدى إليه"); if($("gTo")) $("gTo").focus(); return null; }
+  if(g.msg.length<2){ toast("اكتب رسالة الهدية"); if($("gMsg")) $("gMsg").focus(); return null; }
   giftDraft=g; persist(); return g;
 }
 $("giftConfirm").addEventListener("click",function(){
@@ -8355,7 +8394,7 @@ function importProductWishFromHash(){
     }
   }catch(e){}
 }
-window.addEventListener("hashchange",importProductWishFromHash);
+window.addEventListener("hashchange",function(){ importProductWishFromHash(); if(typeof importFamilyFromHash==="function") importFamilyFromHash(); });
 
 /* ---- مساعدات الزبائن: طلب خاص، خزانة، محوّل مقاسات، طقس، توفير، رموز غسيل ---- */
 function nxNum(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
