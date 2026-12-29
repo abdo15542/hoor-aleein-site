@@ -1967,6 +1967,133 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
 /* precise home v5: floating contact appears after first screen, never covers first products */
 #contactFab{opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s,transform .25s}
 #contactFab.show{opacity:1;pointer-events:auto;transform:none}
+
+/* ===== global home v6 (2026-12-29): products first, no duplication, compact cards ===== */
+.search-line{position:relative;cursor:text}
+.search-line input{flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-weight:800;color:var(--ink);height:100%}
+.search-line input::placeholder{color:var(--muted);font-weight:800}
+.search-line:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+.search-line .mic-btn{flex:none}
+.search-line .suggest{top:calc(100% + 6px);inset-inline:0;z-index:80}
+.toolbar .shop-search{display:none}
+.hero .quick-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;overflow:visible;padding:0}
+.hero .quick-chip{justify-content:center;text-align:center;min-width:0;white-space:normal;line-height:1.3}
+@media(max-width:860px){
+  .welcome-line{display:none}
+  .hero{padding:9px 0 9px}
+  .hero h1{font-size:1.22rem;line-height:1.3;margin:0;text-align:center}
+  .slogan{font-size:.86rem;line-height:1.4;margin:2px 0 9px;text-align:center}
+  .search-line{min-height:50px;margin-bottom:8px;padding:6px 14px}
+  .hero-cta{display:none}
+  .hero p.lead{display:none}
+  .hero .quick-chip{flex-direction:column;gap:2px;min-height:56px;padding:6px 2px;font-size:.74rem;border-radius:16px}
+  #shop{padding-top:9px}
+  #shop .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px;text-align:start}
+  #shop .sec-head h2{font-size:1.25rem}
+  .toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:7px;overflow:visible}
+  .toolbar .filters{display:none}
+  .toolbar .sort-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-weight:900;font-size:.88rem}
+  .toolbar .sort-wrap select{flex:1;min-width:0;min-height:42px}
+  .toolbar .fav-filter{flex:none;min-height:42px;padding:8px 13px}
+  .toolbar .result-count{flex:none;font-size:.82rem;font-weight:900;color:var(--muted);white-space:nowrap}
+  .chip-filters{gap:8px;margin-bottom:9px;padding-bottom:3px}
+  .cf-chip{min-height:38px;padding:6px 12px;font-size:.88rem}
+  .cf-label{font-size:.88rem}
+  /* compact equal cards: everything kept, nothing tall */
+  .grid{gap:10px}
+  .card{border-radius:18px}
+  .card-tools .card-tool{min-height:40px;font-size:.64rem;padding:3px 0 2px}
+  .card-body{padding:8px 10px 10px;gap:5px}
+  .card-cat-inline{font-size:.66rem;padding:1px 9px;margin:0}
+  .card-body h3{font-size:.95rem;line-height:1.35;min-height:2.7em}
+  .card-color{font-size:.8rem;min-height:0;line-height:1.4}
+  .card-price{font-size:.8rem;padding:3px 9px;margin:0}
+  .card-feats{gap:2px}
+  .card-feats li{font-size:.72rem;line-height:1.4}
+  .card-body .qcolor-row{display:flex;flex-wrap:nowrap;gap:5px;margin-top:2px}
+  .card-body .qc-label{display:none}
+  .card-body .qcolor-btn{flex:1;flex-direction:row;min-height:38px;padding:4px 2px;font-size:.72rem;border-radius:999px;gap:4px}
+  .card-body .qcolor-btn .dot{width:12px;height:12px;flex:none}
+  .quick-size{margin-top:2px}
+  .quick-size .qs-label{display:none}
+  .qs-grid{gap:4px}
+  .qs-grid button{min-height:36px;font-size:.8rem;padding:3px 0}
+  .card-actions{gap:6px;padding-top:4px}
+  .card-actions .add-btn,.card-actions .buy-btn{min-height:44px;font-size:.82rem;padding:6px 2px}
+  #contactFab{min-height:46px;padding:9px 15px}
+}
+@media(max-width:340px){
+  .hero h1{font-size:1.08rem}
+  .slogan{font-size:.8rem}
+  .hero .quick-chip{font-size:.68rem;min-height:54px}
+  .toolbar .result-count{display:none}
+  .card-feats li{font-size:.68rem}
+  .card-body .qcolor-btn{font-size:.66rem}
+}
+@media(min-width:861px){
+  .hero .quick-chip{min-height:48px;padding:9px 6px;font-size:.92rem}
+  .card-feats li{font-size:.8rem}
+  .card-body{gap:6px}
+}
+
+/* global home v7: fix tools/filters, truly compact card */
+@media(max-width:860px){
+  .catbar-in{gap:6px;padding:4px 0}
+  .cat-link{min-height:38px;padding:7px 11px;font-size:.9rem;white-space:nowrap}
+  #shop .sec-head h2{margin:0}
+  .toolbar .sort-wrap{font-size:0}
+  .toolbar .sort-wrap select{font-size:.9rem;font-weight:800}
+  .cf-row{align-items:center}
+  .cf-label{width:auto!important;min-width:0;flex:none;font-weight:900}
+  .card-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card-tools .card-tool{flex-direction:column;gap:1px;min-height:40px;font-size:.64rem}
+  .card-price{white-space:nowrap;font-size:.78rem}
+  .card-feats li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .card-feats li::before{margin-inline-end:5px}
+  .qs-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .qs-grid button{min-height:34px;font-size:.8rem}
+  .card-body .qcolor-btn{min-height:36px}
+  .card-actions .add-btn,.card-actions .buy-btn{min-height:42px}
+}
+@media(max-width:340px){.card-price{font-size:.72rem}.cat-link{padding:7px 9px;font-size:.86rem}}
+
+/* global home v8: toolbar fits, desktop compact */
+@media(max-width:860px){
+  .toolbar .result-count{display:none}
+  .toolbar .sort-wrap{flex:1 1 auto}
+  .toolbar .fav-filter{flex:none}
+}
+@media(min-width:861px){
+  .hero{padding:14px 0 14px}
+  .hero h1{font-size:2rem}
+  .hero p.lead{display:none}
+  .home-cats{display:none}
+  .hero-cta{margin-top:10px}
+  .card-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card-tools .card-tool{min-height:42px}
+  .card-feats li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:.78rem}
+  .card-feats li::before{margin-inline-end:5px}
+  .qs-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .qs-grid button{min-height:36px}
+  .card-body .qc-label,.quick-size .qs-label{display:none}
+  .card-body .qcolor-row{display:flex;flex-wrap:nowrap;gap:6px}
+  .card-body .qcolor-btn{flex:1;justify-content:center;min-height:38px;padding:5px 4px;font-size:.8rem}
+  .card-body h3{min-height:2.7em}
+}
+
+/* global home v9 (video): one search, short welcome, 4 quick, fab covers nothing */
+.head-search{display:none!important}
+.hero .quick-bar{grid-template-columns:repeat(4,minmax(0,1fr))}
+#contactFab{width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;justify-content:center}
+#contactFab span{display:none}
+#contactFab .ic{width:24px;height:24px}
+@media(max-width:860px){
+  .hero h1{display:none}
+  .slogan{margin:0 0 8px;font-size:.9rem}
+  .hero{padding:8px 0 8px}
+  .hero .quick-chip{min-height:52px;font-size:.78rem}
+}
+@media(max-width:340px){.hero .quick-chip{font-size:.72rem}}
 </style>
 </head>
 <body id="top">
@@ -2012,9 +2139,9 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
   <nav class="catbar" aria-label="أقسام المتجر">
     <div class="wrap catbar-in">
       <a class="cat-link" href="#shop" data-catlink="all">كل المنتجات</a>
-      <a class="cat-link" href="#shop" data-catlink="boys">ملابس أولاد</a>
-      <a class="cat-link" href="#shop" data-catlink="girls">ملابس بنات</a>
-      <a class="cat-link" href="#shop" data-catlink="women">ملابس نسائية</a>
+      <a class="cat-link" href="#shop" data-catlink="boys">أولاد</a>
+      <a class="cat-link" href="#shop" data-catlink="girls">بنات</a>
+      <a class="cat-link" href="#shop" data-catlink="women">نسائي</a>
       <a class="cat-link" href="#departments">رجالي ونسائي</a>
       <a class="cat-link cat-more" href="#faq">الأسئلة الشائعة</a>
       <button class="cat-link cat-more" id="sizeGuideLink" type="button">دليل مقاسات الأطفال</button>
@@ -2052,7 +2179,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
       <p class="welcome-line">أهلاً بك في مجمع حور العين للتسوق</p>
       <h1>متجر مجمع <span class="gold">حور العين</span> الإلكتروني</h1>
       <p class="slogan">نبيع القطعة بسعر الجملة، وبخامات الماركات العالمية</p>
-      <button class="search-line" id="homeSearchBtn" type="button" aria-label="ابحث عن منتج"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>ابحث عن منتج بالاسم أو اللون أو الميزة…</span></button>
+      <div class="search-line" role="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input type="search" id="homeSearch" maxlength="120" placeholder="ابحث عن منتج، لون، أو ميزة…" aria-label="ابحث عن منتج بالاسم أو اللون أو الميزة" autocomplete="off"><button class="mic-btn" id="homeMic" type="button" aria-label="البحث بالصوت" hidden><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><div class="suggest" id="homeSuggest" hidden></div></div>
       <p class="lead">تسوّق ملابس الأولاد والبنات والملابس النسائية المعروضة، أضف ما يعجبك إلى السلة، ثم أكّد طلبك ليصل إلى المجمع مباشرة.</p>
       <div class="hero-cta">
         <a class="btn btn-gold" href="#shop">
@@ -2063,7 +2190,6 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
         <button class="btn btn-ghost" id="heroLogin" type="button" data-customer-action="login"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg> <span id="heroLoginLbl">دخول الزبائن</span></button>
       </div>
       <nav class="quick-bar" aria-label="خيارات سريعة">
-        <button class="quick-chip gold" type="button" data-quick="buy">⚡ اشترِ الآن</button>
         <button class="quick-chip" type="button" data-quick="receipt">📷 إرسال الواصل</button>
         <button class="quick-chip" type="button" data-quick="chat">💬 محادثة المجمع</button>
         <button class="quick-chip" type="button" data-quick="track">🔎 تتبع الطلب</button>
@@ -2118,7 +2244,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
           <option value="women-first">القسم: نسائي أولاً</option>
         </select>
       </label>
-      <span class="result-count" id="resultCount"></span>
+      <button class="filter-btn fav-filter" data-filter="fav" type="button">♥ المفضلة</button><span class="result-count" id="resultCount"></span>
     </div>
     <div class="chip-filters" id="chipFilters" aria-label="تصفية حسب نوع القطعة ولونها"></div>
     <div class="fav-actions" id="favActions" role="group" aria-label="إجراءات المفضلة">
@@ -4512,10 +4638,12 @@ function onSearch(value, source){
   scheduleSearchTrack(value);
   if(source!=="head") $("headSearch").value=value;
   if(source!=="shop") $("shopSearch").value=value;
+  if(source!=="home" && $("homeSearch")) $("homeSearch").value=value;
   renderProducts();
 }
 $("headSearch").addEventListener("input",function(e){ onSearch(e.target.value,"head"); });
 $("shopSearch").addEventListener("input",function(e){ onSearch(e.target.value,"shop"); });
+if($("homeSearch")) $("homeSearch").addEventListener("input",function(e){ onSearch(e.target.value,"home"); });
 var POPULAR_TERMS=["بدلة رياضية نسائية","بدلة أولاد بهودي","جبوطي أولاد","جاكيت شتوي","صدرية","معطف بنات","فستان","اللون الرمادي","أولاد","بنات","نسائي"];
 function suggestHTML(q){
   var matches=PRODUCTS.filter(function(p){ return matchesQuery(p,q); }).slice(0,5);
@@ -4537,7 +4665,7 @@ function wireSuggest(inputId,boxId){
   var input=$(inputId), box=$(boxId);
   function show(){ box.innerHTML=suggestHTML(input.value.trim()); box.hidden=false;
     box.querySelectorAll("[data-sug-product]").forEach(function(b){ b.addEventListener("click",function(){ box.hidden=true; openProduct(b.getAttribute("data-sug-product")); }); });
-    box.querySelectorAll("[data-sug-term]").forEach(function(b){ b.addEventListener("click",function(){ var t=b.getAttribute("data-sug-term"); onSearch(t,inputId==="headSearch"?"head":"shop"); box.hidden=true; document.getElementById("shop").scrollIntoView({behavior:"smooth"}); }); });
+    box.querySelectorAll("[data-sug-term]").forEach(function(b){ b.addEventListener("click",function(){ var t=b.getAttribute("data-sug-term"); onSearch(t,inputId==="headSearch"?"head":(inputId==="homeSearch"?"home":"shop")); box.hidden=true; document.getElementById("shop").scrollIntoView({behavior:"smooth"}); }); });
   }
   input.addEventListener("focus",show);
   input.addEventListener("input",show);
@@ -4555,11 +4683,12 @@ function wireSuggest(inputId,boxId){
 }
 wireSuggest("headSearch","headSuggest");
 wireSuggest("shopSearch","shopSuggest");
+if($("homeSearch")) wireSuggest("homeSearch","homeSuggest");
 (function(){var fab=$("contactFab");if(!fab)return;var upd=function(){fab.classList.toggle("show",window.scrollY>160);};window.addEventListener("scroll",upd,{passive:true});upd();})();
-var hsb=$("homeSearchBtn"); if(hsb) hsb.addEventListener("click",function(){ document.querySelectorAll(".sheet.open,.detail-sheet.open").forEach(function(el){el.classList.remove("open");}); document.body.style.overflow=""; var t=document.querySelector("#shop .toolbar"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(function(){ var i=$("shopSearch"); if(i){ i.focus({preventScroll:true}); } },480); });
+/* home search is a real input in its own line: typing filters instantly */
 $("headSearchBtn").addEventListener("click",function(){
   document.getElementById("shop").scrollIntoView({behavior:"smooth"});
-  setTimeout(function(){ (window.innerWidth>860?$("headSearch"):$("shopSearch")).focus(); },450);
+  setTimeout(function(){ (window.innerWidth>860?$("headSearch"):$("homeSearch")).focus(); },450);
 });
 
 var sizeNotes={};
@@ -7147,7 +7276,7 @@ function renderQuickReorder(){
 (function(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR) return;
-  [["headMic","headSearch","head"],["shopMic","shopSearch","shop"]].forEach(function(cfg){
+  [["headMic","headSearch","head"],["shopMic","shopSearch","shop"],["homeMic","homeSearch","home"]].forEach(function(cfg){
     var btn=$(cfg[0]); if(!btn) return;
     btn.hidden=false;
     var listening=false;
