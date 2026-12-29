@@ -17,7 +17,7 @@
 <script>try{var _d=JSON.parse(localStorage.getItem("hoor-aleein-store-v1")||"{}");if(_d.theme==="dark"||(!_d.theme&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");if([1.125,1.25].indexOf(_d.fontScale)!==-1)document.documentElement.style.fontSize=(16*_d.fontScale)+"px";}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0b1e3f;--navy2:#12295a;--gold:#b8912a;--gold2:#d4af37;--bg:#f7f5f0;--card:#fff;--ink:#17233c;--muted:#66708a;--line:#e6e0d2;--soft:#f3efe4;--ok:#157347;--bad:#b3261e;--radius:18px;--shadow:0 6px 24px rgba(11,30,63,.08)}
 html[data-theme="dark"]{--bg:#0d1424;--card:#16203a;--ink:#eef1f8;--muted:#a7b0c6;--line:#2a3757;--soft:#1c2947;--shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -32,131 +32,125 @@ img{max-width:100%}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* header */
 header.top{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line)}
-.top-in{display:flex;align-items:center;gap:10px;padding:8px 14px;max-width:1180px;margin:0 auto}
+.top-in{display:flex;align-items:center;gap:10px;padding:7px 14px;max-width:1180px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:var(--ink)}
-.brand img{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none}
+.brand img{width:42px;height:42px;border-radius:14px;object-fit:cover;flex:none}
 .brand b{font-family:"Amiri",serif;font-size:1.22rem;line-height:1.2;display:block;color:var(--navy);white-space:nowrap}
 html[data-theme="dark"] .brand b{color:#f0d98c}
 .brand small{display:block;color:var(--muted);font-size:.78rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-actions{margin-inline-start:auto;display:flex;gap:6px}
-.icon-btn{position:relative;width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.icon-btn{position:relative;width:44px;height:44px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center}
 .badge{position:absolute;top:-5px;inset-inline-end:-5px;background:var(--gold);color:#fff;font-size:.72rem;font-weight:900;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
-.searchbar{padding:0 14px 10px;max-width:1180px;margin:0 auto}
-.searchbar .box{display:flex;align-items:center;gap:8px;background:var(--soft);border:1.5px solid var(--line);border-radius:999px;padding:0 16px;min-height:48px;color:var(--muted)}
-.searchbar input{flex:1;min-width:0;border:0;background:transparent;outline:none;min-height:46px}
+.searchbar{padding:0 14px 9px;max-width:1180px;margin:0 auto}
+.searchbar .box{display:flex;align-items:center;gap:8px;background:var(--soft);border:1.5px solid var(--line);border-radius:999px;padding:0 8px 0 16px;min-height:46px;color:var(--muted)}
+.search-clear{flex:none;width:36px;height:36px;min-height:36px;border:0;border-radius:50%;background:var(--card);color:var(--muted);font-size:1rem;line-height:1}
+.searchbar input{flex:1;min-width:0;border:0;background:transparent;outline:none;min-height:44px}
 /* welcome */
 .welcome{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff}
-.welcome .wrap{padding-top:18px;padding-bottom:18px}
-.welcome h1{font-family:"Amiri",serif;font-size:clamp(1.5rem,5.4vw,2.2rem);margin:0;line-height:1.35;color:#f5e3ac}
-.welcome p{margin:4px 0 12px;color:#dbe4f5;font-size:1rem}
-.trust{display:flex;flex-wrap:wrap;gap:8px}
-.trust span{border:1px solid rgba(212,175,55,.55);color:#f5e3ac;border-radius:999px;padding:4px 13px;font-size:.86rem;font-weight:700}
-.welcome-contact{margin-top:14px;width:100%;background:var(--gold);border:1.5px solid var(--gold2);color:#fff;border-radius:14px;font-weight:900;font-size:1.02rem;padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px}
+.welcome .wrap{padding-top:14px;padding-bottom:14px}
+.welcome h1{font-family:"Amiri",serif;font-size:clamp(1.35rem,5vw,2rem);margin:0;line-height:1.35;color:#f5e3ac}
+.welcome p{margin:3px 0 0;color:#dbe4f5;font-size:.98rem}
+.welcome-contact{margin-top:11px;width:100%;background:var(--gold);border:1.5px solid var(--gold2);color:#fff;border-radius:14px;font-weight:900;font-size:1.05rem;padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px}
 .welcome-contact .ic{width:24px;height:24px}
 /* contact steps */
 .steps{display:flex;flex-direction:column;gap:12px;margin:4px 0 16px}
-.step{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
 .step-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#f5e3ac;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:1.02rem}
 .step div{min-width:0}
 .step b{display:block;line-height:1.45}
 .step small{color:var(--muted);display:block;line-height:1.55}
 .contact-actions{display:flex;gap:10px;flex-wrap:wrap}
-.contact-actions .btn{flex:1 1 150px;padding:12px 10px}
-.contact-sec{padding-top:4px;padding-bottom:26px}
-.contact-card{background:var(--card);border:1.5px solid var(--gold);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 16px}
-.contact-card h2{margin:0 0 4px;font-size:1.18rem;color:var(--navy)}
-html[data-theme="dark"] .contact-card h2{color:#f0d98c}
-.contact-card>p{margin:0 0 14px;color:var(--muted)}
-.contact-card .step{background:var(--soft)}
+.contact-actions .btn{flex:1 1 150px;padding:13px 10px;min-height:52px;font-size:1rem}
 /* categories */
-.catbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:12px 0 8px}
+.catbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 6px}
 .catrow{display:flex;gap:8px;overflow-x:auto;padding:2px 14px;max-width:1180px;margin:0 auto;scrollbar-width:none}
 .catrow::-webkit-scrollbar{display:none}
-.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 20px;font-weight:800;font-size:.95rem;white-space:nowrap}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 20px;min-height:44px;font-weight:800;font-size:.95rem;white-space:nowrap}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#f5e3ac}
-.count-line{color:var(--muted);font-size:.9rem;margin:2px 0 10px}
+main#shop{padding-top:4px}
 /* product grid */
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:22px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media(min-width:1020px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .card-img{display:block;width:100%;border:0;padding:0;background:#f6f2e8;aspect-ratio:4/5;min-height:0}
 .card-img img{width:100%;height:100%;object-fit:contain;display:block}
-.card-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card-body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card-cat{color:var(--gold);font-weight:900;font-size:.78rem}
 .card-name{font-weight:900;font-size:1rem;line-height:1.45;background:none;border:0;padding:0;text-align:start;color:var(--ink);min-height:0}
 .card-color{color:var(--muted);font-size:.86rem}
 .dots{display:flex;gap:8px;flex-wrap:wrap}
-.dot{width:30px;height:30px;min-height:30px;border-radius:50%;border:2px solid var(--line);padding:0;position:relative}
+.dot{width:32px;height:32px;min-height:32px;border-radius:50%;border:2px solid var(--line);padding:0;position:relative}
 .dot.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
 .price{color:var(--gold);font-weight:900;font-size:.95rem;margin-top:auto}
 .card-btns{display:flex;gap:8px}
-.btn{border-radius:14px;border:1.5px solid var(--navy);background:var(--card);color:var(--navy);font-weight:900;padding:10px 14px;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+.card-btns .btn{padding:10px 6px;font-size:.93rem;min-height:48px}
+.btn{border-radius:14px;border:1.5px solid var(--navy);background:var(--card);color:var(--navy);font-weight:900;padding:11px 14px;min-height:48px;font-size:.97rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
 html[data-theme="dark"] .btn{color:#f0d98c;border-color:#f0d98c}
 .btn.primary{background:var(--navy);color:#f5e3ac;flex:1}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
 .btn:disabled{opacity:.55;cursor:wait}
 .btn.wide{width:100%}
-.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px 16px;font-weight:700}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 16px;font-weight:700}
+.empty .btn{margin-top:14px;padding-inline:26px}
 /* footer */
 footer{background:var(--navy);color:#dbe4f5;margin-top:8px}
-footer .wrap{padding-top:24px;padding-bottom:28px;text-align:center}
+footer .wrap{padding-top:20px;padding-bottom:24px;text-align:center}
 footer .fname{font-family:"Amiri",serif;font-size:1.35rem;color:#f5e3ac}
 footer p{margin:6px 0;font-size:.93rem}
 footer .flinks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-footer .flinks button{background:transparent;border:1.5px solid rgba(212,175,55,.6);color:#f5e3ac;border-radius:999px;padding:8px 20px;font-weight:800}
+footer .flinks button{background:transparent;border:1.5px solid rgba(212,175,55,.6);color:#f5e3ac;border-radius:999px;padding:9px 20px;min-height:46px;font-weight:800}
 /* bottom nav */
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .bottom-nav-in{display:grid;grid-template-columns:repeat(4,1fr);max-width:640px;margin:0 auto}
-.bn-btn{position:relative;background:none;border:0;color:var(--muted);font-weight:800;font-size:.8rem;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;min-height:58px}
+.bn-btn{position:relative;background:none;border:0;color:var(--muted);font-weight:800;font-size:.82rem;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;min-height:56px}
 .bn-btn .badge{top:3px;inset-inline-end:calc(50% - 24px)}
 @media(min-width:760px){.bottom-nav{display:none}}
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(8,18,40,.55);display:none}
 .sheet.open{display:block}
-.sheet-panel{position:absolute;inset-inline:0;bottom:0;top:3.5%;background:var(--bg);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;max-width:680px;margin:0 auto}
+.sheet-panel{position:absolute;inset-inline:0;bottom:0;top:2.5%;background:var(--bg);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;max-width:680px;margin:0 auto}
 @media(min-width:760px){.sheet-panel{top:4%;bottom:4%;border-radius:22px}}
-.sheet-head{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
 .sheet-head h2{font-size:1.12rem;margin:0;font-weight:900}
 .sheet-body{overflow-y:auto;padding:16px;flex:1;-webkit-overflow-scrolling:touch}
-.sheet-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:flex;gap:10px}
-.sheet-foot .btn{flex:1;padding:13px 10px;font-size:1rem}
-.x-btn{margin-inline-start:auto;width:42px;height:42px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.15rem;line-height:1}
+.sheet-foot{padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:flex;gap:10px}
+.sheet-foot .btn{flex:1;padding:14px 10px;min-height:56px;font-size:1.05rem}
+.x-btn{margin-inline-start:auto;width:44px;height:44px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.15rem;line-height:1}
 /* detail */
 .detail-img{background:#f6f2e8;border-radius:var(--radius);overflow:hidden}
-.detail-img img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.detail-img img{width:100%;aspect-ratio:1;max-height:54vh;object-fit:contain;display:block}
 .thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
-.thumb{width:66px;height:66px;min-height:66px;border-radius:12px;border:2px solid var(--line);padding:0;overflow:hidden;background:#f6f2e8;flex:none}
+.thumb{width:60px;height:60px;min-height:60px;border-radius:14px;border:2px solid var(--line);padding:0;overflow:hidden;background:#f6f2e8;flex:none}
 .thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .thumb.on{border-color:var(--gold)}
-.opt-label{font-weight:900;margin:18px 0 8px}
+.opt-label{font-weight:900;margin:15px 0 7px}
 .opt-label small{color:var(--muted);font-weight:700}
 .color-opts{display:flex;flex-wrap:wrap;gap:8px}
-.color-opt{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 15px 7px 10px;font-weight:800;color:var(--ink)}
+.color-opt{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 15px 8px 10px;min-height:46px;font-weight:800;color:var(--ink)}
 .color-opt .sw{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);flex:none}
 .color-opt.on{border-color:var(--gold);box-shadow:0 0 0 1.5px var(--gold)}
 .size-opts{display:flex;flex-wrap:wrap;gap:8px}
-.size-opt{min-width:52px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 13px;font-weight:800;color:var(--ink)}
+.size-opt{min-width:52px;min-height:46px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:9px 14px;font-weight:800;color:var(--ink)}
 .size-opt.on{background:var(--navy);color:#f5e3ac;border-color:var(--navy)}
 .desc{color:var(--muted);margin:14px 0 0}
-.qty-row{display:flex;align-items:center;gap:14px;margin-top:18px}
+.qty-row{display:flex;align-items:center;gap:14px;margin-top:15px}
 .qty{display:flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);padding:3px}
-.qty button{width:40px;height:40px;min-height:40px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:1.2rem;font-weight:900;line-height:1}
+.qty button{width:42px;height:42px;min-height:42px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:1.2rem;font-weight:900;line-height:1}
 .qty b{min-width:34px;text-align:center;font-size:1.05rem}
 /* lines */
 .line{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin-bottom:10px;align-items:center}
-.line img{width:72px;height:84px;object-fit:contain;background:#f6f2e8;border-radius:12px;flex:none}
+.line img{width:64px;height:76px;object-fit:contain;background:#f6f2e8;border-radius:14px;flex:none}
 .line .info{flex:1;min-width:0}
 .line .info b{display:block;line-height:1.45}
 .line .info small{color:var(--muted);display:block}
 .line .qty{transform:scale(.88);transform-origin:left center}
 html[dir="rtl"] .line .qty{transform-origin:right center}
-.remove-btn{background:none;border:0;color:var(--bad);font-weight:800;padding:6px;min-height:40px}
-.sum-row{display:flex;justify-content:space-between;font-weight:900;padding:12px 4px;font-size:1.02rem}
+.remove-btn{background:none;border:0;color:var(--bad);font-weight:800;padding:6px;min-height:44px}
 /* forms */
 .field{margin-bottom:12px}
 .field label{display:block;font-weight:800;margin-bottom:5px;font-size:.93rem}
-.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:13px;background:var(--card);padding:12px 14px;min-height:50px;outline:none}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;min-height:52px;outline:none}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
 .field.invalid input{border-color:var(--bad)}
 .field .err{display:none;color:var(--bad);font-size:.85rem;font-weight:700;margin-top:4px}
@@ -167,16 +161,16 @@ html[dir="rtl"] .line .qty{transform-origin:right center}
 .saved-card .row{display:flex;align-items:flex-start;gap:10px}
 .saved-card b{font-size:1.02rem}
 .saved-card small{color:var(--muted);display:block;line-height:1.55}
-.link-btn{background:none;border:0;color:var(--gold);font-weight:900;padding:6px;min-height:40px}
+.link-btn{background:none;border:0;color:var(--gold);font-weight:900;padding:6px 10px;min-height:44px}
 .seg{display:flex;gap:8px}
-.seg button{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:13px;padding:11px;font-weight:900;color:var(--ink)}
+.seg button{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px;min-height:52px;font-weight:900;color:var(--ink)}
 .seg button.on{background:var(--navy);color:#f5e3ac;border-color:var(--navy)}
 details.more{margin:6px 0 14px}
 details.more summary{font-weight:800;color:var(--gold);cursor:pointer;padding:8px 0;min-height:44px}
-.sec-title{font-weight:900;font-size:1.05rem;margin:20px 0 10px}
+.sec-title{font-weight:900;font-size:1.05rem;margin:18px 0 10px}
 .sec-title:first-child{margin-top:0}
 /* banks */
-.bank{border:1.5px solid var(--line);background:var(--card);border-radius:var(--radius);padding:13px 14px;margin-bottom:10px;width:100%;text-align:start;color:var(--ink)}
+.bank{border:1.5px solid var(--line);background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;width:100%;text-align:start;color:var(--ink)}
 .bank.on{border-color:var(--gold);box-shadow:0 0 0 1.5px var(--gold)}
 .bank .bname{font-weight:900;display:flex;align-items:center;gap:8px}
 .bank .bname .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;position:relative}
@@ -185,10 +179,10 @@ details.more summary{font-weight:800;color:var(--gold);cursor:pointer;padding:8p
 .bank .bdet{display:none;margin-top:10px}
 .bank.on .bdet,.bank.static .bdet{display:block}
 .bank .bene{color:var(--muted);font-size:.9rem;margin-bottom:8px}
-.num-row{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.num-row{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .num-row .lbl{font-weight:800;font-size:.85rem;white-space:nowrap}
 .num-row .val{flex:1;min-width:0;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:clamp(.78rem,3.4vw,.95rem);overflow-wrap:anywhere}
-.copy-btn{border:1.5px solid var(--gold);background:var(--card);color:var(--gold);border-radius:10px;font-weight:900;padding:8px 14px;min-height:42px;white-space:nowrap}
+.copy-btn{border:1.5px solid var(--gold);background:var(--card);color:var(--gold);border-radius:12px;font-weight:900;padding:8px 16px;min-height:44px;white-space:nowrap}
 .copy-btn.done{background:var(--ok);border-color:var(--ok);color:#fff}
 /* success / orders */
 .success-ic{width:72px;height:72px;border-radius:50%;background:#e7f4ec;color:var(--ok);display:flex;align-items:center;justify-content:center;margin:8px auto 12px}
@@ -196,21 +190,37 @@ details.more summary{font-weight:800;color:var(--gold);cursor:pointer;padding:8p
 .center{text-align:center}
 .ref-big{direction:ltr;font-weight:900;font-size:1.08rem;color:var(--navy);word-break:break-all}
 html[data-theme="dark"] .ref-big{color:#f0d98c}
-.warn{background:#fdf3e3;border:1.5px solid #e8c87a;color:#6b4e00;border-radius:14px;padding:12px 14px;font-weight:700;margin:14px 0}
+.warn{background:#fdf3e3;border:1.5px solid #e8c87a;color:#6b4e00;border-radius:var(--radius);padding:12px 14px;font-weight:700;margin:14px 0}
 html[data-theme="dark"] .warn{background:#3a2f10;color:#f5e3ac;border-color:#8a6d1f}
 .order-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.order-card.flash{animation:hoorFlash 1.4s ease}
+@keyframes hoorFlash{0%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:var(--shadow)}}
 .order-card .ohead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .status-pill{background:var(--soft);color:var(--navy);border-radius:999px;padding:3px 13px;font-weight:900;font-size:.85rem}
+.status-pill.st-wait{background:#fdf3e3;color:#6b4e00}
+.status-pill.st-ok{background:#e7f4ec;color:var(--ok)}
+.status-pill.st-bad{background:#fdecea;color:var(--bad)}
+html[data-theme="dark"] .status-pill.st-wait{background:#3a2f10;color:#f5e3ac}
+html[data-theme="dark"] .status-pill.st-ok{background:#123324;color:#7fd6a8}
+html[data-theme="dark"] .status-pill.st-bad{background:#3a1714;color:#f0a49e}
+.chat-status{padding:9px 16px;text-align:center;font-weight:900;background:var(--soft);color:var(--navy);border-bottom:1px solid var(--line)}
+.chat-status.st-wait{background:#fdf3e3;color:#6b4e00}
+.chat-status.st-ok{background:#e7f4ec;color:var(--ok)}
+.chat-status.st-bad{background:#fdecea;color:var(--bad)}
+html[data-theme="dark"] .chat-status{color:#f0d98c}
+html[data-theme="dark"] .chat-status.st-wait{background:#3a2f10;color:#f5e3ac}
+html[data-theme="dark"] .chat-status.st-ok{background:#123324;color:#7fd6a8}
+html[data-theme="dark"] .chat-status.st-bad{background:#3a1714;color:#f0a49e}
 html[data-theme="dark"] .status-pill{color:#f0d98c}
 .order-card small{color:var(--muted);display:block}
 .order-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.order-actions .btn{flex:1;min-width:100px;padding:10px 8px}
+.order-actions .btn{flex:1;min-width:96px;padding:10px 8px;min-height:48px}
 .chat-msgs{display:flex;flex-direction:column;gap:10px}
 .msg{max-width:86%;border-radius:16px;padding:10px 14px;background:var(--card);border:1px solid var(--line);align-self:flex-start}
 .msg.me{align-self:flex-end;background:var(--navy);color:#fff;border-color:var(--navy)}
 .msg small{display:block;opacity:.75;font-size:.76rem;margin-top:3px}
 .chat-send{display:flex;gap:8px;flex:1}
-.chat-send input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:12px 16px;background:var(--card);outline:none;min-height:50px}
+.chat-send input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:12px 16px;background:var(--card);outline:none;min-height:52px}
 .toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,20px);background:var(--navy);color:#fff;border-radius:999px;padding:12px 22px;font-weight:800;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 @media(min-width:760px){.toast{bottom:26px}}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -229,14 +239,13 @@ html[data-theme="dark"] .status-pill{color:#f0d98c}
       <button class="icon-btn" id="headCart" aria-label="السلة"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11.2a1.8 1.8 0 0 0 1.8 1.4h8.4a1.8 1.8 0 0 0 1.8-1.4L21 8H6"/><circle cx="10" cy="20.4" r="1.3"/><circle cx="17.5" cy="20.4" r="1.3"/></svg><span class="badge" id="cartBadge" hidden>0</span></button>
     </div>
   </div>
-  <div class="searchbar"><div class="box"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="searchInput" type="search" placeholder="ابحث عن قطعة…" aria-label="بحث في المنتجات" autocomplete="off"></div></div>
+  <div class="searchbar"><div class="box"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="searchInput" type="search" placeholder="ابحث عن قطعة…" aria-label="بحث في المنتجات" autocomplete="off" enterkeyhint="search"><button type="button" class="search-clear" id="searchClear" aria-label="مسح البحث" hidden>✕</button></div></div>
 </header>
 
 <section class="welcome">
   <div class="wrap">
     <h1>أهلاً بك في مجمع حور العين للتسوق</h1>
-    <p>ملابس نسائية وأولاد وبنات بخامات الماركات العالمية — اختر قطعتك واطلبها في ثوانٍ.</p>
-    <div class="trust"><span>الدفع بالتحويل المصرفي</span><span>السعر يُؤكد عند الطلب</span><span>زليتن</span></div>
+    <p>ملابس نسائية وأولاد وبنات — اطلب في ثوانٍ.</p>
     <button type="button" class="welcome-contact" id="welcomeContact"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4"/></svg>تواصل مع المجمع</button>
   </div>
 </section>
@@ -244,31 +253,14 @@ html[data-theme="dark"] .status-pill{color:#f0d98c}
 <div class="catbar"><div class="catrow" id="catRow" role="tablist" aria-label="أقسام المتجر"></div></div>
 
 <main class="wrap" id="shop">
-  <p class="count-line" id="countLine"></p>
   <div class="grid" id="grid"></div>
 </main>
 
-<section class="wrap contact-sec" id="contactSec" aria-label="تواصل مع المجمع">
-  <div class="contact-card">
-    <h2>تواصل مع المجمع</h2>
-    <p>تصل إلينا من هنا مباشرة، في ثلاث خطوات قصيرة:</p>
-    <div class="steps">
-      <div class="step"><span class="step-n">1</span><div><b>اطلب من الموقع</b><small>اختر قطعتك وأكّد الطلب.</small></div></div>
-      <div class="step"><span class="step-n">2</span><div><b>محادثة المجمع داخل طلبك</b><small>تصلك محادثة المجمع داخل طلبك، ويصلك الرد هناك.</small></div></div>
-      <div class="step"><span class="step-n">3</span><div><b>تتبع برقم الطلب</b><small>رقم الطلب يصلك بعد تأكيد الطلب.</small></div></div>
-    </div>
-    <div class="contact-actions">
-      <button type="button" class="btn primary" data-contact="orders">طلباتي والمحادثة</button>
-      <button type="button" class="btn" data-contact="track">تتبع برقم الطلب</button>
-    </div>
-  </div>
-</section>
 
 <footer>
   <div class="wrap">
     <div class="fname">مجمع حور العين للتسوق</div>
     <p>نبيع القطعة بسعر الجملة وبخامات الماركات العالمية — زليتن</p>
-    <p>الدفع بالتحويل على حساباتنا في خمسة مصارف ليبية، والسعر يُؤكد عند الطلب قبل أي تحويل.</p>
     <div class="flinks">
       <button type="button" id="footContact">تواصل مع المجمع</button>
       <button type="button" id="footBanks">حسابات التحويل</button>
@@ -327,10 +319,11 @@ html[data-theme="dark"] .status-pill{color:#f0d98c}
 <div class="sheet" id="chatSheet" role="dialog" aria-modal="true" aria-label="محادثة الطلب">
   <div class="sheet-panel">
     <div class="sheet-head"><h2 id="chatTitle">محادثة الطلب</h2><button class="x-btn" data-close="chatSheet" aria-label="إغلاق">✕</button></div>
+    <div class="chat-status" id="chatStatus" role="status" aria-live="polite" hidden></div>
     <div class="sheet-body"><div class="chat-msgs" id="chatMsgs"></div></div>
     <div class="sheet-foot"><div class="chat-send">
-      <input id="chatInput" type="text" maxlength="1000" placeholder="اكتب رسالتك للمجمع…" aria-label="رسالتك للمجمع">
-      <button class="btn primary" id="chatSend" style="flex:none;padding-inline:26px">إرسال</button>
+      <input id="chatInput" type="text" maxlength="1000" placeholder="اكتب رسالتك للمجمع…" aria-label="رسالتك للمجمع" enterkeyhint="send">
+      <button class="btn primary" id="chatSend" style="flex:none;padding-inline:26px;min-height:52px">إرسال</button>
     </div></div>
   </div>
 </div>
@@ -346,11 +339,10 @@ html[data-theme="dark"] .status-pill{color:#f0d98c}
   <div class="sheet-panel">
     <div class="sheet-head"><h2>تواصل مع المجمع</h2><button class="x-btn" data-close="contactSheet" aria-label="إغلاق">✕</button></div>
     <div class="sheet-body">
-      <p style="color:var(--muted);margin-top:0">تصل إلينا من هنا مباشرة، في ثلاث خطوات قصيرة:</p>
       <div class="steps">
         <div class="step"><span class="step-n">1</span><div><b>اطلب من الموقع</b><small>اختر قطعتك وأكّد الطلب.</small></div></div>
-        <div class="step"><span class="step-n">2</span><div><b>محادثة المجمع داخل طلبك</b><small>تصلك محادثة المجمع داخل طلبك، ويصلك الرد هناك.</small></div></div>
-        <div class="step"><span class="step-n">3</span><div><b>تتبع برقم الطلب</b><small>رقم الطلب يصلك بعد تأكيد الطلب.</small></div></div>
+        <div class="step"><span class="step-n">2</span><div><b>محادثة المجمع داخل طلبك</b><small>يرد عليك المجمع هناك مباشرة.</small></div></div>
+        <div class="step"><span class="step-n">3</span><div><b>تتبع برقم الطلب</b><small>الرقم يصلك بعد تأكيد الطلب.</small></div></div>
       </div>
       <div class="contact-actions">
         <button type="button" class="btn primary" data-contact="orders">طلباتي والمحادثة</button>
@@ -768,20 +760,20 @@ function visibleProducts(){
   var q=norm(searchQ);
   return PRODUCTS.filter(function(p){
     if(activeCat!=="all"&&p.cat!==activeCat)return false;
-    if(q&&norm(p.name+" "+p.color+" "+p.catName).indexOf(q)===-1)return false;
+    var cols=p.colors?p.colors.map(function(c){return c.name;}).join(" "):"";
+    if(q&&norm(p.name+" "+p.color+" "+cols+" "+p.catName).indexOf(q)===-1)return false;
     return true;
   });
 }
 function renderGrid(){
   var list=visibleProducts();
-  $("countLine").textContent=list.length?("عدد المنتجات: "+list.length):"";
-  $("grid").innerHTML=list.length?list.map(function(p){
+  $("grid").innerHTML=list.length?list.map(function(p,idx){
     var dots=(p.colors&&p.colors.length>1)?'<div class="dots" role="group" aria-label="ألوان '+esc(p.name)+'">'
       +p.colors.map(function(c){
         return '<button type="button" class="dot'+(chosenColor(p)===c.name?" on":"")+'" data-dot="'+p.id+'" data-color="'+esc(c.name)+'" style="background:'+c.hex+'" aria-label="اللون '+esc(c.name)+'" title="'+esc(c.name)+'"></button>';
       }).join("")+"</div>":"";
     return '<article class="card">'
-      +'<button type="button" class="card-img" data-open="'+p.id+'" aria-label="عرض '+esc(p.name)+'"><img src="'+esc(cardImgSrc(p))+'" alt="'+esc(p.name+" — "+chosenColor(p))+'" loading="lazy"></button>'
+      +"<button type=\"button\" class=\"card-img\" data-open=\""+p.id+"\" aria-label=\"عرض "+esc(p.name)+"\"><img src=\""+esc(cardImgSrc(p))+"\" alt=\""+esc(p.name+" — "+chosenColor(p))+"\" decoding=\"async\" "+(idx<2?'loading="eager" fetchpriority="high"':'loading="lazy"')+"></button>"
       +'<div class="card-body">'
       +'<span class="card-cat">'+esc(p.catName)+'</span>'
       +'<button type="button" class="card-name" data-open="'+p.id+'">'+esc(p.name)+'</button>'
@@ -798,8 +790,14 @@ function renderGrid(){
     b.addEventListener("click",function(){openProduct(b.getAttribute("data-open"));});});
   g.querySelectorAll("[data-dot]").forEach(function(b){
     b.addEventListener("click",function(){
-      colorNotes[b.getAttribute("data-dot")]=b.getAttribute("data-color");
-      persist();renderGrid();});});
+      var p=productById(b.getAttribute("data-dot"));if(!p)return;
+      colorNotes[p.id]=b.getAttribute("data-color");persist();
+      var card=b.closest(".card");
+      card.querySelectorAll("[data-dot]").forEach(function(d){
+        d.classList.toggle("on",d.getAttribute("data-color")===chosenColor(p));});
+      var img=card.querySelector(".card-img img");
+      img.src=cardImgSrc(p);img.alt=p.name+" — "+chosenColor(p);
+      card.querySelector(".card-color").textContent="اللون: "+chosenColor(p);});});
   g.querySelectorAll("[data-add]").forEach(function(b){
     b.addEventListener("click",function(){addToCart(b.getAttribute("data-add"),1);});});
   g.querySelectorAll("[data-buy]").forEach(function(b){
@@ -807,13 +805,14 @@ function renderGrid(){
       var p=productById(b.getAttribute("data-buy"));
       openCheckout([{id:p.id,qty:1}],"buy");});});
 }
-$("searchInput").addEventListener("input",function(){searchQ=this.value;renderGrid();});
+$("searchInput").addEventListener("input",function(){searchQ=this.value;$("searchClear").hidden=!this.value;renderGrid();});
+$("searchClear").addEventListener("click",function(){$("searchInput").value="";searchQ="";this.hidden=true;renderGrid();$("searchInput").focus();});
 /* ---------- product detail ---------- */
 var detailId=null, detailQty=1, detailImg=0;
 function detailImages(p){
-  var imgs=(GALLERY[p.id]||[p.img]).slice();
   var ci=chosenImg(p);
-  if(imgs.indexOf(ci)===-1)imgs.unshift(ci);
+  var imgs=(GALLERY[p.id]||[p.img]).filter(function(s){return s!==ci;});
+  imgs.unshift(ci);
   return imgs;
 }
 function sizeOptions(p){
@@ -828,8 +827,9 @@ function openProduct(id){
   stat("view",p.id,1);
   renderDetail();openSheet("detailSheet");
 }
-function renderDetail(){
+function renderDetail(keepScroll){
   var p=productById(detailId);if(!p)return;
+  var sc=keepScroll?$('detailBody').scrollTop:0;
   $("detailTitle").textContent=p.name;
   var imgs=detailImages(p);
   if(detailImg>=imgs.length)detailImg=0;
@@ -843,9 +843,9 @@ function renderDetail(){
       return '<button type="button" class="size-opt'+(curSize===s?" on":"")+'" data-dsize="'+esc(s)+'">'+esc(s)+'</button>';
     }).join("")+"</div>";
   $("detailBody").innerHTML=
-    '<div class="detail-img"><img src="'+esc(imgs[detailImg])+'" alt="'+esc(p.name+" — "+chosenColor(p))+'"></div>'
+    '<div class="detail-img"><img src="'+esc(imgs[detailImg])+'" alt="'+esc(p.name+" — "+chosenColor(p))+'" decoding="async"></div>'
     +(imgs.length>1?'<div class="thumbs">'+imgs.map(function(src,i){
-        return '<button type="button" class="thumb'+(i===detailImg?" on":"")+'" data-thumb="'+i+'" aria-label="صورة '+(i+1)+'"><img src="'+esc(src)+'" alt=""></button>';
+        return '<button type="button" class="thumb'+(i===detailImg?" on":"")+'" data-thumb="'+i+'" aria-label="صورة '+(i+1)+'"><img src="'+esc(src)+'" alt="" loading="lazy" decoding="async"></button>';
       }).join("")+"</div>":"")
     +'<div class="price" style="font-size:1.1rem;margin-top:14px">السعر يُؤكد عند الطلب</div>'
     +colors+sizes
@@ -854,15 +854,16 @@ function renderDetail(){
     +'<p class="desc">'+esc(p.desc)+'</p>';
   var body=$("detailBody");
   body.querySelectorAll("[data-thumb]").forEach(function(b){
-    b.addEventListener("click",function(){detailImg=parseInt(b.getAttribute("data-thumb"),10)||0;renderDetail();});});
+    b.addEventListener("click",function(){detailImg=parseInt(b.getAttribute("data-thumb"),10)||0;renderDetail(true);});});
   body.querySelectorAll("[data-dcolor]").forEach(function(b){
     b.addEventListener("click",function(){
-      colorNotes[p.id]=b.getAttribute("data-dcolor");detailImg=0;persist();renderDetail();renderGrid();});});
+      colorNotes[p.id]=b.getAttribute("data-dcolor");detailImg=0;persist();renderDetail(true);renderGrid();});});
   body.querySelectorAll("[data-dsize]").forEach(function(b){
     b.addEventListener("click",function(){
       var s=b.getAttribute("data-dsize");
       if(sizeNotes[p.id]===s)delete sizeNotes[p.id];else sizeNotes[p.id]=s;
-      persist();renderDetail();});});
+      persist();renderDetail(true);});});
+  if(keepScroll)$("detailBody").scrollTop=sc;
   $("qtyMinus").addEventListener("click",function(){if(detailQty>1){detailQty--;$("qtyVal").textContent=detailQty;}});
   $("qtyPlus").addEventListener("click",function(){if(detailQty<99){detailQty++;$("qtyVal").textContent=detailQty;}});
 }
@@ -887,7 +888,7 @@ function cartItems(){
 function lineHTML(it,editable){
   var p=productById(it.id);
   var meta="اللون: "+chosenColor(p)+(sizeNotes[p.id]?" · المقاس: "+sizeNotes[p.id]:"")+" · الكمية: "+it.qty;
-  return '<div class="line"><img src="'+esc(chosenImg(p))+'" alt="'+esc(p.name)+'">'
+  return '<div class="line"><img src="'+esc(chosenImg(p))+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">'
     +'<div class="info"><b>'+esc(p.name)+'</b><small>'+esc(meta)+'</small>'
     +'<small style="color:var(--gold);font-weight:900">السعر يُؤكد عند الطلب</small>'
     +(editable?'<button type="button" class="remove-btn" data-remove="'+p.id+'">حذف من السلة</button>':"")
@@ -898,13 +899,14 @@ function lineHTML(it,editable){
 function renderCart(){
   var items=cartItems();
   if(!items.length){
-    $("cartBody").innerHTML='<div class="empty">سلتك فارغة — اختر قطعة من المنتجات وأضفها هنا.</div>';
-    $("cartFoot").hidden=true;return;
+    $("cartBody").innerHTML='<div class="empty">سلتك فارغة.<br><button type="button" class="btn primary" id="emptyShop">تصفح المنتجات</button></div>';
+    $("cartFoot").hidden=true;
+    $("emptyShop").addEventListener("click",function(){closeSheet("cartSheet");$("shop").scrollIntoView({behavior:"smooth"});});
+    return;
   }
   $("cartFoot").hidden=false;
   $("cartBody").innerHTML=items.map(function(it){return lineHTML(it,true);}).join("")
-    +'<div class="sum-row"><span>عدد القطع</span><span>'+cartCount()+'</span></div>'
-    +'<p style="color:var(--muted);margin:0">السعر النهائي يُؤكد عند الطلب قبل أي تحويل.</p>';
+    +'<p style="color:var(--muted);margin:4px 0 0;font-weight:800">عدد القطع: '+cartCount()+' — السعر النهائي يُؤكد عند الطلب قبل أي تحويل.</p>';
   var body=$("cartBody");
   body.querySelectorAll("[data-inc]").forEach(function(b){b.addEventListener("click",function(){
     var id=b.getAttribute("data-inc");cart[id]=Math.min(cart[id]+1,99);persist();updateBadges();renderCart();});});
@@ -976,20 +978,17 @@ function renderCheckout(saved){
       +'<small><span dir="ltr">'+esc(saved.phone)+'</span> · '+esc(saved.city)+'</small>'
       +'<small>'+esc(saved.address)+'</small></div>'
       +'<button type="button" class="link-btn" id="editDataBtn">تعديل</button></div>'
-      +'<small style="color:var(--ok);font-weight:800">بياناتك محفوظة ومعبأة تلقائياً — أكّد الطلب مباشرة.</small></div>';
+      +'</div>';
   }else{
     var isNew=!profile.loggedIn;
     dataHTML='<p style="color:var(--muted);margin-top:0">'
-      +(isNew?"اكتب بياناتك مرة واحدة فقط، وستُحفظ لتعبأ تلقائياً في طلباتك القادمة.":"راجع بياناتك ثم أكّد الطلب.")
+      +(isNew?"اكتب بياناتك مرة واحدة، وستُحفظ لطلباتك القادمة.":"راجع بياناتك ثم أكّد الطلب.")
       +'</p>'
-      +fieldHTML("name","الاسم الكامل *",saved.name,'maxlength="80" autocomplete="name" placeholder="مثال: محمد أحمد"')
+      +fieldHTML("name","الاسم الكامل *",saved.name,'maxlength="80" autocomplete="name" enterkeyhint="next" placeholder="مثال: محمد أحمد"')
+      +fieldHTML("phone","رقم الهاتف *",saved.phone,'maxlength="15" inputmode="tel" autocomplete="tel" enterkeyhint="next" dir="ltr" style="text-align:right" placeholder="09xxxxxxxx"')
       +'<div class="grid2">'
-      +fieldHTML("phone","رقم الهاتف *",saved.phone,'maxlength="15" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09xxxxxxxx"')
-      +fieldHTML("phone2","تأكيد رقم الهاتف *",saved.phone2||(profile.loggedIn?saved.phone:""),'maxlength="15" inputmode="tel" dir="ltr" style="text-align:right" placeholder="أعد كتابة الرقم"')
-      +'</div>'
-      +'<div class="grid2">'
-      +fieldHTML("city","المدينة *",saved.city,'maxlength="60" autocomplete="address-level2" placeholder="مثال: زليتن"')
-      +fieldHTML("address","العنوان *",saved.address,'maxlength="200" autocomplete="street-address" placeholder="الحي / الشارع / أقرب علامة"')
+      +fieldHTML("city","المدينة *",saved.city,'maxlength="60" autocomplete="address-level2" enterkeyhint="next" placeholder="مثال: زليتن"')
+      +fieldHTML("address","العنوان *",saved.address,'maxlength="200" autocomplete="street-address" enterkeyhint="done" placeholder="الحي / الشارع / أقرب علامة"')
       +'</div>';
   }
   $("checkoutBody").innerHTML=
@@ -1005,22 +1004,31 @@ function renderCheckout(saved){
     +BANKS.map(function(b,i){return bankCardHTML(b,i,true);}).join("")+'</div>'
     +'<details class="more"><summary>ملاحظة للمجمع (اختيارية)</summary>'
     +'<div class="field"><textarea id="in-notes" maxlength="300" rows="2" placeholder="أي ملاحظة عن طلبك…">'+esc(saved.notes||"")+'</textarea></div></details>'
-    +'<p style="color:var(--muted);margin:0">بعد تأكيد الطلب سيؤكد لك المجمع السعر، ثم تحوّل على المصرف الذي اخترته وترسل إشعار التحويل من نفس الصفحة.</p>';
+    +'<p style="color:var(--muted);margin:0">بعد التأكيد سيؤكد لك المجمع السعر أولاً، ثم تحوّل وترسل إشعار التحويل من نفس الصفحة.</p>';
   var body=$("checkoutBody");
   wireCopy(body);
   var eb=$("editDataBtn");
-  if(eb)eb.addEventListener("click",function(){editingData=true;renderCheckout();});
+  if(eb)eb.addEventListener("click",function(){
+    var notes=$("in-notes")?$("in-notes").value:"";
+    editingData=true;renderCheckout(Object.assign(savedCustomer(),{notes:notes}));});
   body.querySelectorAll("[data-method]").forEach(function(b){
-    b.addEventListener("click",function(){method=b.getAttribute("data-method");renderCheckout(collectForm(saved));});});
+    b.addEventListener("click",function(){
+      method=b.getAttribute("data-method");
+      body.querySelectorAll("[data-method]").forEach(function(x){
+        x.classList.toggle("on",x.getAttribute("data-method")===method);});});});
   body.querySelectorAll("[data-bank]").forEach(function(el){
-    function pick(){selectedBank=parseInt(el.getAttribute("data-bank"),10);renderCheckout(collectForm(saved));}
+    function pick(){
+      selectedBank=parseInt(el.getAttribute("data-bank"),10);
+      body.querySelectorAll("[data-bank]").forEach(function(x){
+        var on=parseInt(x.getAttribute("data-bank"),10)===selectedBank;
+        x.classList.toggle("on",on);x.setAttribute("aria-checked",on);});}
     el.addEventListener("click",function(e){if(!e.target.closest("[data-copy]"))pick();});
     el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
   });
 }
 function collectForm(fallback){
   if(!editingData||!$("in-name"))return fallback||savedCustomer();
-  return{name:$("in-name").value,phone:$("in-phone").value,phone2:$("in-phone2")?$("in-phone2").value:"",
+  return{name:$("in-name").value,phone:$("in-phone").value,
     city:$("in-city").value,address:$("in-address").value,
     notes:$("in-notes")?$("in-notes").value:"",
     secondContact:(fallback||savedCustomer()).secondContact||""};
@@ -1064,13 +1072,10 @@ $("confirmOrder").addEventListener("click",function(){
   if(editingData){
     var name=stripInvisible($("in-name").value);
     var phoneCheck=checkPhone($("in-phone").value);
-    var confirmCheck=checkPhone($("in-phone2").value);
     var city=stripInvisible($("in-city").value), address=stripInvisible($("in-address").value);
     var ok=true;
     ok=setErr("name",name.length<3?"اكتب اسمك الكامل":name.length>FIELD_LIMITS.name?"الاسم طويل — الحد الأقصى 80 حرفاً":"")&&ok;
     ok=setErr("phone",phoneCheck.ok?"":phoneCheck.error)&&ok;
-    ok=setErr("phone2",!confirmCheck.ok?"أعد كتابة رقم هاتفك كاملاً للتأكيد":
-      (phoneCheck.ok&&confirmCheck.phone!==phoneCheck.phone)?"رقم التأكيد لا يطابق رقم الهاتف":"")&&ok;
     ok=setErr("city",city.length<2?"اكتب مدينتك":city.length>FIELD_LIMITS.city?"المدينة طويلة — الحد الأقصى 60 حرفاً":"")&&ok;
     ok=setErr("address",address.length<4?"اكتب عنوانك":address.length>FIELD_LIMITS.address?"العنوان طويل — الحد الأقصى 200 حرف":"")&&ok;
     if(!ok){toast("راجع البيانات المظللة بالأحمر");
@@ -1126,20 +1131,22 @@ function renderSuccess(order,sent){
     +'<div class="ref-big">'+esc(order.ref)+'</div>'
     +'<p style="color:var(--muted);margin:6px 0 0">'+statusLine+'<br>سيؤكد لك المجمع السعر أولاً، ثم حوّل على مصرفك المختار:</p></div>'
     +(bank?bankCardHTML(bank,BANKS.indexOf(bank),false):"")
-    +'<div class="warn">لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه؛ صورة إشعار التحويل وحدها لا تكفي.</div>'
+    +'<div class="warn">لا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه؛ صورة الإشعار وحدها لا تكفي.</div>'
     +'<div class="sec-title">بعد التحويل: أرسل إشعار التحويل</div>'
     +'<div class="grid2">'
-    +fieldHTML("amount","المبلغ المحوَّل (د.ل) *","",'maxlength="12" inputmode="decimal" placeholder="مثال: 150"')
-    +fieldHTML("sender","اسم المُحوِّل كما في المصرف *",order.customer.name,'maxlength="80" autocomplete="name"')
+    +fieldHTML("amount","المبلغ المحوَّل (د.ل) *","",'maxlength="12" inputmode="decimal" enterkeyhint="next" placeholder="مثال: 150"')
+    +fieldHTML("sender","اسم المُحوِّل كما في المصرف *",order.customer.name,'maxlength="80" autocomplete="name" enterkeyhint="next"')
     +'</div>'
-    +fieldHTML("txn","رقم العملية / المرجع (اختياري)","","maxlength=\"60\" placeholder=\"من إشعار التحويل إن وجد\"")
-    +'<button type="button" class="btn gold wide" id="sendProofBtn">إرسال إشعار التحويل للمجمع</button>'
+    +fieldHTML("txn","رقم العملية / المرجع (اختياري)","","maxlength=\"60\" enterkeyhint=\"done\" placeholder=\"من إشعار التحويل إن وجد\"")
+    +'<button type="button" class="btn gold wide" id="sendProofBtn" style="min-height:52px;font-size:1.02rem">إرسال إشعار التحويل للمجمع</button>'
     +'<div id="proofResult" role="status" aria-live="polite" style="margin-top:10px;font-weight:800"></div>'
-    +'<div style="display:flex;gap:10px;margin-top:18px">'
+    +'<button type="button" class="btn primary wide" id="successChat" style="min-height:52px;margin-top:18px;font-size:1.02rem">محادثة المجمع</button>'
+    +'<div style="display:flex;gap:10px;margin-top:10px">'
     +'<button type="button" class="btn" id="successOrders" style="flex:1">طلباتي</button>'
-    +'<button type="button" class="btn primary" id="successShop">متابعة التسوق</button></div>';
+    +'<button type="button" class="btn" id="successShop" style="flex:1">متابعة التسوق</button></div>';
   $("checkoutBody").scrollTop=0;
   wireCopy($("checkoutBody"));
+  $("successChat").addEventListener("click",function(){closeSheet("checkoutSheet");openChat(order.ref);});
   $("successShop").addEventListener("click",function(){closeSheet("checkoutSheet");});
   $("successOrders").addEventListener("click",function(){closeSheet("checkoutSheet");openOrders();});
   $("sendProofBtn").addEventListener("click",function(){sendProof(order,this);});
@@ -1177,8 +1184,15 @@ function sendProof(order,btn){
   });
 }
 /* ---------- my orders + chat ---------- */
+function statusGroup(s){
+  if(["confirmed","transferred","delivered"].indexOf(s)!==-1)return"st-ok";
+  if(["cancelled","refunded","out_of_stock"].indexOf(s)!==-1)return"st-bad";
+  return"st-wait";
+}
 function openOrders(){renderOrders();openSheet("ordersSheet");refreshStatuses();}
 function renderOrders(){
+  var prevTrack=$("trackRef")?$("trackRef").value:"";
+  var prevScroll=$("ordersBody")?$("ordersBody").scrollTop:0;
   var head="";
   if(profile.loggedIn&&profile.name){
     head='<div class="saved-card"><div class="row"><div style="flex:1;min-width:0"><b>'+esc(profile.name)+'</b>'
@@ -1186,29 +1200,31 @@ function renderOrders(){
       +'<button type="button" class="link-btn" id="logoutBtn">تسجيل الخروج</button></div></div>';
   }
   var track='<div class="sec-title">تتبع طلب برقمه</div><div style="display:flex;gap:8px">'
-    +'<input id="trackRef" dir="ltr" style="flex:1;min-width:0;border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;background:var(--card);outline:none;text-align:right" placeholder="HA-…" aria-label="رقم الطلب">'
-    +'<button type="button" class="btn primary" id="trackBtn" style="flex:none">تتبع</button></div>'
+    +'<input id="trackRef" dir="ltr" style="flex:1;min-width:0;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);outline:none;text-align:right" placeholder="HA-…" aria-label="رقم الطلب" enterkeyhint="search" autocomplete="off">'
+    +'<button type="button" class="btn primary" id="trackBtn" style="flex:none;min-height:52px;padding-inline:24px">تتبع</button></div>'
     +'<div id="trackResult" role="status" aria-live="polite" style="margin-top:10px;font-weight:800"></div>';
   if(!orders.length){
-    $("ordersBody").innerHTML=head+'<div class="empty">لا طلبات بعد — اطلب قطعتك الأولى من المنتجات وستجدها هنا.</div>'+track;
+    $("ordersBody").innerHTML=head+'<div class="empty">لا طلبات بعد.<br><button type="button" class="btn primary" id="ordersShop">تصفح المنتجات</button></div>'+track;
   }else{
     $("ordersBody").innerHTML=head+orders.map(function(o){
       var items=(o.items||[]).map(function(it){
         return esc(it.name)+" — "+esc(it.color)+(it.size?" · "+esc(it.size):"")+" × "+it.qty;}).join("<br>");
-      return '<div class="order-card"><div class="ohead"><span class="ref-big" style="font-size:.98rem">'+esc(o.ref)+'</span>'
-        +'<span class="status-pill">'+esc(ORDER_STATUS[o.status]||o.status)+'</span></div>'
+      return '<div class="order-card" data-order-card="'+esc(o.ref)+'"><div class="ohead"><span class="ref-big" style="font-size:.98rem">'+esc(o.ref)+'</span>'
+        +'<span class="status-pill '+statusGroup(o.status)+'">'+esc(ORDER_STATUS[o.status]||o.status)+'</span></div>'
         +'<small>'+esc(fmtDate(o.date))+' · '+esc(o.bank||"")+'</small>'
         +'<div style="margin-top:8px">'+items+'</div>'
         +(o.sendRejected&&!o.sentToOwner?'<small style="color:var(--bad);font-weight:800">لم يصل إلى المجمع — راسله في محادثة الطلب</small>'
           :!o.sentToOwner?'<small>بانتظار الإرسال إلى المجمع — سيُرسل تلقائياً عند عودة النت</small>':"")
         +'<div class="order-actions">'
-        +'<button type="button" class="btn" data-chat="'+esc(o.ref)+'">محادثة المجمع</button>'
+        +'<button type="button" class="btn primary" data-chat="'+esc(o.ref)+'">محادثة المجمع</button>'
         +'<button type="button" class="btn" data-proof="'+esc(o.ref)+'">إشعار التحويل</button>'
         +'<button type="button" class="btn" data-refresh="'+esc(o.ref)+'">تحديث الحالة</button>'
         +'</div></div>';
     }).join("")+track;
   }
   var body=$("ordersBody");
+  var os=$("ordersShop");
+  if(os)os.addEventListener("click",function(){closeSheet("ordersSheet");$("shop").scrollIntoView({behavior:"smooth"});});
   var lo=$("logoutBtn");
   if(lo)lo.addEventListener("click",function(){
     profile.loggedIn=false;persist();renderOrders();toast("تم تسجيل الخروج — بياناتك تبقى محفوظة على جهازك للتعبئة");});
@@ -1220,7 +1236,10 @@ function renderOrders(){
       if(o){closeSheet("ordersSheet");lastOrderRef=o.ref;renderSuccess(o,o.sentToOwner?true:null);openSheet("checkoutSheet");}
     });});
   body.querySelectorAll("[data-refresh]").forEach(function(b){
-    b.addEventListener("click",function(){refreshStatus(b.getAttribute("data-refresh"),true);});});
+    b.addEventListener("click",function(){refreshStatus(b.getAttribute("data-refresh"),"always");});});
+  if(prevTrack)$("trackRef").value=prevTrack;
+  $("ordersBody").scrollTop=prevScroll;
+  $("trackRef").addEventListener("keydown",function(e){if(e.key==="Enter")$("trackBtn").click();});
   $("trackBtn").addEventListener("click",function(){
     var ref=latinDigits(stripInvisible($("trackRef").value)).replace(/\s+/g,"").toUpperCase();
     if(!ref){toast("اكتب رقم الطلب أولاً");return;}
@@ -1242,24 +1261,38 @@ function refreshStatus(ref,announce){
     st=String(st).trim();
     if(!ORDER_STATUS[st])return false;
     var o=orders.filter(function(x){return x.ref===ref;})[0];
-    if(o&&o.status!==st){o.status=st;o.statusUpdatedAt=new Date().toISOString();persist();updateBadges();
-      if($("ordersSheet").classList.contains("open"))renderOrders();}
-    if(announce)toast("حالة طلبك: "+ORDER_STATUS[st]);
+    var changed=!!(o&&o.status!==st);
+    if(changed){o.status=st;o.statusUpdatedAt=new Date().toISOString();persist();updateBadges();
+      if($("ordersSheet").classList.contains("open")){renderOrders();
+        var card=document.querySelector('[data-order-card="'+ref+'"]');
+        if(card)card.classList.add("flash");}}
+    if(ref===chatRef)showChatStatus(st);
+    if(announce==="always"||(announce==="change"&&changed))
+      toast(changed?"تحديث طلبك: "+ORDER_STATUS[st]:"حالة طلبك: "+ORDER_STATUS[st]);
     return true;
-  },function(){if(announce)toast("تعذّر تحديث الحالة الآن بسبب الاتصال");return false;});
+  },function(){if(announce==="always")toast("تعذّر تحديث الحالة الآن بسبب الاتصال");return false;});
 }
 function refreshStatuses(){
   orders.slice(0,10).forEach(function(o){
-    if(o.sentToOwner&&["delivered","cancelled","refunded"].indexOf(o.status)===-1)refreshStatus(o.ref,false);});
+    if(o.sentToOwner&&["delivered","cancelled","refunded"].indexOf(o.status)===-1)refreshStatus(o.ref,"change");});
 }
-var chatRef="", chatRows=[];
+var chatRef="", chatRows=[], chatSig="";
+function showChatStatus(st){
+  var el=$("chatStatus");if(!el)return;
+  if(!st||!ORDER_STATUS[st]){el.hidden=true;return;}
+  el.hidden=false;
+  el.className="chat-status "+statusGroup(st);
+  el.textContent="حالة طلبك: "+ORDER_STATUS[st];
+}
 function openChat(ref){
-  chatRef=ref;chatRows=[];
+  chatRef=ref;chatRows=[];chatSig="";
   $("chatTitle").textContent="محادثة الطلب";
+  var o=orders.filter(function(x){return x.ref===ref;})[0];
+  showChatStatus(o?o.status:"");
   $("chatMsgs").innerHTML='<div class="empty">جارٍ جلب محادثتك مع المجمع…</div>';
-  openSheet("chatSheet");loadChat();
+  openSheet("chatSheet");loadChat();refreshStatus(ref,"change");
 }
-function renderChat(){
+function renderChat(forceScroll){
   var pending=actionQueue.filter(function(e){return e.kind==="message"&&e.ref===chatRef;});
   var html=chatRows.map(function(m){
     var me=m.sender==="customer";
@@ -1267,9 +1300,11 @@ function renderChat(){
       +(m.created_at?'<small>'+(me?"أنت":"المجمع")+" · "+esc(fmtDate(m.created_at))+'</small>':"")+'</div>';
   }).join("")+pending.map(function(e){
     return '<div class="msg me">'+esc(e.body)+'<small>أنت — بانتظار الإرسال</small></div>';}).join("");
-  $("chatMsgs").innerHTML=html||'<div class="empty">لا رسائل بعد — اكتب أول رسالة للمجمع وسيرد عليك هنا.</div>';
   var body=$("chatSheet").querySelector(".sheet-body");
-  body.scrollTop=body.scrollHeight;
+  var nearBottom=body.scrollHeight-body.scrollTop-body.clientHeight<140;
+  var prevTop=body.scrollTop;
+  $("chatMsgs").innerHTML=html||'<div class="empty">لا رسائل بعد — اكتب أول رسالة للمجمع وسيرد عليك هنا.</div>';
+  body.scrollTop=(forceScroll||nearBottom)?body.scrollHeight:prevTop;
 }
 function loadChat(){
   var ref=chatRef;
@@ -1280,26 +1315,33 @@ function loadChat(){
       .map(function(m){return{sender:m.sender==="customer"?"customer":"owner",
         body:m.body.slice(0,4000),created_at:typeof m.created_at==="string"?m.created_at:""};})
       .sort(function(a,b){return String(a.created_at)<String(b.created_at)?-1:1;}).slice(-300);
-    renderChat();
+    var sig=chatRows.length+"|"+(chatRows.length?chatRows[chatRows.length-1].created_at+chatRows[chatRows.length-1].body:"");
+    if(sig!==chatSig){chatSig=sig;renderChat();}
   },function(){if(chatRef===ref)renderChat();});
 }
 function doSendChat(){
   var body=stripInvisible($("chatInput").value);
   if(!body){toast("اكتب رسالتك للمجمع أولاً");return;}
   $("chatInput").value="";
+  try{$("chatInput").focus({preventScroll:true});}catch(e){}
   var ref=chatRef;
   sendChatMessage(ref,body).then(function(sent){
     if(chatRef!==ref)return;
     if(sent){toast("✓ وصلت رسالتك إلى المجمع");loadChat();}
-    else{renderChat();toast("حُفظت رسالتك وستُرسل تلقائياً عند عودة النت");}
+    else{renderChat(true);toast("حُفظت رسالتك وستُرسل تلقائياً عند عودة النت");}
   });
-  renderChat();
+  renderChat(true);
 }
+setInterval(function(){
+  if(document.visibilityState!=="visible")return;
+  if($("chatSheet").classList.contains("open")&&chatRef){loadChat();refreshStatus(chatRef,"change");}
+  else if($("ordersSheet").classList.contains("open"))refreshStatuses();
+},6000);
 $("chatSend").addEventListener("click",doSendChat);
 $("chatInput").addEventListener("keydown",function(e){if(e.key==="Enter")doSendChat();});
 /* ---------- banks sheet + nav ---------- */
 function openBanks(){
-  $("banksBody").innerHTML='<p style="color:var(--muted);margin-top:0">حوّل على أي حساب من حسابات المجمع، ثم أرسل إشعار التحويل من صفحة طلبك. السعر يُؤكد عند الطلب قبل أي تحويل.</p>'
+  $("banksBody").innerHTML='<p style="color:var(--muted);margin-top:0">السعر يُؤكد عند الطلب قبل أي تحويل، ثم أرسل إشعار التحويل من صفحة طلبك.</p>'
     +BANKS.map(function(b,i){return bankCardHTML(b,i,false);}).join("");
   wireCopy($("banksBody"));openSheet("banksSheet");
 }
