@@ -1598,6 +1598,26 @@ body.sheet-open .toast,body.cart-open .toast{top:auto;bottom:calc(84px + max(env
 }
 @media(max-width:400px){#ordersBtn{display:none}}
 @media(max-width:340px){#themeBtn{display:none}.brand b{font-size:.92rem}}
+
+/* ===== receipt photo + quick options (2026-12-29) ===== */
+.quick-bar{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.quick-bar::-webkit-scrollbar{display:none}
+.quick-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(201,162,39,.65);background:#fff;color:var(--navy);font-weight:900;font-size:.95rem;cursor:pointer;box-shadow:0 4px 12px rgba(13,23,48,.07)}
+.quick-chip:active{transform:scale(.97)}
+.quick-chip.gold{background:linear-gradient(135deg,#e8c766,#c9a227);color:#231a02;border-color:#b8911f}
+.quick-chip.navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme="dark"] .quick-chip{background:#151e38;color:#eef1fb}
+html[data-theme="dark"] .quick-chip.gold{background:linear-gradient(135deg,#e8c766,#c9a227);color:#231a02}
+.receipt-big{width:100%;min-height:60px;font-size:1.08rem;font-weight:900;border-radius:16px}
+.receipt-pick{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:20px 14px;border:2.5px dashed rgba(201,162,39,.8);border-radius:18px;background:rgba(201,162,39,.08);color:var(--navy);font-weight:900;font-size:1.05rem;cursor:pointer;text-align:center}
+.receipt-pick small{font-weight:700;color:var(--muted);font-size:.86rem}
+html[data-theme="dark"] .receipt-pick{color:#eef1fb}
+.receipt-preview{width:100%;max-height:340px;object-fit:contain;border-radius:16px;border:1.5px solid rgba(201,162,39,.6);background:#fff}
+.receipt-thumb{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1.5px solid rgba(201,162,39,.6);flex:0 0 auto}
+.order-quick{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.order-quick::-webkit-scrollbar{display:none}
+.chat-quick{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chat-quick::-webkit-scrollbar{display:none}
 </style>
 
 <style id="restore-ui">
@@ -1844,6 +1864,109 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
   .shop-search{flex:0 0 158px}
   .hero-imgs img{height:104px;aspect-ratio:auto}
 }
+
+/* ===== precise home (2026-12-29): products first, measured ===== */
+.hero-grid>*{min-width:0}
+.hero h1,.hero .slogan,.hero p.lead{max-width:100%}
+.search-line{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 12px;padding:10px 16px;background:#fff;color:var(--muted);border:1.5px solid rgba(201,162,39,.65);border-radius:14px;font:inherit;font-weight:800;font-size:.98rem;text-align:start;cursor:pointer;box-shadow:0 6px 18px rgba(13,23,48,.08)}
+.search-line .ic{width:21px;height:21px;flex:none;color:var(--gold-dark)}
+.search-line span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme="dark"] .search-line{background:#151e38;color:#aeb9d6}
+#contactFab{position:fixed;inset-inline-end:12px;bottom:calc(70px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:65;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;border:1.5px solid rgba(201,162,39,.8);border-radius:999px;background:var(--navy);color:#fff;font:inherit;font-weight:900;font-size:.92rem;cursor:pointer;box-shadow:0 14px 34px rgba(9,14,30,.38)}
+#contactFab .ic{width:20px;height:20px;flex:none;color:var(--gold2)}
+body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab{display:none}
+@media(min-width:861px){#contactFab{bottom:22px}}
+@media(max-width:860px){
+  .hero{padding:10px 0 10px}
+  .hero-grid{gap:0}
+  .welcome-line{font-size:.84rem;padding:3px 12px}
+  .hero h1{font-size:1.38rem;line-height:1.35;margin:5px 0 2px}
+  .slogan{font-size:.9rem;margin:0 0 9px}
+  .search-line{min-height:50px;margin-bottom:9px;font-size:.94rem}
+  .hero-cta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .hero-cta .btn{width:100%;min-height:45px;padding:7px 4px;font-size:.85rem;line-height:1.3}
+  .hero .quick-bar{padding:8px 2px 2px}
+  .quick-chip{min-height:42px}
+  #shop{padding-top:10px}
+  #shop .sec-head{margin-bottom:4px}
+  #shop .sec-head h2{font-size:1.22rem;margin:0}
+  #shop .sec-head p{display:none}
+  .toolbar{margin-bottom:7px;gap:7px}
+  .chip-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px;margin-bottom:7px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chip-filters::-webkit-scrollbar{display:none}
+  .chip-filters>*{flex:none}
+  .assistant-banner{margin-top:14px}
+}
+@media(max-width:640px){.hero-imgs{display:none}}
+@media(min-width:641px) and (max-width:860px){.hero-imgs{margin-top:10px}.hero-imgs img{height:96px;aspect-ratio:auto}}
+@media(max-width:340px){
+  .hero h1{font-size:1.24rem}
+  .hero-cta .btn{font-size:.8rem}
+  #contactFab{padding:9px 13px;font-size:.86rem;min-height:45px}
+}
+
+/* precise home v2: one-row type/colour filters, assistant after products */
+.chip-filters{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.chip-filters::-webkit-scrollbar{display:none}
+.cf-row{flex:none}
+@media(max-width:860px){
+  #shop .assistant-banner{order:5;margin-top:14px}
+  #shop .fav-actions{order:6}
+  #shop .empty-shop{order:7}
+  #shop .shop-cta{order:8}
+  .chip-filters{gap:12px;margin-bottom:7px}
+  .cf-chip{min-height:42px}
+}
+@media(min-width:861px){
+  .hero{padding:20px 0 22px}
+  .hero h1{font-size:2.35rem;line-height:1.35;margin:6px 0 2px}
+  .slogan{margin:0 0 10px}
+  .search-line{margin-bottom:10px}
+  .hero p.lead{margin:0 0 12px;line-height:1.7}
+  .hero-cta .btn{min-height:47px;padding:9px 20px}
+  .hero .quick-bar{padding:9px 2px 2px}
+  .home-cats{margin-top:10px}
+  .home-cat{padding:9px 6px}
+  #shop{padding-top:16px}
+  #shop .sec-head{margin-bottom:8px}
+  #shop .sec-head p{margin-top:2px}
+  .toolbar{margin-bottom:9px}
+  .chip-filters{margin-bottom:10px}
+  .assistant-banner{margin-top:16px}
+}
+
+/* precise home v3: fab clears first product photo on open */
+@media(max-width:860px){
+  .head-in{padding:4px 0}
+  .brand img{width:38px;height:38px}
+  .catbar-in{padding:3px 0}
+  .cat-link{min-height:38px;padding-top:6px;padding-bottom:6px}
+  .hero{padding:8px 0 8px}
+  .welcome-line{padding:2px 12px}
+  .hero h1{margin:3px 0 1px}
+  .slogan{margin-bottom:7px}
+  .search-line{min-height:48px;margin-bottom:8px}
+  .hero-cta .btn{min-height:44px}
+  .hero .quick-bar{padding-top:7px}
+  .quick-chip{min-height:40px}
+  #shop{padding-top:8px}
+}
+
+/* precise home v4: desktop header/shop compact, trust after products */
+@media(min-width:861px){
+  .head-in{padding:7px 0}
+  .brand img{width:48px;height:48px}
+  .catbar-in{padding:4px 0}
+  .cat-link{min-height:40px;padding-top:7px;padding-bottom:7px}
+  .home-cat{padding:7px 6px}
+  #shop .sec-head{margin-bottom:6px}
+  #shop .sec-head h2{margin:0}
+  #shop .sec-head p{font-size:.96rem;line-height:1.6}
+}
+
+/* precise home v5: floating contact appears after first screen, never covers first products */
+#contactFab{opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s,transform .25s}
+#contactFab.show{opacity:1;pointer-events:auto;transform:none}
 </style>
 </head>
 <body id="top">
@@ -1893,7 +2016,6 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
       <a class="cat-link" href="#shop" data-catlink="girls">ملابس بنات</a>
       <a class="cat-link" href="#shop" data-catlink="women">ملابس نسائية</a>
       <a class="cat-link" href="#departments">رجالي ونسائي</a>
-      <a class="cat-link pay" href="#pay">حسابات التحويل</a>
       <a class="cat-link cat-more" href="#faq">الأسئلة الشائعة</a>
       <button class="cat-link cat-more" id="sizeGuideLink" type="button">دليل مقاسات الأطفال</button>
       <button class="cat-link cat-more" id="familyLink" type="button">سلة العائلة</button>
@@ -1930,22 +2052,28 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
       <p class="welcome-line">أهلاً بك في مجمع حور العين للتسوق</p>
       <h1>متجر مجمع <span class="gold">حور العين</span> الإلكتروني</h1>
       <p class="slogan">نبيع القطعة بسعر الجملة، وبخامات الماركات العالمية</p>
-      <p class="lead">تسوّق ملابس الأولاد والبنات والملابس النسائية المعروضة، أضف ما يعجبك إلى السلة، وادفع بالتحويل المصرفي على حساباتنا في خمسة مصارف ليبية، ثم أكّد طلبك ليصل إلى المجمع مباشرة.</p>
+      <button class="search-line" id="homeSearchBtn" type="button" aria-label="ابحث عن منتج"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span>ابحث عن منتج بالاسم أو اللون أو الميزة…</span></button>
+      <p class="lead">تسوّق ملابس الأولاد والبنات والملابس النسائية المعروضة، أضف ما يعجبك إلى السلة، ثم أكّد طلبك ليصل إلى المجمع مباشرة.</p>
       <div class="hero-cta">
         <a class="btn btn-gold" href="#shop">
           <svg class="ic" viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11.2a1.8 1.8 0 0 0 1.8 1.4h8.4a1.8 1.8 0 0 0 1.8-1.4L21 8H6"/><circle cx="10" cy="20.4" r="1.3"/><circle cx="17.5" cy="20.4" r="1.3"/></svg>
           تسوّق الآن
         </a>
-        <button class="btn btn-contact" id="welcomeContact" type="button" data-contact="1">تواصل مع المجمع</button>
-        <a class="btn btn-ghost" href="#pay">حسابات التحويل</a>
-        <button class="btn btn-ghost" id="heroAssistant" type="button">مساعد اختيار القطعة</button>
+        <button class="btn btn-ghost" id="heroAssistant" type="button">مساعد القطعة</button>
         <button class="btn btn-ghost" id="heroLogin" type="button" data-customer-action="login"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg> <span id="heroLoginLbl">دخول الزبائن</span></button>
       </div>
+      <nav class="quick-bar" aria-label="خيارات سريعة">
+        <button class="quick-chip gold" type="button" data-quick="buy">⚡ اشترِ الآن</button>
+        <button class="quick-chip" type="button" data-quick="receipt">📷 إرسال الواصل</button>
+        <button class="quick-chip" type="button" data-quick="chat">💬 محادثة المجمع</button>
+        <button class="quick-chip" type="button" data-quick="track">🔎 تتبع الطلب</button>
+        <button class="quick-chip" type="button" data-quick="orders">🧾 طلباتي</button>
+      </nav>
       <nav class="home-cats" aria-label="أقسام المتجر">
         <a class="home-cat" href="#shop" data-catlink="boys">أولاد<small>بدلات وجبوطي وصدريات</small></a>
         <a class="home-cat" href="#shop" data-catlink="girls">بنات<small>فساتين ومعاطف</small></a>
         <a class="home-cat" href="#shop" data-catlink="women">نسائي<small>بدلات رياضية</small></a>
-        <a class="home-cat" href="#pay">حسابات التحويل<small>خمسة مصارف ليبية</small></a>
+        <a class="home-cat" href="#shop" data-catlink="all">الكل<small>كل المعروض</small></a>
       </nav>
     </div>
     <div class="hero-imgs">
@@ -1961,38 +2089,11 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
   </div>
 </div>
 
-<div class="trust">
-  <div class="wrap trust-in">
-    <div class="trust-item">
-      <span class="tic"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.6 3.4 7.7 8 9 4.6-1.3 8-4.4 8-9V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
-      <div><b>القطعة بسعر الجملة</b><small>قطعة واحدة بسعر الجملة، دون كميات كبيرة</small></div>
-    </div>
-    <div class="trust-item">
-      <span class="tic"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15.5h4"/></svg></span>
-      <div><b>الدفع بالتحويل المصرفي</b><small>حسابات في خمسة مصارف ليبية</small></div>
-    </div>
-    <div class="trust-item">
-      <span class="tic"><svg class="ic" viewBox="0 0 24 24"><path d="M3 8h11v9H3zM14 11h4l3 3v3h-7z"/><circle cx="7" cy="19" r="1.8"/><circle cx="17.5" cy="19" r="1.8"/></svg></span>
-      <div><b>اطلب من أي مكان</b><small>طلبك يصل إلى المجمع مباشرة عند تأكيده</small></div>
-    </div>
-    <div class="trust-item">
-      <span class="tic"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg></span>
-      <div><b>مجمع حور العين — زليتن</b><small>ملابس رجالية ونسائية وأطفال كاملة</small></div>
-    </div>
-  </div>
-</div>
-
 <section id="shop">
   <div class="wrap">
     <div class="sec-head">
       <h2>عروضنا <span class="gold">الجديدة</span></h2>
       <p>أحدث تشكيلات الأولاد والبنات والنسائية وصلت إلى المجمع — اختر ما يعجبك وتسوّق بكل سهولة.</p>
-    </div>
-    <div class="assistant-banner">
-      <span class="tic"><svg class="ic" viewBox="0 0 24 24"><path d="m12 3.5 1.9 4.6 5 .6-3.7 3.4 1 4.9-4.2-2.5-4.2 2.5 1-4.9-3.7-3.4 5-.6Z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg></span>
-      <div><h3>محتار أي قطعة تختار؟</h3>
-      <p>مساعد اختيار القطعة يسألك: لمن؟ وما النوع واللون والمناسبة؟ ثم يرشّح لك الأنسب من المعروض مع سبب الترشيح.</p></div>
-      <button class="btn btn-gold" id="bannerAssistant" type="button">ابدأ المساعد</button>
     </div>
     <div class="toolbar">
       <div class="shop-search">
@@ -2027,6 +2128,12 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
       <button type="button" class="danger" id="favClear">إفراغ المفضلة</button>
     </div>
     <div class="grid" id="productGrid"></div>
+    <div class="assistant-banner">
+      <span class="tic"><svg class="ic" viewBox="0 0 24 24"><path d="m12 3.5 1.9 4.6 5 .6-3.7 3.4 1 4.9-4.2-2.5-4.2 2.5 1-4.9-3.7-3.4 5-.6Z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg></span>
+      <div><h3>محتار أي قطعة تختار؟</h3>
+      <p>مساعد اختيار القطعة يسألك: لمن؟ وما النوع واللون والمناسبة؟ ثم يرشّح لك الأنسب من المعروض مع سبب الترشيح.</p></div>
+      <button class="btn btn-gold" id="bannerAssistant" type="button">ابدأ المساعد</button>
+    </div>
     <p class="empty-shop" id="emptyShop"><span id="emptyShopTxt">لا توجد منتجات مطابقة — جرّب كلمة بحث أخرى، أو امسح مرشحي النوع واللون والقسم بالأسفل.</span><br><button class="btn btn-gold" id="clearAllFilters" type="button" style="margin-top:16px">مسح كل المرشحات والبحث</button></p>
     <div class="shop-cta">
       <p>عروض جديدة تصلنا باستمرار — تابعنا ليصلك كل جديد، أو نزّل كتالوج المتجر وأرسله لأهلك</p>
@@ -2039,6 +2146,27 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
     </div>
   </div>
 </section>
+
+<div class="trust">
+  <div class="wrap trust-in">
+    <div class="trust-item">
+      <span class="tic"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.6 3.4 7.7 8 9 4.6-1.3 8-4.4 8-9V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
+      <div><b>القطعة بسعر الجملة</b><small>قطعة واحدة بسعر الجملة، دون كميات كبيرة</small></div>
+    </div>
+    <div class="trust-item">
+      <span class="tic"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15.5h4"/></svg></span>
+      <div><b>الدفع بالتحويل المصرفي</b><small>حسابات في خمسة مصارف ليبية</small></div>
+    </div>
+    <div class="trust-item">
+      <span class="tic"><svg class="ic" viewBox="0 0 24 24"><path d="M3 8h11v9H3zM14 11h4l3 3v3h-7z"/><circle cx="7" cy="19" r="1.8"/><circle cx="17.5" cy="19" r="1.8"/></svg></span>
+      <div><b>اطلب من أي مكان</b><small>طلبك يصل إلى المجمع مباشرة عند تأكيده</small></div>
+    </div>
+    <div class="trust-item">
+      <span class="tic"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg></span>
+      <div><b>مجمع حور العين — زليتن</b><small>ملابس رجالية ونسائية وأطفال كاملة</small></div>
+    </div>
+  </div>
+</div>
 
 <section class="recent-sec" id="quickReorderSec" hidden style="padding-bottom:26px"><div class="wrap"><div class="quick-reorder" id="quickReorderBox"></div></div></section>
 
@@ -2618,6 +2746,13 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
       <div class="success-points" id="successPoints"></div>
       <details class="order-details" id="orderDetails"><summary>تفاصيل الطلب كاملة — اضغط لعرضها</summary><textarea class="order-text" id="orderText" readonly aria-label="تفاصيل الطلب"></textarea></details>
       <div class="success-actions">
+        <button class="btn btn-gold receipt-big" id="successReceipt" type="button">📷 إرسال واصل التحويل</button>
+        <div class="quick-bar" aria-label="خيارات سريعة بعد الطلب" style="padding-top:2px">
+          <button class="quick-chip navy" type="button" data-quick="chat">💬 محادثة المجمع</button>
+          <button class="quick-chip" type="button" data-quick="track">🔎 تتبع الطلب</button>
+          <button class="quick-chip" type="button" data-quick="banks">🏦 حسابات التحويل</button>
+          <button class="quick-chip" type="button" data-quick="orders">🧾 طلباتي</button>
+        </div>
         <button class="btn btn-gold" id="successInvoice" type="button">عرض فاتورة الطلب وحفظها</button>
         <button class="btn btn-navy" id="successChat" type="button" data-open-chat="order" data-chat-ref="">محادثة المجمع داخل هذا الطلب</button>
         <a class="btn btn-fb" id="successالمحادثة" href="https://abdo15542.github.io/hoor-aleein-site/" target="_blank" rel="noopener">
@@ -2626,7 +2761,6 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
         </a>
         <button class="btn btn-gold" id="successOrders" type="button">عرض طلباتي وحالة الطلب</button>
         <button class="btn btn-navy" id="copyOrderAgain" type="button">نسخ تفاصيل الطلب مرة أخرى</button>
-        <button class="btn" id="successProof" type="button" style="color:var(--navy)">حوّلت المبلغ؟ جهّز إثبات التحويل</button>
         <button class="btn" data-close-checkout type="button" style="color:var(--navy)">متابعة التسوق</button>
       </div>
     </div>
@@ -2824,6 +2958,8 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
   </div>
   <div class="lb-stage" id="lbStage"><img id="lbImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div>
 </div>
+
+<button id="contactFab" type="button" data-contact="1" aria-label="تواصل مع المجمع"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/></svg><span>تواصل مع المجمع</span></button>
 
 <nav class="bottom-nav" aria-label="تنقل المتجر">
   <div class="bottom-nav-in">
@@ -3118,7 +3254,7 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
 
 <div class="sheet top-sheet" id="proofSheet" role="dialog" aria-modal="true" aria-label="إثبات التحويل المصرفي">
   <div class="sheet-card">
-    <div class="sheet-head"><h3><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z"/><path d="m9 13 2 2 4-4.5"/></svg> إثبات التحويل المصرفي</h3>
+    <div class="sheet-head"><h3><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z"/><path d="m9 13 2 2 4-4.5"/></svg> إرسال واصل التحويل</h3>
       <button class="icon-x" data-close-proof type="button" aria-label="إغلاق إثبات التحويل"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <p class="sheet-sub">بعد أن يؤكد لك المجمع سعر طلبك وتحوّل المبلغ، املأ هذه البيانات وستصل إلى المجمع مباشرة. سيتحقق المجمع من دخول المبلغ فعلياً في حسابه قبل تأكيد الاستلام، فصورة الإشعار وحدها لا تكفي. تُحفظ إثباتاتك على جهازك.</p>
     <div id="proofBox"></div>
@@ -3179,6 +3315,12 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
     <div class="chat-context" id="chatContext"></div>
     <div class="chat-msgs" id="chatMsgs" aria-live="polite"></div>
     <div class="chat-error" id="chatError" role="alert" hidden></div>
+    <div class="chat-quick" aria-label="خيارات سريعة في المحادثة">
+      <button class="quick-chip gold" type="button" id="chatReceipt">📷 إرسال واصل التحويل</button>
+      <button class="quick-chip" type="button" data-quick="orders">🧾 طلباتي</button>
+      <button class="quick-chip" type="button" data-quick="track">🔎 تتبع الطلب</button>
+      <button class="quick-chip" type="button" data-quick="banks">🏦 حسابات التحويل</button>
+    </div>
     <div class="chat-compose">
       <textarea id="chatInput" maxlength="1000" placeholder="اكتب رسالتك للمجمع هنا…" aria-label="رسالتك للمجمع"></textarea>
       <button class="chat-send" id="chatSend" type="button">إرسال</button>
@@ -3212,6 +3354,7 @@ footer{background:linear-gradient(180deg,#101a3d,#070d1f)}
   </div>
 </div>
 
+<input type="file" id="receiptFile" accept="image/*" hidden aria-label="اختر صورة واصل التحويل">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="cart-notice" id="cartNotice" role="status" aria-live="polite"></div>
 
@@ -4412,6 +4555,8 @@ function wireSuggest(inputId,boxId){
 }
 wireSuggest("headSearch","headSuggest");
 wireSuggest("shopSearch","shopSuggest");
+(function(){var fab=$("contactFab");if(!fab)return;var upd=function(){fab.classList.toggle("show",window.scrollY>160);};window.addEventListener("scroll",upd,{passive:true});upd();})();
+var hsb=$("homeSearchBtn"); if(hsb) hsb.addEventListener("click",function(){ document.querySelectorAll(".sheet.open,.detail-sheet.open").forEach(function(el){el.classList.remove("open");}); document.body.style.overflow=""; var t=document.querySelector("#shop .toolbar"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(function(){ var i=$("shopSearch"); if(i){ i.focus({preventScroll:true}); } },480); });
 $("headSearchBtn").addEventListener("click",function(){
   document.getElementById("shop").scrollIntoView({behavior:"smooth"});
   setTimeout(function(){ (window.innerWidth>860?$("headSearch"):$("shopSearch")).focus(); },450);
@@ -5952,7 +6097,12 @@ function openInvoice(o){
     +'<div class="transfer-warn"><b>تنبيه:</b> لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه فعلاً؛ صورة إشعار التحويل وحدها لا تكفي. وإن دفعت ولم تستلم، فحقك محفوظ برقم طلبك هذا حتى التسليم أو إرجاع مبلغك كاملاً بنفس التحويل.<br><b>إن كان هاتفك مقفلاً أو خاطئاً أو لا يرد</b> سيراسلك المجمع في محادثة هذا الطلب وعلى وسيلة التواصل الثانية التي تركتها، ولن يخرج الطلب حتى يتواصل معك. صحّح رقمك من محادثة الطلب أو من «عندي مشكلة في طلبي» ثم «عنوان أو هاتف خاطئ».</div>'
     +'<p class="inv-foot">شكراً لتسوقك من مجمع حور العين — احتفظ برقم طلبك أعلاه لتتبع حالته ومراسلة المجمع داخل الطلب.</p>'
     +'</div>'
+    +(function(){var pr=transferProofs.filter(function(x){return x.orderRef===o.ref;})[0];
+      return pr?'<h4>واصل التحويل المرسل</h4><div class="inv-bank" style="display:flex;gap:10px;align-items:center">'
+        +(pr.receiptThumb?'<img class="receipt-thumb" src="'+pr.receiptThumb+'" alt="واصل التحويل المرسل">':"")
+        +'<span>أُرسل الواصل للمجمع'+(pr.amount?" — "+buyMoney(pr.amount)+" د.ل":"")+' — بانتظار تأكيد دخول المبلغ في حسابه. الواصل وحده لا يثبت الدفع.</span></div>':"";})()
     +'<div class="inv-actions no-print">'
+    +'<button class="btn btn-gold" type="button" data-order-receipt-send="'+esc(o.ref)+'">📷 إرسال واصل التحويل</button>'
     +'<button class="btn btn-navy" id="invDownload" type="button">تنزيل الفاتورة نصياً</button>'
     +'<button class="btn" id="invCopy" type="button" style="color:var(--navy)">نسخ الفاتورة</button>'
     +'<button class="btn" type="button" data-open-chat="order" data-chat-ref="'+esc(o.ref)+'" style="color:var(--navy)">محادثة الطلب</button>'
@@ -6178,6 +6328,16 @@ function renderOrders(){
       +historyHTML(displayHistory(o.status,o.history,o.statusUpdatedAt,o.date))
       +(o.status==="out_of_stock"?oosChoiceHTML(o.ref,o.customerChoice||"",!!o.choicePending):"")
       +issuesHTML(o.ref)
+      +(function(){var pr=transferProofs.filter(function(x){return x.orderRef===o.ref;})[0];
+        return pr?'<div class="transfer-warn" style="display:flex;gap:10px;align-items:center">'
+          +(pr.receiptThumb?'<img class="receipt-thumb" src="'+pr.receiptThumb+'" alt="واصل التحويل المرسل">':"")
+          +'<span><b>أُرسل واصل التحويل للمجمع</b>'+(pr.amount?" — "+buyMoney(pr.amount)+" د.ل":"")+' — بانتظار تأكيد دخول المبلغ في حسابه. الواصل وحده لا يثبت الدفع.</span></div>':"";})()
+      +'<div class="order-quick" aria-label="خيارات سريعة لهذا الطلب">'
+      +'<button class="quick-chip gold" type="button" data-order-receipt-send="'+esc(o.ref)+'">📷 إرسال الواصل</button>'
+      +'<button class="quick-chip navy" type="button" data-open-chat="order" data-chat-ref="'+esc(o.ref)+'">💬 محادثة المجمع</button>'
+      +'<button class="quick-chip" type="button" data-quick="track">🔎 تتبع الطلب</button>'
+      +'<button class="quick-chip" type="button" data-quick="banks">🏦 حسابات التحويل</button>'
+      +'</div>'
       +'<div class="order-actions">'
       +'<button class="primary" data-open-invoice="'+esc(o.ref)+'">الفاتورة</button>'
       +'<button data-open-chat="order" data-chat-ref="'+esc(o.ref)+'">محادثة الطلب</button>'
@@ -6583,8 +6743,10 @@ function sanitizeData(data){
         bank:bankNames.indexOf(cleanStr(x.bank,120))!==-1?cleanStr(x.bank,120):BANKS[0].name,
         amount:Math.max(0,Math.min(9999999,parseFloat(x.amount)||0)),
         sender:cleanStr(x.sender,80),date:/^\d{4}-\d{2}-\d{2}$/.test(cleanStr(x.date,10))?cleanStr(x.date,10):"",
-        txn:cleanStr(x.txn,60),note:cleanStr(x.note,200),created:cleanStr(x.created,40)};
-    }).filter(function(x){return x.amount>0&&x.sender&&x.ref;});
+        txn:cleanStr(x.txn,60),note:cleanStr(x.note,200),created:cleanStr(x.created,40),
+        hasReceipt:!!x.hasReceipt,
+        receiptThumb:(typeof x.receiptThumb==="string"&&x.receiptThumb.length<=60000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.receiptThumb))?x.receiptThumb:""};
+    }).filter(function(x){return (x.amount>0||x.hasReceipt)&&x.sender&&x.ref;});
   }
   if(Array.isArray(data.bodyMeasures)){
     out.bodyMeasures=data.bodyMeasures.slice(0,12).filter(function(m){return m&&typeof m==="object"&&cleanStr(m.name,60);}).map(function(m){
@@ -10377,12 +10539,57 @@ function amountInWords(amount){
 }
 
 /* 1) إثبات التحويل المصرفي */
-var proofPrefRef="";
+var proofPrefRef="", proofImage="", proofThumb="";
+function compressReceipt(file){
+  return new Promise(function(resolve,reject){
+    if(!file||!/^image\//.test(file.type||"")){ reject(new Error("not-image")); return; }
+    if(file.size>20*1024*1024){ reject(new Error("too-big")); return; }
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      try{
+        var dims=[1280,1080,900,760,640], out="";
+        for(var d=0;d<dims.length&&!out;d++){
+          var scale=Math.min(1,dims[d]/Math.max(img.naturalWidth,img.naturalHeight));
+          var cv=document.createElement("canvas");
+          cv.width=Math.max(1,Math.round(img.naturalWidth*scale));
+          cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
+          var cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,cv.width,cv.height);
+          cx.drawImage(img,0,0,cv.width,cv.height);
+          var qs=[0.85,0.75,0.65,0.55,0.45];
+          for(var q=0;q<qs.length;q++){
+            var uri=cv.toDataURL("image/jpeg",qs[q]);
+            if(uri.length<=210000){ out=uri; break; }
+          }
+        }
+        if(!out){ URL.revokeObjectURL(url); reject(new Error("compress")); return; }
+        var tscale=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight));
+        var tc=document.createElement("canvas");
+        tc.width=Math.max(1,Math.round(img.naturalWidth*tscale));
+        tc.height=Math.max(1,Math.round(img.naturalHeight*tscale));
+        var tx=tc.getContext("2d"); tx.fillStyle="#fff"; tx.fillRect(0,0,tc.width,tc.height);
+        tx.drawImage(img,0,0,tc.width,tc.height);
+        var thumb=tc.toDataURL("image/jpeg",0.6);
+        URL.revokeObjectURL(url);
+        resolve({image:out,thumb:thumb.length<=60000?thumb:""});
+      }catch(e){ URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error("bad-image")); };
+    img.src=url;
+  });
+}
+var receiptPendingRef="";
+function pickReceipt(ref){
+  receiptPendingRef=ref||lastOrderRef||(orders.length?orders[0].ref:"");
+  var inp=$("receiptFile"); if(!inp){ openProof(receiptPendingRef); return; }
+  inp.value=""; inp.click();
+}
+function latestOrderRef(){ return lastOrderRef||(orders.length?orders[0].ref:""); }
 function proofMessage(p){
   var lines=["إثبات تحويل مصرفي — مجمع حور العين للتسوق"];
   if(p.orderRef) lines.push("رقم الطلب: "+p.orderRef);
   lines.push("المصرف المحوَّل إليه: "+p.bank);
-  lines.push("المبلغ المحوَّل: "+buyMoney(p.amount)+" د.ل ("+amountInWords(p.amount)+")");
+  if(p.amount>0) lines.push("المبلغ المحوَّل: "+buyMoney(p.amount)+" د.ل ("+amountInWords(p.amount)+")");
+  if(p.hasReceipt) lines.push("أرفقت صورة واصل التحويل مع هذا الإثبات.");
   lines.push("اسم المُحوِّل: "+p.sender);
   if(p.date) lines.push("تاريخ التحويل: "+p.date);
   if(p.txn) lines.push("رقم العملية / المرجع: "+p.txn);
@@ -10395,7 +10602,7 @@ function renderProofSaved(){
   if(!transferProofs.length){ box.innerHTML='<p class="mini-note" style="margin-top:16px">لا إثباتات محفوظة بعد — أول إثبات تجهّزه سيبقى هنا للرجوع إليه.</p>'; return; }
   box.innerHTML='<div class="asst-q" style="margin-top:20px">إثباتاتي المحفوظة</div><div class="nx-list">'
     +transferProofs.map(function(p,i){
-      return '<div class="nx-item"><div class="grow"><b>'+buyMoney(p.amount)+' د.ل — '+esc(p.bank)+'</b>'
+      return '<div class="nx-item">'+(p.receiptThumb?'<img class="receipt-thumb" src="'+p.receiptThumb+'" alt="واصل التحويل">':"")+'<div class="grow"><b>'+(p.amount>0?buyMoney(p.amount)+' د.ل — ':'واصل تحويل — ')+esc(p.bank)+'</b>'
         +'<small>'+(p.orderRef?"طلب "+esc(p.orderRef)+" — ":"")+esc(p.sender)+(p.date?" — "+esc(p.date):"")
         +(p.ref?'<br><span dir="ltr">'+esc(p.ref)+'</span> — '+(p.sentToOwner?'وصل إلى المجمع':(p.sendRejected?'لم يصل — رفضه الخادم، أرسله عبر محادثة المجمع أو احذفه وأعد إنشاءه':(isQueuedToOwner("hoor_inquiries",p.ref)?'بانتظار الإرسال، وسيُرسل تلقائياً عند عودة النت':'لم يُرسل بعد'))):"")+'</small></div>'
         +'<button type="button" class="btn" data-proof-copy="'+i+'" style="padding:9px 16px;min-height:44px">نسخ</button>'
@@ -10419,22 +10626,29 @@ function renderProof(){
   var today=new Date(), pad=function(n){return String(n).padStart(2,"0");};
   var todayStr=today.getFullYear()+"-"+pad(today.getMonth()+1)+"-"+pad(today.getDate());
   var refVal=proofPrefRef||lastOrderRef||(orders.length?orders[0].ref:"");
-  var bankVal=myBankName||(selectedBank>=0?BANKS[selectedBank].name:BANKS[0].name);
+  var ord0=refVal?orderByRef(refVal):null;
+  var bankVal=(ord0&&ord0.bank)||myBankName||(selectedBank>=0?BANKS[selectedBank].name:BANKS[0].name);
+  var senderVal=(ord0&&ord0.customer&&ord0.customer.name)||profile.name||"";
   var recentRefs=orders.slice(0,4).map(function(o){return o.ref;});
   $("proofBox").innerHTML=
-    '<div class="nx-grid2">'
+    (proofImage
+      ? '<img class="receipt-preview" id="prPreview" src="'+proofImage+'" alt="صورة واصل التحويل">'
+        +'<button class="btn" id="prPick" type="button" style="width:100%;margin-top:10px;color:var(--navy)">تغيير صورة الواصل</button>'
+      : '<button class="receipt-pick" id="prPick" type="button">📷 اختر صورة واصل التحويل من هاتفك<small>صورة إشعار التحويل من تطبيق مصرفك — تُضغط تلقائياً وتُرسل مربوطة برقم طلبك</small></button>')
+    +'<p class="mini-note" style="margin:10px 0 0">واصلك يصل المجمع داخل بطاقة طلبك نفسه برقمه واسمك ورقم هاتفك، فيعرف من دفع حتى لو تشابه المبلغ مع زبون آخر. الواصل وحده لا يثبت الدفع: لا تجهيز ولا تسليم حتى يرى المجمع المبلغ في حسابه ويؤكد بنفسه.</p>'
+    +'<div class="nx-grid2" style="margin-top:14px">'
     +'<div class="field"><label for="prRef">رقم الطلب</label><input id="prRef" maxlength="60" type="text" value="'+esc(refVal)+'" placeholder="مثال: HA-…" autocomplete="off" dir="ltr" style="text-align:right"></div>'
     +'<div class="field"><label for="prBank">المصرف الذي حوّلت إليه</label><select id="prBank">'
     +BANKS.map(function(b){return '<option'+(b.name===bankVal?" selected":"")+'>'+esc(b.name)+'</option>';}).join("")+'</select></div>'
-    +'<div class="field"><label for="prAmount">المبلغ المحوَّل (د.ل) *</label><input id="prAmount" type="text" maxlength="12" min="0" step="0.001" inputmode="decimal" placeholder="مثال: 150"></div>'
-    +'<div class="field"><label for="prSender">اسم المُحوِّل كما في المصرف *</label><input id="prSender" maxlength="80" type="text" value="'+esc(profile.name||"")+'" placeholder="مثال: محمد أحمد" autocomplete="name"></div>'
+    +'<div class="field"><label for="prAmount">المبلغ المحوَّل (د.ل)'+(proofImage?" — اختياري مع الصورة":" *")+'</label><input id="prAmount" type="text" maxlength="12" min="0" step="0.001" inputmode="decimal" placeholder="مثال: 150"></div>'
+    +'<div class="field"><label for="prSender">اسم المُحوِّل كما في المصرف *</label><input id="prSender" maxlength="80" type="text" value="'+esc(senderVal)+'" placeholder="مثال: محمد أحمد" autocomplete="name"></div>'
     +'<div class="field"><label for="prDate">تاريخ التحويل</label><input id="prDate" type="date" value="'+todayStr+'"></div>'
     +'<div class="field"><label for="prTxn">رقم العملية / المرجع — اختياري</label><input id="prTxn" maxlength="60" type="text" placeholder="من إشعار التحويل إن وجد" autocomplete="off"></div>'
     +'</div>'
     +(recentRefs.length?'<div class="mini-note" style="margin-top:10px">طلباتك الأخيرة: '+recentRefs.map(function(r){return '<button type="button" class="sug-term" data-pr-ref="'+esc(r)+'" dir="ltr">'+esc(r)+'</button>';}).join(" ")+'</div>':"")
     +'<div class="field" style="margin-top:12px"><label for="prNote">ملاحظة للمجمع — اختيارية</label><input id="prNote" maxlength="200" type="text" placeholder="مثال: حوّلت من حساب أخي" autocomplete="off"></div>'
     +'<div id="prWords" class="mini-note" style="margin-top:12px" role="status" aria-live="polite"></div>'
-    +'<button class="btn btn-gold" id="prConfirm" type="button" style="width:100%;margin-top:14px">إرسال إثبات التحويل للمجمع</button>'
+    +'<button class="btn btn-gold receipt-big" id="prConfirm" type="button" style="margin-top:14px">📷 إرسال الواصل للمجمع الآن</button>'
     +'<p class="mini-note" style="margin:10px 0 0">صورة إشعار التحويل وحدها لا تكفي ولا تثبت الدفع؛ لن يُؤكد الاستلام إلا بعد تحقق المجمع من دخول المبلغ فعلياً في حسابه.</p>'
     +'<div id="prResult"></div><div id="proofSaved"></div>';
   function showWords(){
@@ -10442,6 +10656,8 @@ function renderProof(){
     $("prWords").innerHTML=amount>0?("المبلغ بالحروف: <b>"+esc(amountInWords(amount))+"</b> — تأكد أنه يطابق إشعار مصرفك."):"";
   }
   $("prAmount").addEventListener("input",showWords);
+  var prPick=$("prPick");
+  if(prPick) prPick.addEventListener("click",function(){ pickReceipt($("prRef").value.trim()); });
   $("proofBox").querySelectorAll("[data-pr-ref]").forEach(function(b){
     b.addEventListener("click",function(){ $("prRef").value=b.getAttribute("data-pr-ref"); });
   });
@@ -10451,12 +10667,14 @@ function renderProof(){
     var localOrder=refCheck?orders.filter(function(o){return o.ref===refCheck;})[0]:null;
     if(localOrder&&(localOrder.status==="cancelled"||localOrder.status==="refunded")){ toast("هذا الطلب ملغي — لا تحوّل له ولا ترسل إثباتاً. إن حوّلت فعلاً راسل المجمع في محادثة الطلب فوراً"); return; }
     var amount=buyNum($("prAmount").value), sender=stripInvisible($("prSender").value);
-    if(!(amount>0)){ toast("اكتب المبلغ المحوَّل أولاً"); $("prAmount").focus(); return; }
+    if(!(amount>0)&&!proofImage){ toast("اختر صورة الواصل أو اكتب المبلغ المحوَّل أولاً"); $("prAmount").focus(); return; }
+    if(!(amount>0)) amount=0;
     if(amount>9999999){ toast("المبلغ كبير جداً — راجعه كما في إشعار مصرفك ثم أعد الإرسال"); $("prAmount").focus(); return; }
+    if(sender.length<3){ sender=(localOrder&&localOrder.customer&&localOrder.customer.name)||profile.name||sender; }
     if(sender.length<3){ toast("اكتب اسم المُحوِّل كما في المصرف"); $("prSender").focus(); return; }
     var p={ref:hoorRef("HA-PAY"),orderRef:$("prRef").value.trim(),bank:$("prBank").value,amount:Math.round(amount*1000)/1000,
-      sender:sender,phone:profile.phone||"",date:$("prDate").value,txn:$("prTxn").value.trim(),note:$("prNote").value.trim(),
-      created:new Date().toISOString(),sentToOwner:false};
+      sender:sender,phone:(localOrder&&localOrder.customer&&localOrder.customer.phone)||profile.phone||"",date:$("prDate").value,txn:$("prTxn").value.trim(),note:$("prNote").value.trim(),
+      created:new Date().toISOString(),sentToOwner:false,hasReceipt:!!proofImage,receiptThumb:proofThumb||""};
     prBtn.disabled=true;
     transferProofs.unshift(p); transferProofs=transferProofs.slice(0,30);
     persist(); updateBuyCounts();
@@ -10476,9 +10694,9 @@ function renderProof(){
     renderProofSaved();
     sendInquiryToOwner(p.ref,{
       type:"proof",ref:p.ref,date:p.created,orderRef:p.orderRef,bank:p.bank,amount:p.amount,
-      amountWords:amountInWords(p.amount),sender:p.sender,name:p.sender,phone:p.phone,
-      transferDate:p.date,txn:p.txn,note:p.note,
-      question:"إثبات تحويل "+buyMoney(p.amount)+" د.ل إلى "+p.bank+(p.orderRef?" عن الطلب "+p.orderRef:"")+" من "+p.sender+".",
+      amountWords:p.amount>0?amountInWords(p.amount):"",sender:p.sender,name:p.sender,phone:p.phone,
+      transferDate:p.date,txn:p.txn,note:p.note,receiptImage:proofImage||"",
+      question:"واصل تحويل"+(p.amount>0?" "+buyMoney(p.amount)+" د.ل":"")+" إلى "+p.bank+(p.orderRef?" عن الطلب "+p.orderRef:"")+" من "+p.sender+(proofImage?" — مع صورة الواصل":"")+".",
       text:text
     }).then(function(sent){
       var statusEl=$("prSendStatus");
@@ -10493,11 +10711,17 @@ function renderProof(){
       prBtn.disabled=false;
       renderProofSaved();
     });
+    if(p.orderRef){
+      enqueueAction({kind:"message",threadType:"order",ref:p.orderRef,
+        body:"أرسلت واصل التحويل"+(p.amount>0?" بمبلغ "+buyMoney(p.amount)+" د.ل":"")+" إلى "+p.bank+" عن طلبي "+p.orderRef+". أرجو التحقق من دخول المبلغ في حسابكم ثم تأكيد الاستلام."});
+      processActionQueue();
+    }
+    proofImage=""; proofThumb="";
     $("prResult").scrollIntoView({behavior:"smooth",block:"center"});
   });
   renderProofSaved();
 }
-function openProof(ref){ proofPrefRef=ref||""; renderProof(); showSheet("proofSheet"); }
+function openProof(ref,keepImage){ proofPrefRef=ref||""; if(!keepImage){ proofImage=""; proofThumb=""; } renderProof(); showSheet("proofSheet"); }
 
 /* 2) المبلغ بالحروف ورسوم التحويل */
 var wordsFeeMode="none";
@@ -10801,8 +11025,47 @@ $("accBudget").addEventListener("click",function(){ closeAccount(); openBudget()
  ["accMeasure",openMeasure],["accPairing",openPairing]].forEach(function(t){
   var el=$(t[0]); if(el) el.addEventListener("click",function(){ closeAccount(); t[1](); });
 });
-var successProofBtn=$("successProof");
-if(successProofBtn) successProofBtn.addEventListener("click",function(){ closeCheckout(); openProof(lastOrderRef); });
+var successReceiptBtn=$("successReceipt");
+if(successReceiptBtn) successReceiptBtn.addEventListener("click",function(){ pickReceipt(lastOrderRef); });
+var receiptFileInp=$("receiptFile");
+if(receiptFileInp) receiptFileInp.addEventListener("change",function(){
+  var f=receiptFileInp.files&&receiptFileInp.files[0]; if(!f) return;
+  toast("جارٍ تجهيز صورة الواصل…");
+  compressReceipt(f).then(function(r){
+    proofImage=r.image; proofThumb=r.thumb;
+    closeCheckout(); closeOrders(); closeChat();
+    openProof(receiptPendingRef||latestOrderRef(),true);
+    toast("✓ جاهزة صورة الواصل — اضغط «إرسال الواصل للمجمع الآن»");
+  },function(e){
+    toast(e&&e.message==="too-big"?"الصورة كبيرة جداً — اختر صورة أصغر":"تعذّر قراءة الصورة — اختر صورة واصل واضحة من هاتفك");
+  });
+});
+document.addEventListener("click",function(e){
+  var rb=e.target.closest?e.target.closest("[data-order-receipt-send]"):null;
+  if(rb){ pickReceipt(rb.getAttribute("data-order-receipt-send")); return; }
+  var qb=e.target.closest?e.target.closest("[data-quick]"):null;
+  if(!qb) return;
+  var act=qb.getAttribute("data-quick");
+  if(act==="buy"){ document.getElementById("shop").scrollIntoView({behavior:"smooth"}); }
+  else if(act==="receipt"){ pickReceipt(latestOrderRef()); }
+  else if(act==="chat"){
+    var ref=latestOrderRef();
+    if(ref) openChat("order",ref);
+    else { var cs=document.querySelector("[data-contact]"); if(cs) cs.click(); }
+  }
+  else if(act==="track"||act==="orders"){
+    closeChat(); closeCheckout(); openOrders();
+    if(act==="track") setTimeout(function(){ var t=$("trackInput"); if(t){ t.scrollIntoView({behavior:"smooth",block:"center"}); t.focus(); } },350);
+  }
+  else if(act==="banks"){
+    closeChat(); closeCheckout(); closeOrders();
+    var pay=document.getElementById("pay"); if(pay) pay.scrollIntoView({behavior:"smooth"});
+  }
+});
+var chatReceiptBtn=$("chatReceipt");
+if(chatReceiptBtn) chatReceiptBtn.addEventListener("click",function(){
+  pickReceipt(chatState.type==="order"?chatState.ref:latestOrderRef());
+});
 
 
 /* ===== silent on-device event counters (no UI) + catalog + visit list + personal rating ===== */
