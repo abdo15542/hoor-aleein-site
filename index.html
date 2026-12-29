@@ -1550,6 +1550,54 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .head-actions{flex:0 1 auto;min-width:0}
   .hbtn{min-width:0;padding-inline:2px}
 }
+
+/* ===== owner-eye round 2026-12-29 16:18: banks readable, tap targets, rem fonts ===== */
+@media(max-width:860px){
+  .banks{grid-template-columns:minmax(0,1fr)}
+  .bank:last-child{max-width:none}
+  .depts{grid-template-columns:minmax(0,1fr)}
+}
+.num-row{flex-wrap:wrap;row-gap:8px}
+.num-row .lbl{order:1}
+.num-row .copy-btn{order:3;flex:1 1 100%;justify-content:center;min-height:44px}
+.num-row .val{order:2;flex:1 1 100%;font-size:clamp(.92rem,4.4vw,1.05rem);letter-spacing:0;white-space:normal;overflow-wrap:anywhere;line-height:1.6}
+.cat-link{min-height:44px}
+.icon-x{flex:0 0 auto;width:44px;height:44px;min-height:44px}
+.bg-swatch{width:40px;height:40px;min-height:40px}
+.btn-fb{background:#1466d6;border-color:#1466d6}
+.card-cat-inline,.svc-tag{color:#7c610f}
+html[data-theme="dark"] .card-cat-inline,html[data-theme="dark"] .svc-tag{color:var(--gold2)}
+body.sheet-open .toast,body.cart-open .toast{top:auto;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:861px){body.sheet-open .toast,body.cart-open .toast{bottom:26px}}
+.catbar-in{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 34px),transparent)}
+.hero h1{text-wrap:balance}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,74px));justify-content:start}
+.thumb{width:100%}
+@media(max-width:640px){
+  .head-in{gap:8px}
+  .brand{gap:8px}
+  .hbtn{min-width:38px;padding-inline:3px}
+  .brand img{width:42px;height:42px}
+  .brand b{font-size:1rem}
+  .brand small{font-size:.58rem}
+  .card-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card-tools .card-tool{font-size:.78rem;min-height:44px;flex-direction:row;gap:6px}
+  .card-tools .card-tool span{white-space:nowrap;overflow-wrap:normal}
+  .card-cat-inline{font-size:.74rem}
+  .card-body{padding-inline:8px}
+  .card-body .qcolor-row{gap:4px}
+  .card-body .qcolor-btn{font-size:max(11px,min(.75rem,3.2vw));letter-spacing:0;overflow-wrap:normal;word-break:keep-all;padding-inline:1px}
+  .card-price{font-size:.88rem}
+  .card-actions .add-btn,.card-actions .buy-btn{font-size:.82rem;letter-spacing:0}
+  .qs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .qs-grid button{min-height:44px;font-size:.86rem;white-space:nowrap}
+  .qty button{width:42px;height:42px;min-height:42px}
+  .f-grid{grid-template-columns:minmax(0,1fr)}
+  .f-grid .field.full{grid-column:auto}
+  .hero h1{font-size:clamp(1.85rem,8.6vw,2.4rem)}
+}
+@media(max-width:400px){#ordersBtn{display:none}}
+@media(max-width:340px){#themeBtn{display:none}.brand b{font-size:.92rem}}
 </style>
 </head>
 <body id="top">
@@ -2501,7 +2549,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <button class="icon-x" id="lbClose" aria-label="إغلاق التكبير"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </span>
   </div>
-  <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div>
 </div>
 
 <nav class="bottom-nav" aria-label="تنقل المتجر">
@@ -2910,11 +2958,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    3) لا يتغير شكل المنتج ولا رسمته ولا خامته ولا أي زر أو تفصيل فيه، وبأعلى دقة وجودة.
    4) تبقى الصورة الأصلية للمنتج صورةً ثانية في معرض التفاصيل (GALLERY) للتحقق من كل تفصيل. */
 var PRODUCTS = [
-  {id:"boys-3pc-3colors", cat:"boys", catName:"أولاد", name:"بدلة أولاد 3 قطع بهودي", color:"البيج الفاتح والرمادي والكاكي", img:__HOOR_ASSETS["assets/boys-3pc-grey-worn.jpg"], colors:[{name:"البيج الفاتح",hex:"#d8c6a8"},{name:"الرمادي",hex:"#b9bec6"},{name:"الكاكي",hex:"#b7a06a"}], desc:"بدلة من ثلاث قطع: جاكيت بهودي ببطانة كاروهات سوداء تظهر من الداخل، يغلق بأزرار كبس وعلى صدره زخرفتان كرتونيتان سوداوان وجيبان أماميان وأساور مطاطية، مع قطعة داخلية بيضاء وبنطلون بيج بخصر مطاطي وجيوب جانبية. نفس البدلة بثلاثة ألوان: البيج الفاتح والرمادي والكاكي — اختر لونك من خيارات اللون، وصور كل لون في المعرض."},
+  {id:"boys-3pc-3colors", cat:"boys", catName:"أولاد", name:"بدلة أولاد 3 قطع بهودي", color:"البيج الفاتح والرمادي والكاكي", img:__HOOR_ASSETS["assets/boys-3pc-grey-worn.jpg"], colors:[{name:"البيج الفاتح",hex:"#d8c6a8",img:__HOOR_ASSETS["assets/boys-3pc-3colors.jpg"]},{name:"الرمادي",hex:"#b9bec6",img:__HOOR_ASSETS["assets/boys-3pc-grey-worn.jpg"]},{name:"الكاكي",hex:"#b7a06a",img:__HOOR_ASSETS["assets/boys-3pc-khaki-worn.jpg"]}], desc:"بدلة من ثلاث قطع: جاكيت بهودي ببطانة كاروهات سوداء تظهر من الداخل، يغلق بأزرار كبس وعلى صدره زخرفتان كرتونيتان سوداوان وجيبان أماميان وأساور مطاطية، مع قطعة داخلية بيضاء وبنطلون بيج بخصر مطاطي وجيوب جانبية. نفس البدلة بثلاثة ألوان: البيج الفاتح والرمادي والكاكي — اختر لونك من خيارات اللون، وصور كل لون في المعرض."},
   {id:"women-tracksuit-hoodie", cat:"women", catName:"نسائي", name:"بدلة رياضية نسائية بهودي", color:"التركوازي والكحلي والبيج", img:__HOOR_ASSETS["assets/women-tracksuit-hoodie-3colors.jpg"], colors:[{name:"التركوازي",hex:"#0f6b6e"},{name:"الكحلي",hex:"#16265e"},{name:"البيج",hex:"#d3ba8f"}], sizes:["M","L","XL","XXL"], sizeLabel:"المقاسات من M إلى XXL", desc:"بدلة من قطعتين: هودي بسحاب كامل بحلقة معدنية، على صدره تطريز كلمة Heart وزخرفة صغيرة على الكتف وجيبان جانبيان، مع بنطلون واسع بنفس اللون وعليه نفس التطريز على الفخذ. معروضة بالتركوازي والكحلي والبيج — اختر لونك من خيارات اللون."},
-  {id:"boys-tracksuit-hoodie", cat:"boys", catName:"أولاد", name:"بدلة رياضية أولاد بهودي", color:"الزيتوني والرمادي والبيج", img:__HOOR_ASSETS["assets/boys-tracksuit-hoodie-beige-worn.jpg"], colors:[{name:"الزيتوني",hex:"#7a7d4f"},{name:"الرمادي",hex:"#9aa0a8"},{name:"البيج",hex:"#d8c6a8"}], desc:"بدلة رياضية من قطعتين: هودي بتموّجات على القماش وحروف IKNMKO بارزة على الصدر وجيب أمامي كبير ورباط للهودي وحاشية سفلية مضلعة، مع بنطلون بخصر مطاطي ورباط وجيب جانبي كبير بغطاء. نفس البدلة بثلاثة ألوان: الزيتوني والرمادي والبيج — اختر لونك من خيارات اللون، وصور كل لون في المعرض."},
-  {id:"boys-jacket-grey", cat:"boys", catName:"أولاد", name:"جبوطي أولاد مبطن", color:"الرمادي والبيج والزيتي", img:__HOOR_ASSETS["assets/boys-jacket-grey-worn-hd.jpg"], colors:[{name:"الرمادي",hex:"#9aa0a8"},{name:"البيج",hex:"#c9b995"},{name:"الزيتي",hex:"#7a7d5a"}], desc:"جبوطي مبطن بخياطة مربعات، ياقة عالية بهودي ببطانة سوداء ورباط أسود، وسحاب أمامي يغطيه شريط بأزرار كبس سوداء، وعلى صدره شعار صغير أسود وجيبان جانبيان وأساور مطاطية وحاشية سفلية سوداء. نفس الجبوطي بثلاثة ألوان: الرمادي والبيج والزيتي — اختر لونك من خيارات اللون. الصور في المعرض للرمادي والبيج، ولا توجد صورة للزيتي بعد."},
-  {id:"boys-vests", cat:"boys", catName:"أولاد", name:"صدرية أولاد مبطنة", color:"البيج والأسود والرمادي", img:__HOOR_ASSETS["assets/boys-vests-beige-black-hd.jpg"], colors:[{name:"البيج",hex:"#a99a68"},{name:"الأسود",hex:"#17181c"},{name:"الرمادي",hex:"#b9bec6"}], desc:"صدرية مبطنة بهودي دون أكمام، خياطة معيّنة وسحاب أمامي وأزرار كبس، شعار على هيئة درع على الصدر ورسوم صغيرة متفرقة، وجيبان أماميان كبيران بغطاء. نفس الصدرية بثلاثة ألوان: البيج والأسود والرمادي — اختر لونك من خيارات اللون، وصور كل لون في المعرض."},
+  {id:"boys-tracksuit-hoodie", cat:"boys", catName:"أولاد", name:"بدلة رياضية أولاد بهودي", color:"الزيتوني والرمادي والبيج", img:__HOOR_ASSETS["assets/boys-tracksuit-hoodie-beige-worn.jpg"], colors:[{name:"الزيتوني",hex:"#7a7d4f",img:__HOOR_ASSETS["assets/boys-tracksuit-hoodie-olive.jpg"]},{name:"الرمادي",hex:"#9aa0a8",img:__HOOR_ASSETS["assets/boys-tracksuit-hoodie-grey.jpg"]},{name:"البيج",hex:"#d8c6a8",img:__HOOR_ASSETS["assets/boys-tracksuit-hoodie-beige-worn.jpg"]}], desc:"بدلة رياضية من قطعتين: هودي بتموّجات على القماش وحروف IKNMKO بارزة على الصدر وجيب أمامي كبير ورباط للهودي وحاشية سفلية مضلعة، مع بنطلون بخصر مطاطي ورباط وجيب جانبي كبير بغطاء. نفس البدلة بثلاثة ألوان: الزيتوني والرمادي والبيج — اختر لونك من خيارات اللون، وصور كل لون في المعرض."},
+  {id:"boys-jacket-grey", cat:"boys", catName:"أولاد", name:"جبوطي أولاد مبطن", color:"الرمادي والبيج والزيتي", img:__HOOR_ASSETS["assets/boys-jacket-grey-worn-hd.jpg"], colors:[{name:"الرمادي",hex:"#9aa0a8",img:__HOOR_ASSETS["assets/boys-jacket-grey-worn-hd.jpg"]},{name:"البيج",hex:"#c9b995",img:__HOOR_ASSETS["assets/boys-jacket-beige-olive-hd.jpg"]},{name:"الزيتي",hex:"#7a7d5a",img:__HOOR_ASSETS["assets/boys-jacket-beige-olive-hd.jpg"]}], desc:"جبوطي مبطن بخياطة مربعات، ياقة عالية بهودي ببطانة سوداء ورباط أسود، وسحاب أمامي يغطيه شريط بأزرار كبس سوداء، وعلى صدره شعار صغير أسود وجيبان جانبيان وأساور مطاطية وحاشية سفلية سوداء. نفس الجبوطي بثلاثة ألوان: الرمادي والبيج والزيتي — اختر لونك من خيارات اللون. الصور في المعرض للرمادي والبيج، ولا توجد صورة للزيتي بعد."},
+  {id:"boys-vests", cat:"boys", catName:"أولاد", name:"صدرية أولاد مبطنة", color:"البيج والأسود والرمادي", img:__HOOR_ASSETS["assets/boys-vests-beige-black-hd.jpg"], colors:[{name:"البيج",hex:"#a99a68",img:__HOOR_ASSETS["assets/boys-vests-beige-black-hd.jpg"]},{name:"الأسود",hex:"#17181c",img:__HOOR_ASSETS["assets/boys-vests-beige-black-hd.jpg"]},{name:"الرمادي",hex:"#b9bec6",img:__HOOR_ASSETS["assets/boys-vest-grey-hd.jpg"]}], desc:"صدرية مبطنة بهودي دون أكمام، خياطة معيّنة وسحاب أمامي وأزرار كبس، شعار على هيئة درع على الصدر ورسوم صغيرة متفرقة، وجيبان أماميان كبيران بغطاء. نفس الصدرية بثلاثة ألوان: البيج والأسود والرمادي — اختر لونك من خيارات اللون، وصور كل لون في المعرض."},
   {id:"girls-coat-cream",  cat:"girls", catName:"بنات",  name:"معطف بنات",        color:"اللون الكريمي",       img:__HOOR_ASSETS["assets/girls-coat-cream-hd.jpg"], desc:"معطف بنات كريمي طويل بأكمام، نقشة بارزة على القماش، ياقة مكشكشة بفيونكة سوداء وأزرار بنية أمامية وجيب صغير على الصدر. تنورته واسعة بكسرات، وأساور الأكمام مكشكشة بفيونكات سوداء."},
   {id:"girls-dress-red",   cat:"girls", catName:"بنات",  name:"فستان ومعطف بنات", color:"اللون الأحمر",        img:__HOOR_ASSETS["assets/girls-dress-coat-red-hd.jpg"], desc:"فستان ومعطف بنات أحمر غامق بنقشة بارزة على القماش، ياقة مكشكشة بفيونكة سوداء وأزرار فضية مزخرفة من الأمام. أكمامه بأساور مكشكشة بفيونكات سوداء، وتنورته واسعة بحاشية خفيفة شفافة."},
   {id:"girls-dress-cream", cat:"girls", catName:"بنات",  name:"فستان بنات",       color:"اللون الكريمي",       img:__HOOR_ASSETS["assets/girls-dress-cream-hd.jpg"], desc:"فستان بنات كريمي بنقشة دانتيل ظاهرة على القماش، ياقة مكشكشة بفيونكة سوداء وأزرار بنية من الأمام. أكمامه بأساور دانتيل وفيونكات سوداء، وتنورته واسعة بكسرات."}
@@ -3224,7 +3272,7 @@ function markSentToOwner(table,ref){
        &&$("checkoutSuccess")&&!$("checkoutSuccess").hidden
        &&$("successTitle")&&/لم يصل/.test($("successTitle").textContent)){
       $("successTitle").textContent="وصل طلبك إلى المجمع";
-      $("successMsg").textContent="وصل طلبك إلى المجمع مباشرة. رقم طلبك "+ref+" — احتفظ به، وافتح فاتورتك بالأسفل. سيؤكد لك المجمع السعر والمقاس، وحالة طلبك «بانتظار تأكيد التحويل»: لا يُجهَّز ولا يُسلَّم قبل تأكيد المجمع دخول المبلغ في حسابه، وصورة الإشعار وحدها لا تكفي.";
+      $("successMsg").textContent="وصل طلبك إلى المجمع مباشرة. رقم طلبك "+ref+" — احتفظ به، وافتح فاتورتك بالأسفل. سيؤكد لك المجمع السعر والمقاس قبل أي تحويل.";
       $("successMessenger").className="btn";
       $("successMessenger").style.color="var(--navy)";
       $("successMessengerLabel").textContent="أو راسلنا في ماسنجر";
@@ -3382,6 +3430,8 @@ function sendToOwner(table,ref,payload){
 }
 function initOwnerQueue(){ processOwnerQueue(); }
 window.addEventListener("online",kickOwnerQueue);
+window.addEventListener("offline",function(){ try{ toast("انقطع الاتصال — تصفحك وسلتك محفوظان، وسيُرسل أي طلب معلق تلقائياً عند عودة النت"); }catch(e){} });
+window.addEventListener("online",function(){ try{ toast("✓ عاد الاتصال"); }catch(e){} });
 window.addEventListener("focus",kickOwnerQueue);
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState==="visible") kickOwnerQueue();
@@ -3983,7 +4033,7 @@ function renderProducts(){
     if(typeof colorFilter!=="undefined" && colorFilter!=="all" && norm(p.color).replace("زيتوني","زيتي").indexOf(colorFilter)===-1) return;
     if(!matchesQuery(p,searchQuery)) return;
     shown++;
-    html+='<article class="card"><div class="card-img"><button class="card-img-btn" data-detail="'+p.id+'" aria-label="عرض تفاصيل '+esc(p.name)+'"><img src="'+p.img+'" alt="'+esc(p.name+" — "+p.color)+'" width="1200" height="1200" loading="lazy" decoding="async"></button></div>'
+    html+='<article class="card"><div class="card-img"><button class="card-img-btn" data-detail="'+p.id+'" aria-label="عرض تفاصيل '+esc(p.name)+'"><img src="'+chosenColorImg(p)+'" alt="'+esc(p.name+" — "+p.color)+'" width="1200" height="1200" loading="lazy" decoding="async"></button></div>'
       +'<div class="card-tools">'
       +'<button class="card-tool detail-tool" data-detail="'+p.id+'" aria-label="عرض تفاصيل '+esc(p.name)+'">'+ICON.eye+'<span>تفاصيل</span></button>'
       +'<button class="card-tool fav-btn'+(favorites[p.id]?" on":"")+'" data-fav="'+p.id+'" aria-label="المفضلة: '+esc(p.name)+'" aria-pressed="'+!!favorites[p.id]+'">'+ICON.heart+'<span>مفضلة</span></button>'
@@ -4103,6 +4153,13 @@ function chosenColor(p){
   }
   return p.color;
 }
+function chosenColorImg(p){
+  if(p&&p.colors&&p.colors.length){
+    var cur=chosenColor(p);
+    for(var i=0;i<p.colors.length;i++) if(p.colors[i].name===cur&&p.colors[i].img) return p.colors[i].img;
+  }
+  return p?p.img:"";
+}
 function colorOptsHTML(p,cls,attr){
   if(!p.colors||p.colors.length<2) return "";
   var cur=chosenColor(p);
@@ -4120,7 +4177,7 @@ function pickColor(pid,idx){
 var cartNoticeTimer=null;
 function showCartNotice(p){
   var box=$("cartNotice");
-  box.innerHTML='<div class="cn-top"><img src="'+p.img+'" alt=""><div><b>✓ أُضيف إلى السلة</b><span>'+esc(p.name)+" — "+esc(chosenColor(p))+'</span><span style="color:var(--muted);font-weight:700">في السلة الآن: '+cartCount()+' قطعة</span></div>'
+  box.innerHTML='<div class="cn-top"><img src="'+chosenColorImg(p)+'" alt=""><div><b>✓ أُضيف إلى السلة</b><span>'+esc(p.name)+" — "+esc(chosenColor(p))+'</span><span style="color:var(--muted);font-weight:700">في السلة الآن: '+cartCount()+' قطعة</span></div>'
     +'<button class="cn-x" id="cnClose" aria-label="إغلاق الإشعار"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
     +'<div class="cn-actions"><button class="cn-view" id="cnViewCart">عرض السلة</button><button class="cn-cont" id="cnContinue">متابعة التسوق</button></div>';
   box.classList.add("show");
@@ -4192,7 +4249,7 @@ function renderCart(){
   }
   body.innerHTML=ids.map(function(id){
     var p=productById(id);
-    return '<div class="cart-item"><img src="'+p.img+'" alt="'+esc(p.name)+'"><div class="ci-info"><b>'+esc(p.name)+'</b>'
+    return '<div class="cart-item"><img src="'+chosenColorImg(p)+'" alt="'+esc(p.name)+'"><div class="ci-info"><b>'+esc(p.name)+'</b>'
       +((p.colors&&p.colors.length>1)?"":'<small>'+esc(p.color)+'</small>')
       +((p.colors&&p.colors.length>1)?'<div class="ci-colors">'+colorOptsHTML(p,"qcolor-btn","data-ccolor")+'</div>':"")
       +(sizeNotes[id]?'<small style="color:var(--gold-dark);font-weight:900">المقاس المطلوب: '+esc(sizeNotes[id])+'</small>':"")
@@ -4412,6 +4469,7 @@ document.addEventListener("keydown",function(e){ if(e.key!=="Escape") return;
 function setInvalid(fieldId,bad){ $(fieldId).classList.toggle("invalid",bad); return !bad; }
 var checkoutSubmitting=false;
 function submitCheckoutForm(){
+  if(!$("checkoutSuccess").hidden) return; /* double-tap after success must not close it */
   if(checkoutSubmitting){ toast("جارٍ إرسال طلبك السابق — انتظر لحظة حتى يصل ثم أكّد هذا الطلب"); return; }
   if(!profile.loggedIn){ pendingCheckoutAfterLogin=true; openLogin(true); return; }
   var name=stripInvisible($("inName").value);
@@ -4472,7 +4530,7 @@ function submitCheckoutForm(){
     history:[{status:"awaiting_transfer",at:now.toISOString(),note:"بانتظار تأكيد دخول المبلغ في حساب المجمع — لا يُسلَّم الطلب قبل التأكيد"}],
     customer:{name:name,phone:phone,secondContact:secondContact,city:city,address:address,location:checkoutLocation||"",notes:notes},
     items:Object.keys(cart).map(function(id){ var pr=productById(id);
-      return {id:id,name:pr.name,color:chosenColor(pr),img:pr.img,qty:cart[id],size:sizeNotes[id]||""}; })
+      return {id:id,name:pr.name,color:chosenColor(pr),img:chosenColorImg(pr),qty:cart[id],size:sizeNotes[id]||""}; })
   };
   order.text=buildOrderText(order); var orderText=order.text;
   orders.unshift(order); lastOrderRef=ref; clearCheckoutLocation();
@@ -4513,7 +4571,7 @@ function submitCheckoutForm(){
         : ICON.award+" ستكسب <b>"+earnedPoints+" نقطة ولاء</b> عند وصول طلبك إلى المجمع — مجموع نقاطك المحلية الآن: <b>"+totalPoints()+" نقطة</b> ("+loyaltyLevel(totalPoints()).name+"). النقاط سجل على جهازك ولا تعني خصماً مضموناً.";
       if(sent){
         $("successTitle").textContent="وصل طلبك إلى المجمع";
-        $("successMsg").textContent="وصل طلبك إلى المجمع مباشرة. رقم طلبك "+ref+" — احتفظ به، وافتح فاتورتك بالأسفل. سيؤكد لك المجمع السعر والمقاس، وحالة طلبك «بانتظار تأكيد التحويل»: لا يُجهَّز ولا يُسلَّم قبل تأكيد المجمع دخول المبلغ في حسابه، وصورة الإشعار وحدها لا تكفي.";
+        $("successMsg").textContent="وصل طلبك إلى المجمع مباشرة. رقم طلبك "+ref+" — احتفظ به، وافتح فاتورتك بالأسفل. سيؤكد لك المجمع السعر والمقاس قبل أي تحويل.";
         $("successMessenger").className="btn";
         $("successMessenger").style.color="var(--navy)";
         $("successMessengerLabel").textContent="أو راسلنا في ماسنجر";
@@ -4610,7 +4668,7 @@ function openProduct(id){
   id=p.id;
   if(alias&&alias.color&&typeof colorNotes!=="undefined") colorNotes[id]=alias.color;
   trackEvent("view",{pid:id});
-  detailId=id; detailQty=1; detailImg=0;
+  detailId=id; detailQty=1; detailImg=Math.max(0,detailImages(p).indexOf(chosenColorImg(p)));
   recent=[id].concat(recent.filter(function(x){ return x!==id; })).slice(0,8);
   renderRecent();
   lastFocus=document.activeElement;
@@ -4718,6 +4776,7 @@ function renderDetail(){
       var parts=b.getAttribute("data-dcolor").split(":");
       var sz=$("detailSize").value;
       pickColor(parts[0],parseInt(parts[1],10));
+      var ci=detailImages(p).indexOf(chosenColorImg(p)); if(ci>=0) detailImg=ci;
       renderDetail(); $("detailSize").value=sz; renderProducts(); renderCart();
     });
   });
