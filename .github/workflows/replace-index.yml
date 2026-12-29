@@ -1,0 +1,19 @@
+name: Replace index
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html from release asset
+        run: |
+          curl -L --fail -o index.html "https://github.com/abdo15542/hoor-aleein-site/releases/download/site-update-20261229/index.html"
+          wc -c index.html
+          test "$(wc -c < index.html | tr -d ' ')" = "28375982"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "تحديث الموقع — 15 منتجاً و5 مصارف"
+          git push
