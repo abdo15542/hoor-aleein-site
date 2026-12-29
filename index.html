@@ -46,7 +46,7 @@ header.store{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);b
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex:0 0 auto}
 .brand img{width:58px;height:58px;flex:0 0 auto;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gold),0 6px 16px rgba(13,23,48,.28)}
 .brand b{font-family:"Amiri",serif;font-size:1.34rem;font-weight:700;display:block;line-height:1.25;color:var(--navy)}
-.brand small{color:var(--gold-dark);letter-spacing:.38em;font-size:.64rem;direction:ltr;display:block;text-align:right;font-weight:800;margin-top:2px}
+.brand small{color:var(--gold-dark);letter-spacing:.34em;font-size:.7rem;direction:ltr;display:block;text-align:right;font-weight:800;margin-top:2px}
 .head-search{flex:1;max-width:520px;margin-inline:auto;position:relative}
 .head-search input,.shop-search input{width:100%;padding:12px 48px 12px 18px;border-radius:999px;font-family:inherit;font-size:1rem;background:var(--bg);border:1.5px solid var(--line);color:var(--ink);min-height:48px}
 .head-search input:focus,.shop-search input:focus{outline:2px solid var(--gold);border-color:var(--gold);background:#fff}
@@ -1598,6 +1598,24 @@ body.sheet-open .toast,body.cart-open .toast{top:auto;bottom:calc(84px + max(env
 }
 @media(max-width:400px){#ordersBtn{display:none}}
 @media(max-width:340px){#themeBtn{display:none}.brand b{font-size:.92rem}}
+
+/* ===== 10x review 2026-12-29: enlarged phone font + very small screens ===== */
+@media(max-width:640px){
+  .brand b{font-size:clamp(15px,4.6vw,18px)}
+  .head-in{min-width:0}
+  .brand{min-width:0}
+  .head-actions{flex:0 1 auto;min-width:0}
+  .sort-wrap{flex-wrap:wrap;min-width:0}
+  .sort-wrap select{min-width:0;max-width:100%}
+}
+@media(max-width:340px){
+  .qs-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .hbtn{min-width:36px}
+}
+@media(max-width:640px){
+  .os-item{flex-wrap:wrap;column-gap:10px}
+  .os-item>*{min-width:0;overflow-wrap:break-word}
+}
 </style>
 </head>
 <body id="top">
@@ -6103,7 +6121,9 @@ function sanitizeData(data){
           pr.colors.forEach(function(c){ if(c.name===itColor) validColor=true; });
           if(!validColor){ var al=PRODUCT_ALIASES[cleanStr(it.id,60)]; itColor=(al&&al.color)?al.color:pr.colors[0].name; }
         } else itColor=pr.color;
-        return {id:pr.id,name:pr.name,color:itColor,img:pr.img,qty:qty,size:cleanStr(it.size,60)};
+        var colImg=pr.img;
+        if(pr.colors) pr.colors.forEach(function(c){ if(c.name===itColor&&c.img) colImg=c.img; });
+        return {id:pr.id,name:pr.name,color:itColor,img:colImg,qty:qty,size:cleanStr(it.size,60)};
       }).filter(Boolean);
       var cust=(o.customer&&typeof o.customer==="object")?o.customer:{};
       return {
@@ -6138,7 +6158,7 @@ function sanitizeData(data){
     Object.keys(data.cart).slice(0,50).forEach(function(id){
       var cid=canonicalProductId(id);
       if(productById(cid)){
-        out.cart[cid]=Math.min(99,(out.cart[cid]||0)+Math.max(1,Math.min(99,parseInt(data.cart[id],10)||1)));
+        var _q=parseInt(data.cart[id],10); if(_q>0) out.cart[cid]=Math.min(99,(out.cart[cid]||0)+Math.min(99,_q));
         var al=PRODUCT_ALIASES[id];
         if(al&&al.color&&!out.colorNotes[cid]) out.colorNotes[cid]=al.color;
       }
@@ -6151,7 +6171,7 @@ function sanitizeData(data){
   if(Array.isArray(data.savedCarts)){
     out.savedCarts=data.savedCarts.slice(0,20).filter(function(c){return c&&typeof c==="object";}).map(function(c){
       var items={};
-      if(c.items&&typeof c.items==="object") Object.keys(c.items).slice(0,50).forEach(function(id){ var cid=canonicalProductId(id); if(productById(cid)) items[cid]=Math.min(99,(items[cid]||0)+Math.max(1,Math.min(99,parseInt(c.items[id],10)||1))); });
+      if(c.items&&typeof c.items==="object") Object.keys(c.items).slice(0,50).forEach(function(id){ var cid=canonicalProductId(id); var _sq=parseInt(c.items[id],10); if(productById(cid)&&_sq>0) items[cid]=Math.min(99,(items[cid]||0)+Math.min(99,_sq)); });
       return {name:cleanStr(c.name,60)||"سلة محفوظة",date:cleanStr(c.date,40),items:items,coupon:isValidCouponCode(cleanStr(c.coupon,40))?cleanStr(c.coupon,40):""};
     }).filter(function(c){return Object.keys(c.items).length;});
   }
@@ -6349,7 +6369,9 @@ function persist(){
   if(!persistReady) return;
   try{
     localStorage.setItem(STORE_KEY,JSON.stringify({
-      profile:profile,addresses:addresses,orders:orders,favorites:Object.keys(favorites),
+      profile:profile,addresses:addresses,orders:orders.map(function(o){var c={};for(var k in o)c[k]=o[k];
+        c.items=(o.items||[]).map(function(it){var d={};for(var j in it)if(j!=="img")d[j]=it[j];return d;});return c;}),
+      favorites:Object.keys(favorites),
       cart:cart,recent:recent,coupon:couponCode,sizeNotes:(typeof sizeNotes!=="undefined"?sizeNotes:{}),colorNotes:(typeof colorNotes!=="undefined"?colorNotes:{}),compare:compareList,savedCarts:savedCarts,sizeAlerts:sizeAlerts,theme:theme,
       giftDraft:giftDraft,familyCarts:familyCarts,notifications:notifications,returnRequests:returnRequests,inquiries:inquiries,
       familyOrderName:familyOrderName,familyContributors:familyContributors,children:children,fontScale:fontScale,scheduleDraft:scheduleDraft,
