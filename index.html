@@ -264,6 +264,9 @@ footer p{margin:13px auto 0;max-width:36rem}
 .ok-ic svg{width:38px;height:38px}
 .success-box h3{font-size:1.5rem;font-family:"Amiri",serif}
 .success-box p{color:var(--muted);font-weight:700;margin:8px auto 0;max-width:30rem}
+.order-details{margin-top:18px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:4px 16px}
+.order-details summary{cursor:pointer;font-weight:900;color:var(--navy);padding:12px 0;list-style-position:inside}
+.order-details .order-text{margin:0 0 14px;border:none;background:transparent;padding:0}
 .order-text{width:100%;margin-top:18px;font-family:inherit;font-size:.97rem;line-height:1.8;padding:15px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);min-height:190px;resize:vertical;text-align:right}
 .success-actions{display:grid;gap:11px;margin-top:16px}
 .success-actions .btn{margin-top:0}
@@ -2292,7 +2295,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <div class="transfer-warn" id="successWarn"><b>لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه؛</b> صورة إشعار التحويل وحدها لا تكفي. وتابع حالة طلبك خطوة بخطوة من فاتورتك أو «طلباتي». وإن كان هاتفك مقفلاً أو لا يرد، سيراسلك المجمع في محادثة هذا الطلب وعلى وسيلة التواصل الثانية التي تركتها.</div>
       </div>
       <div class="success-points" id="successPoints"></div>
-      <textarea class="order-text" id="orderText" readonly aria-label="تفاصيل الطلب"></textarea>
+      <details class="order-details" id="orderDetails"><summary>تفاصيل الطلب كاملة — اضغط لعرضها</summary><textarea class="order-text" id="orderText" readonly aria-label="تفاصيل الطلب"></textarea></details>
       <div class="success-actions">
         <button class="btn btn-gold" id="successInvoice" type="button">عرض فاتورة الطلب وحفظها</button>
         <button class="btn btn-navy" id="successChat" type="button" data-open-chat="order" data-chat-ref="">محادثة المجمع داخل هذا الطلب</button>
@@ -3878,7 +3881,7 @@ function renderProducts(){
       +'<button class="card-tool share-btn" data-share="'+p.id+'" aria-label="مشاركة '+esc(p.name)+'">'+ICON.share+'<span>مشاركة</span></button>'
       +'<button class="card-tool compare-btn'+(compareList.indexOf(p.id)!==-1?" on":"")+'" data-compare="'+p.id+'" aria-label="قارن '+esc(p.name)+' بمنتج آخر" aria-pressed="'+(compareList.indexOf(p.id)!==-1)+'">'+ICON.scale+'<span>قارن</span></button>'
       +'</div>'
-      +'<div class="card-body"><span class="card-cat-inline">قسم '+esc(p.catName)+'</span><h3><button class="title-btn" data-detail="'+p.id+'">'+esc(p.name)+'</button></h3><span class="card-color">'+esc(p.color)+'</span>'
+      +'<div class="card-body"><span class="card-cat-inline">قسم '+esc(p.catName)+'</span><h3><button class="title-btn" data-detail="'+p.id+'">'+esc(p.name)+'</button></h3>'+((p.colors&&p.colors.length>1)?"":'<span class="card-color">'+esc(p.color)+'</span>')
       +'<span class="card-price">'+ICON.tag+' السعر يُؤكد عند الطلب</span>'
       +((p.colors&&p.colors.length>1)?'<div class="qcolor-row"><span class="qc-label">اختر اللون</span>'+colorOptsHTML(p,"qcolor-btn","data-qcolor")+'</div>':"")
       +quickSizeHTML(p)
@@ -4081,7 +4084,7 @@ function renderCart(){
   body.innerHTML=ids.map(function(id){
     var p=productById(id);
     return '<div class="cart-item"><img src="'+p.img+'" alt="'+esc(p.name)+'"><div class="ci-info"><b>'+esc(p.name)+'</b>'
-      +'<small>'+((p.colors&&p.colors.length>1)?'اللون المختار: <b>'+esc(chosenColor(p))+'</b>':esc(p.color))+' — السعر يُؤكد عند الطلب</small>'
+      +((p.colors&&p.colors.length>1)?"":'<small>'+esc(p.color)+'</small>')
       +((p.colors&&p.colors.length>1)?'<div class="ci-colors">'+colorOptsHTML(p,"qcolor-btn","data-ccolor")+'</div>':"")
       +(sizeNotes[id]?'<small style="color:var(--gold-dark);font-weight:900">المقاس المطلوب: '+esc(sizeNotes[id])+'</small>':"")
       +'<div class="ci-row"><span class="qty"><button data-dec="'+id+'" aria-label="إنقاص الكمية">−</button><span>'+cart[id]+'</span>'
@@ -4216,8 +4219,7 @@ function renderBankDetail(){
   var box=$("bankDetail");
   if(selectedBank<0){ box.innerHTML=""; return; }
   var b=BANKS[selectedBank];
-  box.innerHTML='<b style="color:var(--navy)">'+esc(b.name)+'</b><div style="color:var(--muted);font-weight:700">'+esc(b.beneficiary)+'</div>'
-    +'<div class="num-row"><span class="lbl">رقم الحساب</span><span class="val">'+b.account+'</span>'
+  box.innerHTML='<div class="num-row"><span class="lbl">رقم الحساب</span><span class="val">'+b.account+'</span>'
     +'<button type="button" class="copy-btn" data-copy="'+b.account+'" data-label="رقم حساب '+esc(b.name)+'">'+ICON.copy+' نسخ</button></div>'
     +'<div class="num-row"><span class="lbl">الآيبان IBAN</span><span class="val">'+spacedIban(b.iban)+'</span>'
     +'<button type="button" class="copy-btn" data-copy="'+b.iban+'" data-label="آيبان '+esc(b.name)+'">'+ICON.copy+' نسخ</button></div>';
@@ -4230,7 +4232,6 @@ function renderOrderSum(){
     var p=productById(id);
     return '<div class="os-item"><span>'+esc(p.name)+' — اللون: '+esc(chosenColor(p))+(sizeNotes[id]?' — المقاس: '+esc(sizeNotes[id]):"")+'</span><span>× '+cart[id]+'</span></div>';
   }).join("");
-  if(couponCode) html+='<div class="os-item"><span>كوبون الخصم</span><span dir="ltr"><b>'+esc(couponCode)+'</b> — يُتحقق منه عند تأكيد السعر</span></div>';
   html+='<div class="os-item" style="border-top:1px dashed var(--line);margin-top:7px;padding-top:11px"><span><b>المجموع ('+cartCount()+' قطعة)</b></span><span><b style="color:var(--gold-dark)">السعر يُؤكد عند الطلب</b></span></div>';
   $("orderSum").innerHTML=html;
 }
@@ -4520,7 +4521,7 @@ function renderDetail(){
   var similar=PRODUCTS.filter(function(x){ return x.cat===p.cat && x.id!==p.id; }).slice(0,4);
   var fav=!!favorites[p.id];
   $("detailCard").innerHTML=
-    '<div class="detail-top"><span class="crumb">المتجر ← '+esc(p.catName)+' ← <b>'+esc(p.name)+'</b></span>'
+    '<div class="detail-top"><span class="crumb">المتجر ← قسم '+esc(p.catName)+'</span>'
     +'<button class="icon-x" id="detailClose" aria-label="إغلاق التفاصيل"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
     +'<div class="detail-grid"><div class="detail-gallery" data-bg="'+detailBg+'">'
     +'<button class="detail-main'+(detailLens?" lens-on":"")+'" id="detailMain" aria-label="تكبير صورة '+esc(p.name)+'"><img src="'+imgs[detailImg]+'" alt="'+esc(p.name+" — "+p.color)+'" width="1200" height="1200"><span class="zoom-chip">'+ICON.zoom+(detailLens?" مرّر إصبعك فوق الصورة — التفاصيل بالأسفل":" اضغط للتكبير")+'</span></button>'
@@ -4534,17 +4535,9 @@ function renderDetail(){
     +'<div class="lens-note">عدسة التفاصيل: مرّر إصبعك أو مؤشرك فوق الصورة الكاملة أعلاه، وستظهر المنطقة المكبرة هنا دون أن تُغطى الصورة أو تُقص.</div></div>'
     +(imgs.length>1?'<div class="thumbs">'+imgs.map(function(src,i){return '<button class="thumb'+(i===detailImg?" active":"")+'" data-thumb="'+i+'" aria-label="صورة '+(i+1)+' من '+imgs.length+'"><img src="'+src+'" alt=""></button>';}).join("")+'</div>':"")
     +'</div><div class="detail-info">'
-    +'<span class="detail-cat">قسم '+esc(p.catName)+'</span>'
-    +'<h3>'+esc(p.name)+'</h3><div class="detail-color">'+esc(p.color)+'</div>'
+    +'<h3>'+esc(p.name)+'</h3>'+((p.colors&&p.colors.length>1)?"":'<div class="detail-color">'+esc(p.color)+'</div>')
     +'<div class="detail-price">'+ICON.tag+' السعر يُؤكد عند الطلب</div>'
     +'<p class="detail-desc">'+(p.desc?esc(p.desc)+' ':esc(p.name)+' — '+esc(p.color)+'، ')+'من معروضات مجمع حور العين للتسوق في زليتن. نبيع القطعة بسعر الجملة وبخامات الماركات العالمية، ويُؤكد لك السعر والمقاس المتوفر عند الطلب قبل أي تحويل.</p>'
-    +'<div class="spec">'
-    +'<div class="spec-row"><span>القسم</span><span>ملابس '+esc(p.catName)+'</span></div>'
-    +'<div class="spec-row"><span>'+((p.colors&&p.colors.length>1)?"اللون المختار":"اللون المعروض")+'</span><span>'+esc(chosenColor(p))+'</span></div>'
-    +'<div class="spec-row"><span>المقاس</span><span>'+(p.sizeLabel?esc(p.sizeLabel)+" — ":"")+'يُؤكد عند الطلب</span></div>'
-    +'<div class="spec-row"><span>السعر</span><span>يُؤكد عند الطلب</span></div>'
-    +'<div class="spec-row"><span>الدفع</span><span>تحويل مصرفي — 5 مصارف</span></div>'
-    +'</div>'
     +'<div class="opt-label">'+ICON.palette+((p.colors&&p.colors.length>1)?' اختر اللون':' اللون')+'</div>'
     +((p.colors&&p.colors.length>1)?'<div class="color-opts">'+colorOptsHTML(p,"color-opt","data-dcolor")+'</div>':'<span class="color-chip">'+esc(p.color)+'</span>')
     +'<div class="opt-label">'+ICON.ruler+' المقاس المطلوب</div>'
@@ -5449,8 +5442,7 @@ function openInvoice(o){
         +'<div><b>'+esc(it.name)+'</b>'
         +'<small>اللون: '+esc(it.color)+'</small>'
         +'<small>المقاس: '+esc(it.size||"يُؤكد عند الطلب")+'</small>'
-        +'<small>الكمية: '+esc(String(it.qty))+'</small>'
-        +'<small>السعر: يُؤكد عند الطلب</small></div></div>';
+        +'<small>الكمية: '+esc(String(it.qty))+'</small></div></div>';
     }).join("")
     +'<div class="inv-total">عدد القطع الكلي: '+totalQty+' — السعر يُؤكد عند الطلب</div>'
     +'<h4>مصرف التحويل</h4><div class="inv-bank"><b>'+esc(o.bank||"—")+'</b>'
@@ -5462,7 +5454,7 @@ function openInvoice(o){
     +historyHTML(displayHistory(o.status,o.history,o.statusUpdatedAt,o.date))
     +(o.customerChoice?'<p class="inv-bank" style="margin-top:12px"><b>اختيارك بعد نفاد القطعة:</b> '+esc(oosChoiceLabel(o.customerChoice))+(o.choicePending?" — بانتظار الإرسال إلى المجمع":"")+'</p>':"")
     +'<div class="transfer-warn"><b>تنبيه:</b> لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه فعلاً؛ صورة إشعار التحويل وحدها لا تكفي. وإن دفعت ولم تستلم، فحقك محفوظ برقم طلبك هذا حتى التسليم أو إرجاع مبلغك كاملاً بنفس التحويل.<br><b>إن كان هاتفك مقفلاً أو خاطئاً أو لا يرد</b> سيراسلك المجمع في محادثة هذا الطلب وعلى وسيلة التواصل الثانية التي تركتها، ولن يخرج الطلب حتى يتواصل معك. صحّح رقمك من محادثة الطلب أو من «عندي مشكلة في طلبي» ثم «عنوان أو هاتف خاطئ».</div>'
-    +'<p class="inv-foot">شكراً لتسوقك من مجمع حور العين — احتفظ برقم طلبك <span dir="ltr"><b>'+esc(o.ref)+'</b></span> لتتبع حالته ومراسلة المجمع داخل الطلب.</p>'
+    +'<p class="inv-foot">شكراً لتسوقك من مجمع حور العين — احتفظ برقم طلبك أعلاه لتتبع حالته ومراسلة المجمع داخل الطلب.</p>'
     +'</div>'
     +'<div class="inv-actions no-print">'
     +'<button class="btn btn-navy" id="invDownload" type="button">تنزيل الفاتورة نصياً</button>'
