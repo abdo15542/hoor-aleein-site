@@ -3115,6 +3115,7 @@ function kickOwnerQueue(){
   processOwnerQueue();
 }
 function removeQueuedOwner(table,ref){
+  markOwnerRemoved(ownerQueueKey(table,ref));
   var had=isQueuedToOwner(table,ref);
   ownerQueue=ownerQueue.filter(function(e){ return !(e.table===table&&e.ref===ref); });
   if(had) saveOwnerQueue();
@@ -3141,7 +3142,40 @@ function loadOwnerQueue(){
     });
   }catch(e){ return []; }
 }
+var ownerRemovedKeys={};
+function ownerTombstones(){
+  try{ var d=JSON.parse(localStorage.getItem("hoor-aleein-owner-done-v1")||"[]");
+    if(Array.isArray(d)) d.forEach(function(k){ ownerRemovedKeys[k]=true; });
+  }catch(e){}
+}
+function markOwnerRemoved(key){
+  ownerRemovedKeys[key]=true;
+  try{
+    var d=JSON.parse(localStorage.getItem("hoor-aleein-owner-done-v1")||"[]");
+    if(!Array.isArray(d)) d=[];
+    if(d.indexOf(key)===-1) d.push(key);
+    localStorage.setItem("hoor-aleein-owner-done-v1",JSON.stringify(d.slice(-100)));
+  }catch(e){}
+}
+function mergeStoredOwnerQueue(){
+  ownerTombstones();
+  ownerQueue=ownerQueue.filter(function(e){ return !ownerRemovedKeys[ownerQueueKey(e.table,e.ref)]; });
+  /* Two tabs enqueueing at the same moment: each tab's in-memory queue
+     is stale, so saving it alone would silently drop the other tab's
+     order/inquiry. Union with what is stored, minus entries this tab
+     has just finished (sent/rejected/removed). */
+  try{
+    var stored=loadOwnerQueue();
+    stored.forEach(function(e){
+      var k=ownerQueueKey(e.table,e.ref);
+      if(ownerRemovedKeys[k]) return;
+      if(!ownerQueue.some(function(x){ return ownerQueueKey(x.table,x.ref)===k; }))
+        ownerQueue.push(e);
+    });
+  }catch(e){}
+}
 function saveOwnerQueue(){
+  mergeStoredOwnerQueue();
   try{ localStorage.setItem(OWNER_QUEUE_KEY,JSON.stringify(ownerQueue)); }catch(e){ warnStorageFull(); }
 }
 function ownerQueueKey(table,ref){ return table+"|"+ref; }
@@ -3166,8 +3200,19 @@ function markSentToOwner(table,ref){
     /* The owner's order counter counts an order only when it truly
        reaches the mall — never a pending, rejected or deleted one. */
     if(table==="hoor_orders"&&firstArrival&&!rec.counted&&rec.status!=="cancelled"){
+      /* Another tab may have delivered + counted this order already;
+         its counted flag is in shared storage even if this tab's
+         in-memory copy is stale. Never count one order twice. */
+      var countedElsewhere=false;
+      try{
+        var rawStore=localStorage.getItem(STORE_KEY);
+        var parsedStore=rawStore?JSON.parse(rawStore):null;
+        var storedOrder=parsedStore&&Array.isArray(parsedStore.orders)
+          ?parsedStore.orders.filter(function(o){ return o&&o.ref===ref; })[0]:null;
+        countedElsewhere=!!(storedOrder&&storedOrder.counted);
+      }catch(e){}
       rec.counted=true;
-      if(typeof recordOrderEvent==="function") recordOrderEvent(rec);
+      if(!countedElsewhere&&typeof recordOrderEvent==="function") recordOrderEvent(rec);
     }
   }
   persist();
@@ -3183,6 +3228,13 @@ function markSentToOwner(table,ref){
       $("successMessenger").className="btn";
       $("successMessenger").style.color="var(--navy)";
       $("successMessengerLabel").textContent="أو راسلنا في ماسنجر";
+      /* The warn/points lines must not keep saying "not arrived yet /
+         do not transfer / you will earn" after the retry delivered. */
+      $("successWarn").innerHTML="<b>لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه؛</b> صورة إشعار التحويل وحدها لا تكفي. حالة طلبك الآن: «بانتظار تأكيد التحويل»، وتابعها خطوة بخطوة من فاتورتك أو «طلباتي». وإن كان هاتفك مقفلاً أو لا يرد، سيراسلك المجمع في محادثة هذا الطلب وعلى وسيلة التواصل الثانية التي تركتها.";
+      if(rec&&typeof totalPoints==="function"&&typeof loyaltyLevel==="function"){
+        var earnedNow=25+10*(rec.items||[]).reduce(function(n,it){return n+(parseInt(it.qty,10)||0);},0);
+        $("successPoints").innerHTML=ICON.award+" كسبت <b>"+earnedNow+" نقطة ولاء</b> بهذا الطلب — مجموع نقاطك المحلية: <b>"+totalPoints()+" نقطة</b> ("+loyaltyLevel(totalPoints()).name+"). النقاط سجل على جهازك ولا تعني خصماً مضموناً.";
+      }
     }
   }catch(e){}
   try{ if(typeof renderOrders==="function"&&$("ordersList")) renderOrders(); }catch(e){}
@@ -3192,11 +3244,18 @@ function markSentToOwner(table,ref){
   try{ if(typeof renderProofSaved==="function") renderProofSaved(); }catch(e){}
 }
 function enqueueOwner(table,ref,payload){
+  delete ownerRemovedKeys[ownerQueueKey(table,ref)];
+  mergeStoredOwnerQueue();
   var existing=ownerQueue.filter(function(e){ return e.table===table&&e.ref===ref; })[0];
-  if(existing){ existing.payload=payload; saveOwnerQueue(); return existing; }
+  if(existing){ existing.payload=payload; saveOwnerQueue();
+    withQueueLock("hoor-owner-queue",function(){ mergeStoredOwnerQueue(); saveOwnerQueue(); });
+    return existing; }
   var entry={table:table,ref:ref,payload:payload,queuedAt:new Date().toISOString(),attempts:0};
   ownerQueue.push(entry);
   saveOwnerQueue();
+  /* If another tab's simultaneous save overwrote this entry in
+     storage, this lock-serialised re-save unions it back. */
+  withQueueLock("hoor-owner-queue",function(){ mergeStoredOwnerQueue(); saveOwnerQueue(); });
   return entry;
 }
 function attemptOwnerPost(entry){
@@ -3241,7 +3300,7 @@ function processOwnerQueue(){
   if(!ownerQueue.length) return Promise.resolve(true);
   ownerQueuePromise=withQueueLock("hoor-owner-queue",async function(){
     if(storedQueueRaw(OWNER_QUEUE_KEY)!==null){
-      ownerQueue=loadOwnerQueue();
+      mergeStoredOwnerQueue();
       Object.keys(ownerSendWaiters).forEach(function(k){
         var parts=k.split("|");
         if(!isQueuedToOwner(parts[0],parts.slice(1).join("|"))) resolveOwnerWaiters(parts[0],parts.slice(1).join("|"),true);
@@ -3260,10 +3319,12 @@ function processOwnerQueue(){
       var ok=!!(rec&&rec.sentToOwner);
       if(!ok) ok=await attemptOwnerPost(entry);
       if(ok===true){
+        markOwnerRemoved(ownerQueueKey(entry.table,entry.ref));
         ownerQueue=ownerQueue.filter(function(e){ return !(e.table===entry.table&&e.ref===entry.ref); });
         saveOwnerQueue();
         markSentToOwner(entry.table,entry.ref);
       }else if(ok==="rejected"){
+        markOwnerRemoved(ownerQueueKey(entry.table,entry.ref));
         /* leave the retry queue for good; the record stays editable and
            resendable from «طلباتي» instead of looping as «بانتظار الإرسال» */
         ownerQueue=ownerQueue.filter(function(e){ return !(e.table===entry.table&&e.ref===entry.ref); });
@@ -3292,6 +3353,14 @@ function processOwnerQueue(){
     if(ownerQueue.length) scheduleOwnerRetry();
     else ownerRetryStep=0;
     return true;
+  }).catch(function(){
+    ownerQueuePromise=null;
+    Object.keys(ownerSendWaiters).forEach(function(k){
+      var parts=k.split("|");
+      resolveOwnerWaiters(parts[0],parts.slice(1).join("|"),false);
+    });
+    if(ownerQueue.length) scheduleOwnerRetry();
+    return false;
   });
   return ownerQueuePromise;
 }
@@ -3529,7 +3598,37 @@ function loadCustomerQueue(){
     });
   }catch(e){ return []; }
 }
+var customerRemovedKeys={};
+function customerTombKey(payload){ return simpleHash(JSON.stringify(payload)); }
+function customerTombstones(){
+  try{ var d=JSON.parse(localStorage.getItem("hoor-aleein-customer-done-v1")||"[]");
+    if(Array.isArray(d)) d.forEach(function(k){ customerRemovedKeys[k]=true; });
+  }catch(e){}
+}
+function markCustomerRemoved(payload){
+  var key=customerTombKey(payload);
+  customerRemovedKeys[key]=true;
+  try{
+    var d=JSON.parse(localStorage.getItem("hoor-aleein-customer-done-v1")||"[]");
+    if(!Array.isArray(d)) d=[];
+    if(d.indexOf(key)===-1) d.push(key);
+    localStorage.setItem("hoor-aleein-customer-done-v1",JSON.stringify(d.slice(-50)));
+  }catch(e){}
+}
+function mergeStoredCustomerQueue(){
+  customerTombstones();
+  customerQueue=customerQueue.filter(function(e){ return !customerRemovedKeys[customerTombKey(e.payload)]; });
+  try{
+    loadCustomerQueue().forEach(function(e){
+      var k=JSON.stringify(e.payload);
+      if(customerRemovedKeys[customerTombKey(e.payload)]) return;
+      if(!customerQueue.some(function(x){ return JSON.stringify(x.payload)===k; }))
+        customerQueue.push(e);
+    });
+  }catch(e){}
+}
 function saveCustomerQueue(){
+  mergeStoredCustomerQueue();
   try{ localStorage.setItem(CUSTOMER_QUEUE_KEY,JSON.stringify(customerQueue)); }catch(e){ warnStorageFull(); }
 }
 function customerPayloadOf(p){
@@ -3555,12 +3654,16 @@ function customerRegStatusText(){
 function enqueueCustomerRegistration(){
   var payload=customerPayloadOf(profile), key=JSON.stringify(payload);
   if(profile.regKey===key||profile.regRejectedKey===key) return;
-  /* Only the newest unsent registration may wait: an older queued
-     name/phone must never arrive after a newer one and overwrite it. */
-  customerQueue=customerQueue.filter(function(e){ return JSON.stringify(e.payload)===key; });
-  if(!customerQueue.length)
-    customerQueue.push({payload:payload,queuedAt:new Date().toISOString(),attempts:0});
+  /* Keep chronological order: a registration queued by another tab
+     a moment ago goes first, this newest one last, so the mall ends
+     with the newest data and neither is silently dropped. */
+  delete customerRemovedKeys[customerTombKey(payload)];
+  mergeStoredCustomerQueue();
+  customerQueue=customerQueue.filter(function(e){ return JSON.stringify(e.payload)!==key; });
+  customerQueue.push({payload:payload,queuedAt:new Date().toISOString(),attempts:0});
+  customerQueue=customerQueue.slice(-20);
   saveCustomerQueue();
+  withQueueLock("hoor-customer-queue",function(){ mergeStoredCustomerQueue(); saveCustomerQueue(); });
 }
 function attemptCustomerPost(entry){
   if(!window.fetch) return Promise.resolve(false);
@@ -3588,7 +3691,7 @@ function processCustomerQueue(){
   if(customerQueuePromise) return customerQueuePromise;
   if(!customerQueue.length) return Promise.resolve(true);
   customerQueuePromise=withQueueLock("hoor-customer-queue",async function(){
-    if(storedQueueRaw(CUSTOMER_QUEUE_KEY)!==null) customerQueue=loadCustomerQueue();
+    if(storedQueueRaw(CUSTOMER_QUEUE_KEY)!==null) mergeStoredCustomerQueue();
     var attempted={};
     while(true){
       var entry=null;
@@ -3599,6 +3702,7 @@ function processCustomerQueue(){
       attempted[JSON.stringify(entry.payload)]=true;
       var ok=await attemptCustomerPost(entry);
       if(ok===true){
+        markCustomerRemoved(entry.payload);
         customerQueue=customerQueue.filter(function(e){ return JSON.stringify(e.payload)!==JSON.stringify(entry.payload); });
         saveCustomerQueue();
         if(profile.loggedIn&&JSON.stringify(customerPayloadOf(profile))===JSON.stringify(entry.payload)){
@@ -3607,6 +3711,7 @@ function processCustomerQueue(){
           persist();
         }
       }else if(ok==="rejected"){
+        markCustomerRemoved(entry.payload);
         customerQueue=customerQueue.filter(function(e){ return JSON.stringify(e.payload)!==JSON.stringify(entry.payload); });
         saveCustomerQueue();
         if(profile.loggedIn&&JSON.stringify(customerPayloadOf(profile))===JSON.stringify(entry.payload)){
@@ -3625,6 +3730,10 @@ function processCustomerQueue(){
     if(customerQueue.length) scheduleCustomerRetry();
     else customerRetryStep=0;
     return true;
+  }).catch(function(){
+    customerQueuePromise=null;
+    if(customerQueue.length) scheduleCustomerRetry();
+    return false;
   });
   return customerQueuePromise;
 }
@@ -4811,11 +4920,43 @@ function loadActionQueue(){
     return out;
   }catch(e){ return []; }
 }
+var actionRemovedIds={};
+function actionTombstones(){
+  try{ var d=JSON.parse(localStorage.getItem("hoor-aleein-action-done-v1")||"[]");
+    if(Array.isArray(d)) d.forEach(function(k){ actionRemovedIds[k]=true; });
+  }catch(e){}
+}
+function markActionRemoved(id){
+  actionRemovedIds[id]=true;
+  try{
+    var d=JSON.parse(localStorage.getItem("hoor-aleein-action-done-v1")||"[]");
+    if(!Array.isArray(d)) d=[];
+    if(d.indexOf(id)===-1) d.push(id);
+    localStorage.setItem("hoor-aleein-action-done-v1",JSON.stringify(d.slice(-100)));
+  }catch(e){}
+}
+function mergeStoredActionQueue(){
+  actionTombstones();
+  actionQueue=actionQueue.filter(function(e){ return !actionRemovedIds[e.localId]; });
+  /* Same cross-tab union as the owner queue: a chat message/issue
+     queued in another tab at the same moment must not be overwritten
+     by this tab's stale in-memory queue. */
+  try{
+    loadActionQueue().forEach(function(e){
+      if(actionRemovedIds[e.localId]) return;
+      if(!actionQueue.some(function(x){ return x.localId===e.localId; }))
+        actionQueue.push(e);
+    });
+  }catch(e){}
+}
 function saveActionQueue(){
+  mergeStoredActionQueue();
   try{ localStorage.setItem(ACTION_QUEUE_KEY,JSON.stringify(actionQueue)); }catch(e){ warnStorageFull(); }
 }
 function removeQueuedActionsFor(ref){
+  mergeStoredActionQueue();
   var removed=actionQueue.filter(function(e){ return e.ref===ref; });
+  removed.forEach(function(e){ markActionRemoved(e.localId); });
   if(!removed.length) return false;
   actionQueue=actionQueue.filter(function(e){ return e.ref!==ref; });
   saveActionQueue();
@@ -4828,12 +4969,15 @@ function removeQueuedActionsFor(ref){
 }
 function enqueueAction(entry){
   if(!entry.localId) entry.localId="a"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+  delete actionRemovedIds[entry.localId];
+  mergeStoredActionQueue();
   var existing=actionQueue.filter(function(e){ return e.localId===entry.localId; })[0];
   if(existing) return existing;
   entry.queuedAt=entry.queuedAt||new Date().toISOString();
   entry.attempts=entry.attempts||0;
   actionQueue.push(entry);
   saveActionQueue();
+  withQueueLock("hoor-action-queue",function(){ mergeStoredActionQueue(); saveActionQueue(); });
   return entry;
 }
 function postChatMessage(entry){
@@ -4879,7 +5023,7 @@ function processActionQueue(){
   if(!actionQueue.length) return Promise.resolve(true);
   actionQueuePromise=withQueueLock("hoor-action-queue",async function(){
     if(storedQueueRaw(ACTION_QUEUE_KEY)!==null){
-      actionQueue=loadActionQueue();
+      mergeStoredActionQueue();
       Object.keys(actionWaiters).forEach(function(id){
         if(!actionQueue.some(function(e){ return e.localId===id; })){
           var w=actionWaiters[id]; delete actionWaiters[id];
@@ -4902,6 +5046,7 @@ function processActionQueue(){
       attempted[entry.localId]=true;
       var ok=await performAction(entry);
       if(ok){
+        markActionRemoved(entry.localId);
         actionQueue=actionQueue.filter(function(e){ return e!==entry; });
         saveActionQueue();
         onActionSent(entry);
@@ -4931,6 +5076,14 @@ function processActionQueue(){
     if(actionQueue.length) scheduleActionRetry();
     else actionRetryStep=0;
     return true;
+  }).catch(function(){
+    actionQueuePromise=null;
+    Object.keys(actionWaiters).forEach(function(id){
+      var w=actionWaiters[id]; delete actionWaiters[id];
+      w.forEach(function(resolve){ resolve(false); });
+    });
+    if(actionQueue.length) scheduleActionRetry();
+    return false;
   });
   return actionQueuePromise;
 }
@@ -6205,15 +6358,29 @@ window.addEventListener("storage",function(e){
       if(!clean) return;
       applyData(clean);
       refreshOpenSurfaces();
-    }else if(e.key===OWNER_QUEUE_KEY&&typeof loadOwnerQueue==="function"){
-      ownerQueue=loadOwnerQueue();
-      if(typeof kickOwnerQueue==="function") kickOwnerQueue();
-    }else if(e.key===ACTION_QUEUE_KEY&&typeof loadActionQueue==="function"){
-      actionQueue=loadActionQueue();
-      if(typeof kickActionQueue==="function") kickActionQueue();
-    }else if(e.key===CUSTOMER_QUEUE_KEY&&typeof loadCustomerQueue==="function"){
-      customerQueue=loadCustomerQueue();
-      if(typeof kickCustomerQueue==="function") kickCustomerQueue();
+    }else if(e.key===OWNER_QUEUE_KEY&&typeof mergeStoredOwnerQueue==="function"){
+      /* Merge, never replace: replacing with a snapshot taken before
+         this tab's own enqueue silently drops its entry. Kick only
+         when a genuinely new entry arrived — otherwise the other
+         tab's failure-save (attempts++) would ping-pong both tabs
+         into an immediate-retry busy loop. */
+      var beforeOwner={};
+      ownerQueue.forEach(function(x){ beforeOwner[ownerQueueKey(x.table,x.ref)]=true; });
+      mergeStoredOwnerQueue();
+      if(ownerQueue.some(function(x){ return !beforeOwner[ownerQueueKey(x.table,x.ref)]; })
+         &&typeof kickOwnerQueue==="function") kickOwnerQueue();
+    }else if(e.key===ACTION_QUEUE_KEY&&typeof mergeStoredActionQueue==="function"){
+      var beforeAction={};
+      actionQueue.forEach(function(x){ beforeAction[x.localId]=true; });
+      mergeStoredActionQueue();
+      if(actionQueue.some(function(x){ return !beforeAction[x.localId]; })
+         &&typeof kickActionQueue==="function") kickActionQueue();
+    }else if(e.key===CUSTOMER_QUEUE_KEY&&typeof mergeStoredCustomerQueue==="function"){
+      var beforeCustomer={};
+      customerQueue.forEach(function(x){ beforeCustomer[JSON.stringify(x.payload)]=true; });
+      mergeStoredCustomerQueue();
+      if(customerQueue.some(function(x){ return !beforeCustomer[JSON.stringify(x.payload)]; })
+         &&typeof kickCustomerQueue==="function") kickCustomerQueue();
     }else if(typeof OWNER_KEY!=="undefined"&&e.key===OWNER_KEY&&typeof loadOwnerData==="function"){
       ownerData=loadOwnerData();
       if($("visitSheet")&&$("visitSheet").classList.contains("open")) renderVisit();
@@ -10337,23 +10504,34 @@ function sendRemoteCounters(type,data){
   var rows=[];
   if((type==="view"||type==="cart")&&data&&data.pid){
     var idx=productIndexById(data.pid);
-    rows.push({type:type,product_id:String(data.pid).slice(0,80),
-      category:idx>=0?PRODUCTS[idx].cat:null,qty:1});
+    if(idx<0) return; /* never send a forged/unknown product id */
+    var qv=parseInt(data.qty,10);
+    rows.push({type:type,product_id:PRODUCTS[idx].id,
+      category:PRODUCTS[idx].cat,
+      qty:type==="cart"?(qv>0?Math.min(qv,99):1):1});
   }else if(type==="order"&&data&&data.items&&data.items.length){
     data.items.forEach(function(it){
       var idx=productIndexById(it.pid), q=parseInt(it.qty,10);
-      rows.push({type:"order",product_id:String(it.pid||"").slice(0,80)||null,
-        category:idx>=0?PRODUCTS[idx].cat:null,
+      if(idx<0) return;
+      rows.push({type:"order",product_id:PRODUCTS[idx].id,
+        category:PRODUCTS[idx].cat,
         qty:(q>0?Math.min(q,999):1)});
     });
+    if(!rows.length) return;
   }else{
     rows.push({type:type,product_id:null,category:null,qty:1});
   }
   try{
-    var p=fetch(HOOR_SB+"/rest/v1/hoor_events",{method:"POST",
-      headers:ownerHeaders(true),body:JSON.stringify(rows),
+    var opts={method:"POST",headers:ownerHeaders(true),body:JSON.stringify(rows),
       cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",
-      keepalive:true});
+      keepalive:true};
+    /* A hanging stats request must not pile up connections on a slow
+       network and starve the order itself. */
+    if(window.AbortController){
+      var ctl=new AbortController(); opts.signal=ctl.signal;
+      setTimeout(function(){ try{ ctl.abort(); }catch(e){} },8000);
+    }
+    var p=fetch(HOOR_SB+"/rest/v1/hoor_events",opts);
     if(p&&p.catch) p.catch(function(){});
   }catch(e){}
 }
@@ -10429,7 +10607,17 @@ function initSilentCounters(){
       sessionStorage.setItem("hoor-visit-counted","1");
       trackEvent("visit",{});
     }
-  }catch(e){ trackEvent("visit",{}); }
+  }catch(e){
+    /* sessionStorage blocked (private mode): fall back to a 30-minute
+       localStorage window so reloads do not inflate the visit count. */
+    try{
+      var lastVisit=parseInt(localStorage.getItem("hoor-visit-at")||"0",10)||0;
+      if(Date.now()-lastVisit>30*60*1000){
+        localStorage.setItem("hoor-visit-at",String(Date.now()));
+        trackEvent("visit",{});
+      }
+    }catch(e2){ trackEvent("visit",{}); }
+  }
 }
 
 function fmtNum(n){
