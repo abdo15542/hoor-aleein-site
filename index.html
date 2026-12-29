@@ -2094,6 +2094,30 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
   .hero .quick-chip{min-height:52px;font-size:.78rem}
 }
 @media(max-width:340px){.hero .quick-chip{font-size:.72rem}}
+
+/* global home v10 (virtual-phone eye 2026-12-29): no clipping at 280 / large font, fab covers no photo */
+@media(max-width:860px){
+  .card-price{white-space:normal;max-width:100%;width:auto;justify-content:center;text-align:center;line-height:1.35;overflow-wrap:break-word}
+  .card-tools .card-tool{min-width:0;overflow:hidden}
+  .card-tools .card-tool span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .card-body .qcolor-btn{flex-direction:column;justify-content:center;gap:2px;min-height:48px;padding:4px 1px;min-width:0;overflow:hidden}
+  .card-body .qcolor-btn .dot{width:11px;height:11px}
+  #contactFab{width:46px;height:46px;min-height:46px;inset-inline-end:10px}
+  #contactFab .ic{width:21px;height:21px}
+  #contactFab.scrolling{opacity:0!important;pointer-events:none}
+  #contactFab{transition:opacity .15s,transform .15s}
+}
+@media(max-width:340px){
+  .brand b{font-size:.88rem;line-height:1.25}
+  .brand img{width:40px;height:40px}
+  .hbtn{min-width:34px;padding-inline:1px}
+  #shop .sec-head h2{font-size:1.12rem;white-space:nowrap}
+  .search-line{padding-inline:10px;gap:6px}
+  .search-line input{font-size:.9rem}
+  .card-tools .card-tool{font-size:9px}
+  .card-price{font-size:11px;padding-inline:6px}
+  .card-body .qcolor-btn{font-size:10px;min-height:46px}
+}
 </style>
 </head>
 <body id="top">
@@ -2179,7 +2203,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
       <p class="welcome-line">أهلاً بك في مجمع حور العين للتسوق</p>
       <h1>متجر مجمع <span class="gold">حور العين</span> الإلكتروني</h1>
       <p class="slogan">نبيع القطعة بسعر الجملة، وبخامات الماركات العالمية</p>
-      <div class="search-line" role="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input type="search" id="homeSearch" maxlength="120" placeholder="ابحث عن منتج، لون، أو ميزة…" aria-label="ابحث عن منتج بالاسم أو اللون أو الميزة" autocomplete="off"><button class="mic-btn" id="homeMic" type="button" aria-label="البحث بالصوت" hidden><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><div class="suggest" id="homeSuggest" hidden></div></div>
+      <div class="search-line" role="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input type="search" id="homeSearch" maxlength="120" placeholder="ابحث عن منتج أو لون…" aria-label="ابحث عن منتج بالاسم أو اللون أو الميزة" autocomplete="off"><button class="mic-btn" id="homeMic" type="button" aria-label="البحث بالصوت" hidden><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><div class="suggest" id="homeSuggest" hidden></div></div>
       <p class="lead">تسوّق ملابس الأولاد والبنات والملابس النسائية المعروضة، أضف ما يعجبك إلى السلة، ثم أكّد طلبك ليصل إلى المجمع مباشرة.</p>
       <div class="hero-cta">
         <a class="btn btn-gold" href="#shop">
@@ -4684,7 +4708,7 @@ function wireSuggest(inputId,boxId){
 wireSuggest("headSearch","headSuggest");
 wireSuggest("shopSearch","shopSuggest");
 if($("homeSearch")) wireSuggest("homeSearch","homeSuggest");
-(function(){var fab=$("contactFab");if(!fab)return;var upd=function(){fab.classList.toggle("show",window.scrollY>160);};window.addEventListener("scroll",upd,{passive:true});upd();})();
+(function(){var fab=$("contactFab");if(!fab)return;var t=null;var upd=function(){fab.classList.toggle("show",window.scrollY>160);fab.classList.add("scrolling");clearTimeout(t);t=setTimeout(function(){fab.classList.remove("scrolling");},200);};window.addEventListener("scroll",upd,{passive:true});fab.classList.toggle("show",window.scrollY>160);})();
 /* home search is a real input in its own line: typing filters instantly */
 $("headSearchBtn").addEventListener("click",function(){
   document.getElementById("shop").scrollIntoView({behavior:"smooth"});
