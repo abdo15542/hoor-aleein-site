@@ -1425,6 +1425,49 @@ html[data-theme="dark"] .chat-error{background:#2b1410;color:#f3b8ae}
   body.invoice-open .inv-item{break-inside:avoid}
 }
 
+
+/* ===== simplified invoice + messages (global-store pattern) ===== */
+.inv-steps{display:flex;gap:2px;margin:16px 0 4px}
+.inv-step{flex:1 1 0;min-width:0;text-align:center;position:relative;padding-top:16px;font-size:.72rem;font-weight:800;color:#8a94ad;line-height:1.45;overflow-wrap:anywhere}
+.inv-step::before{content:"";position:absolute;top:4px;inset-inline-start:50%;transform:translateX(50%);width:11px;height:11px;border-radius:50%;background:#fff;border:3px solid #c9cfe0;box-sizing:border-box;z-index:1}
+.inv-step::after{content:"";position:absolute;top:9px;inset-inline-start:calc(50% + 8px);width:calc(100% - 16px);height:2px;background:#e1e5ee}
+.inv-step:last-child::after{display:none}
+.inv-step.done{color:#14532d}.inv-step.done::before{background:#1e7a46;border-color:#1e7a46}
+.inv-step.done::after{background:#1e7a46}
+.inv-step.now{color:#0d1730}.inv-step.now::before{background:#c9a227;border-color:#c9a227;box-shadow:0 0 0 4px rgba(201,162,39,.25)}
+.inv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.inv-top .inv-ref{font-weight:900;color:#0d1730;font-size:1.05rem;overflow-wrap:anywhere}
+.inv-top .inv-date{color:#525d78;font-weight:700;font-size:.9rem;margin-inline-start:auto}
+.inv-status{border-radius:999px;padding:4px 14px;font-weight:900;font-size:.9rem;background:#fdf3d3;color:#7a5c08;border:1px solid #ecd27a}
+.inv-status.ok{background:#e6f4ea;color:#14532d;border-color:#a9d8b8}
+.inv-status.bad{background:#fdecea;color:#8c2b20;border-color:#e0a49c}
+.inv-line{font-weight:700;line-height:1.85;color:#1a2140;overflow-wrap:anywhere;margin-top:10px}
+.inv-line span{color:#525d78;font-weight:800}
+.invoice-paper{padding:20px}
+.inv-head img{width:52px;height:52px}
+.inv-item{grid-template-columns:74px 1fr;gap:12px;padding:10px;margin-bottom:9px;align-items:center}
+.inv-item img{width:74px;height:74px}
+.inv-details{margin-top:14px;border-top:1px dashed #c9cfe0;padding-top:6px}
+.inv-details summary{cursor:pointer;font-weight:900;color:#0d1730;min-height:44px;display:flex;align-items:center}
+.inv-actions{position:sticky;bottom:0;background:var(--surface,#fff);padding:10px 0 calc(4px + env(safe-area-inset-bottom,0px));z-index:2}
+html[data-theme="dark"] .inv-actions{background:#151e38}
+.inv-actions{grid-template-columns:repeat(3,1fr)}.inv-actions .btn-gold{grid-column:1/-1}.inv-actions .btn{padding:10px 4px;font-size:.92rem}.inv-head b{font-size:1.25rem}.inv-title{padding:5px 16px;font-size:.95rem}
+@media(max-width:640px){.inv-item{grid-template-columns:64px 1fr}.inv-item img{width:64px;height:64px}.inv-step{font-size:.66rem}}
+.chat-day{text-align:center;margin:6px 0 2px}
+.chat-day span{display:inline-block;background:var(--bg);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:2px 14px;font-size:.8rem;font-weight:900}
+.msg-sys{align-self:center;max-width:92%;text-align:center;background:#fdf8e7;border:1px solid rgba(201,162,39,.55);color:#5c4707;border-radius:14px;padding:9px 14px;font-weight:800;line-height:1.7;overflow-wrap:anywhere}
+html[data-theme="dark"] .msg-sys{background:#2a2410;color:#f3df9a}
+.msg-sys .msg-time{display:block;font-size:.74rem;font-weight:700;opacity:.75}
+.msg-bubble .msg-state{display:block;font-size:.76rem;font-weight:800;opacity:.85;margin-top:3px}
+.msg-retry{margin-top:6px;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:5px 14px;font-family:inherit;font-weight:900;min-height:40px}
+.chat-bottom{position:sticky;bottom:0;background:var(--surface,#fff);padding-bottom:calc(2px + env(safe-area-inset-bottom,0px));z-index:2}
+html[data-theme="dark"] .chat-bottom{background:#151e38}
+.chat-replies{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chat-replies::-webkit-scrollbar{display:none}
+.chat-replies button{flex:1 1 auto;white-space:normal;line-height:1.35;min-height:44px;padding:8px 15px;border-radius:999px;border:1.5px solid rgba(201,162,39,.65);background:var(--bg);color:var(--navy);font-family:inherit;font-weight:900;cursor:pointer}
+.chat-attach{flex:0 0 auto;width:54px;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:1.35rem;cursor:pointer}
+.chat-compose textarea{resize:none;overflow-y:auto}
+
 /* ===== order issues / lost reference / honest offline notes ===== */
 .issue-types{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
 @media(max-width:560px){.issue-types{grid-template-columns:1fr}}
@@ -3471,11 +3514,15 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
       <button class="quick-chip" type="button" data-quick="track">🔎 تتبع الطلب</button>
       <button class="quick-chip" type="button" data-quick="banks">🏦 حسابات التحويل</button>
     </div>
+    <div class="chat-bottom">
+    <div class="chat-replies" id="chatReplies" aria-label="ردود سريعة"></div>
     <div class="chat-compose">
-      <textarea id="chatInput" maxlength="1000" placeholder="اكتب رسالتك للمجمع هنا…" aria-label="رسالتك للمجمع"></textarea>
+      <button class="chat-attach" id="chatAttach" type="button" aria-label="إرفاق واصل التحويل" title="إرفاق واصل التحويل">📷</button>
+      <textarea id="chatInput" maxlength="1000" rows="1" placeholder="اكتب رسالتك للمجمع هنا…" aria-label="رسالتك للمجمع"></textarea>
       <button class="chat-send" id="chatSend" type="button">إرسال</button>
     </div>
-    <p class="chat-hint">رسائلك وردود المجمع محفوظة داخل هذا الطلب / الاستفسار برقمه، لا تضيع بين المحادثات.</p>
+    <p class="chat-hint">ردود المجمع تصلك هنا داخل طلبك.</p>
+    </div>
     <div class="mini-actions"><button id="chatRefresh" type="button">تحديث المحادثة</button></div>
   </div>
 </div>
@@ -6052,6 +6099,29 @@ function cancelOrderByRef(ref,btn){
   });
 }
 
+
+/* ---- simplified messages: date dividers, system cards, short times ---- */
+function fmtTimeOnly(iso){var d=new Date(iso);if(isNaN(d.getTime()))return "";
+  try{return d.toLocaleTimeString("ar-LY",{hour:"numeric",minute:"2-digit"});}catch(e){return "";}}
+function chatDayLabel(iso){var d=new Date(iso);if(isNaN(d.getTime()))return "";
+  var now=new Date(),day=function(x){return x.getFullYear()+"-"+x.getMonth()+"-"+x.getDate();};
+  if(day(d)===day(now))return "اليوم";
+  var y=new Date(now.getTime()-86400000);if(day(d)===day(y))return "أمس";
+  try{return d.toLocaleDateString("ar-LY",{dateStyle:"medium"});}catch(e){return day(d);}}
+var AUTO_MSG_RE=/^(أهلاً بك|قبلنا طلبك|تأكدنا من دخول|شكراً لك، تأكدنا|طلبك( رقم \S+)? قيد التجهيز|طلبك( رقم \S+)? جاهز للتسليم|تم تسليم طلبك|أُلغي طلبك|رُدّ مبلغ|عذراً، نفدت|شكراً لك، استلمت واصل|راجعت حسابي ولم يدخل|استلمت واصل|لم يدخل المبلغ|سأتصل بك الآن|أُرسل واصل التحويل|وصل واصل التحويل)/;
+function isAutoMsg(m){return m.sender!=="customer"&&AUTO_MSG_RE.test(String(m.body||"").trim());}
+function shortAutoMsg(body){
+  return String(body||"").replace(/طلبك رقم \S+/g,"طلبك").replace(/طلب رقم \S+/g,"الطلب").trim();}
+function orderStepsHTML(status){
+  if(status==="cancelled"||status==="refunded")
+    return '<div class="inv-top"><span class="inv-status bad">'+esc(statusInfo(status).label)+'</span></div>';
+  var labels=["تم الاستلام","بانتظار التحويل","تم تأكيد دخول المبلغ","قيد التجهيز","تم التسليم"];
+  var idx={pending_send:0,"new":0,awaiting_transfer:1,transferred:2,confirmed:3,phone_no_answer:3,out_of_stock:3,delivered:4}[status];
+  if(idx===undefined)idx=1;
+  return '<div class="inv-steps" aria-label="خطوات الطلب">'+labels.map(function(l,i){
+    return '<div class="inv-step'+(i<idx?" done":i===idx?" now":"")+'">'+esc(l)+'</div>';}).join("")+'</div>';
+}
+
 /* ---- thread chat inside each order / inquiry ---- */
 var chatState={type:"order",ref:""}, chatDrafts={}, lastChatRows=[];
 function chatContextHTML(type,ref){
@@ -6059,7 +6129,7 @@ function chatContextHTML(type,ref){
     var o=orderByRef(ref);
     if(o){
       return "<b>طلبك:</b> "+o.items.map(function(it){ return esc(it.name)+" — "+esc(it.color)+(it.size?" — المقاس: "+esc(it.size):"")+" × "+esc(String(it.qty)); }).join("، ")
-        +"<br><b>الحالة:</b> "+esc(statusInfo(o.status).label)+" — <b>مصرف التحويل:</b> "+esc(o.bank||"—");
+        +"<br><b>الحالة:</b> "+esc(statusInfo(o.status).label);
     }
     return "<b>طلب برقم</b> <span dir=\"ltr\">"+esc(ref)+"</span> — تفاصيله غير محفوظة على هذا الجهاز، لكن محادثته مع المجمع محفوظة برقمه.";
   }
@@ -6077,12 +6147,18 @@ function openChat(type,ref){
   chatState={type:type==="inquiry"?"inquiry":"order",ref:ref};
   $("chatTitle").textContent=chatState.type==="order"?"محادثة المجمع داخل الطلب":"محادثة المجمع داخل الاستفسار";
   $("chatSub").innerHTML=(chatState.type==="order"?"رقم الطلب: ":"رقم الاستفسار: ")
-    +"<span dir=\"ltr\"><b>"+esc(ref)+"</b></span> — كلامك مع المجمع محفوظ هنا بجانب رقمك، وردوده تصلك في نفس المحادثة.";
+    +"<span dir=\"ltr\"><b>"+esc(ref)+"</b></span>";
+  var replies=chatState.type==="order"
+    ?["أين طلبي؟","أرسلت الواصل","أريد تغيير المقاس أو اللون"]
+    :["هل من جديد؟","شكراً لكم"];
+  $("chatReplies").innerHTML=replies.map(function(t){
+    return '<button type="button" data-chat-reply="'+esc(t)+'">'+esc(t)+'</button>';}).join("");
   $("chatContext").innerHTML=chatContextHTML(chatState.type,ref);
   $("chatError").hidden=true; $("chatError").textContent="";
   $("chatInput").value=chatDrafts[chatState.type+"|"+ref]||"";
   lastChatRows=[];
   showSheet("chatSheet");
+  autoGrowChat();
   processActionQueue();
   loadChat();
 }
@@ -6108,18 +6184,28 @@ function renderChatMessages(rows){
       return c||a._i-b._i;
     }).slice(-300);
   var box=$("chatMsgs");
-  var sorted=lastChatRows;
+  var sorted=lastChatRows,lastDay="";
   var html=sorted.map(function(m){
+    var day=chatDayLabel(m.created_at),head="";
+    if(day&&day!==lastDay){lastDay=day;head='<div class="chat-day"><span>'+esc(day)+'</span></div>';}
+    if(isAutoMsg(m)){
+      return head+'<div class="msg-sys">'+esc(shortAutoMsg(m.body))
+        +(m.created_at?'<span class="msg-time">'+esc(fmtTimeOnly(m.created_at))+'</span>':"")+'</div>';
+    }
     var me=m.sender==="customer";
-    return '<div class="msg-row '+(me?"me":"them")+'"><div class="msg-bubble">'
+    return head+'<div class="msg-row '+(me?"me":"them")+'"><div class="msg-bubble">'
       +'<span class="msg-who">'+(me?"أنت":"المجمع")+'</span>'
       +esc(m.body||"")
-      +(m.created_at?'<span class="msg-time">'+esc(fmtDate(m.created_at))+'</span>':"")
+      +(m.created_at?'<span class="msg-time">'+esc(fmtTimeOnly(m.created_at))+'</span>':"")
       +'</div></div>';
   }).join("");
   html+=pendingChatMessages().map(function(e){
-    return '<div class="msg-row me"><div class="msg-bubble"><span class="msg-who">أنت — بانتظار الإرسال</span>'
-      +esc(e.body)+'<span class="msg-time">حُفظت على جهازك وستُرسل تلقائياً عند عودة النت</span></div></div>';
+    var failed=(e.attempts||0)>0;
+    return '<div class="msg-row me"><div class="msg-bubble"><span class="msg-who">أنت</span>'
+      +esc(e.body)
+      +'<span class="msg-state">'+(failed?"⚠ لم تُرسل بعد — محفوظة على جهازك":"قيد الإرسال…")+'</span>'
+      +(failed?'<button class="msg-retry" type="button" data-chat-retry>إعادة المحاولة</button>':"")
+      +'</div></div>';
   }).join("");
   var nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;
   var prevTop=box.scrollTop;
@@ -6147,11 +6233,11 @@ function loadChat(){
     err.hidden=false;
   });
 }
-function sendChat(){
-  var body=stripInvisible($("chatInput").value);
+function sendChat(preset){
+  var body=stripInvisible(typeof preset==="string"?preset:$("chatInput").value);
   if(!body){ toast("اكتب رسالتك للمجمع أولاً"); $("chatInput").focus(); return; }
   var entry={kind:"message",threadType:chatState.type,ref:chatState.ref,body:body};
-  $("chatInput").value="";
+  if(typeof preset!=="string"){$("chatInput").value="";autoGrowChat();}
   delete chatDrafts[chatState.type+"|"+chatState.ref];
   enqueueAction(entry);
   renderChatMessages(lastChatRows);
@@ -6175,33 +6261,28 @@ function sendChat(){
 
 /* ---- customer invoice ---- */
 function invoiceText(o){
-  var lines=["فاتورة طلب — مجمع حور العين للتسوق","رقم الطلب: "+o.ref,
-    "تاريخ الطلب: "+fmtDate(o.date),"حالة الطلب: "+statusInfo(o.status).label,"————————————",
-    "الاسم: "+(o.customer?o.customer.name:""),"الهاتف: "+(o.customer?o.customer.phone:""),
-    "وسيلة تواصل ثانية: "+((o.customer&&o.customer.secondContact)||"—"),
-    "المدينة: "+(o.customer?o.customer.city:""),"العنوان: "+(o.customer?o.customer.address:""),
-    "————————————","القطع المطلوبة:"];
+  var cust=o.customer||{};
+  var lines=["فاتورة طلب — مجمع حور العين للتسوق",
+    "رقم الطلب: "+o.ref+" — "+fmtDate(o.date),
+    "الحالة: "+statusInfo(o.status).label,"————————————"];
   (o.items||[]).forEach(function(it,i){
     lines.push((i+1)+". "+it.name+" — اللون: "+it.color+" — المقاس: "+(it.size||"يُؤكد عند الطلب")+" — الكمية: "+it.qty);
   });
-  lines.push("عدد القطع الكلي: "+(o.items||[]).reduce(function(n,it){ return n+it.qty; },0));
-  lines.push("السعر: يُؤكد عند الطلب");
+  lines.push("عدد القطع: "+(o.items||[]).reduce(function(n,it){ return n+it.qty; },0)+" — السعر يُؤكد عند الطلب");
   lines.push("————————————");
-  lines.push("مصرف التحويل: "+(o.bank||"—"));
+  lines.push("الزبون: "+(cust.name||"")+" — "+(cust.phone||""));
+  lines.push("المدينة والعنوان: "+[cust.city,cust.address].filter(Boolean).join(" — "));
+  if(cust.secondContact) lines.push("تواصل ثانٍ: "+cust.secondContact);
+  if(cust.notes) lines.push("ملاحظات: "+cust.notes);
   var bank=BANKS.filter(function(b){ return b.name===o.bank; })[0];
-  if(bank){
-    lines.push("المستفيد: "+bank.beneficiary);
-    lines.push("رقم الحساب: "+bank.account);
-    lines.push("الآيبان: "+bank.iban);
-  }
-  lines.push("————————————");
-  lines.push("حالة الطلب خطوة بخطوة:");
+  lines.push("مصرف التحويل: "+(o.bank||"—")+(bank?" — المستفيد: "+bank.beneficiary:""));
+  if(bank){ lines.push("رقم الحساب: "+bank.account); lines.push("الآيبان: "+bank.iban); }
+  lines.push("————————————","التفاصيل:");
   displayHistory(o.status,o.history,o.statusUpdatedAt,o.date).forEach(function(e){
     lines.push("- "+statusInfo(e.status).label+(e.at?" — "+fmtDate(e.at):"")+(e.note?" — "+e.note:""));
   });
   if(o.customerChoice) lines.push("اختيارك بعد نفاد القطعة: "+oosChoiceLabel(o.customerChoice));
-  lines.push("تنبيه: لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه، وصورة إشعار التحويل وحدها لا تكفي.");
-  lines.push("إن كان هاتفك مقفلاً أو خاطئاً أو لا يرد، سيراسلك المجمع في محادثة الطلب وعلى وسيلة التواصل الثانية، ولن يخرج الطلب حتى يتواصل معك. صحّح رقمك من محادثة الطلب أو من «عندي مشكلة في طلبي» ثم «عنوان أو هاتف خاطئ».");
+  lines.push("تنبيه: الواصل وحده لا يثبت الدفع. لا تجهيز ولا تسليم قبل رؤية المبلغ في حساب المجمع وتأكيده.");
   return lines.join("\n");
 }
 function openInvoice(o){
@@ -6209,58 +6290,58 @@ function openInvoice(o){
   var bank=BANKS.filter(function(b){ return b.name===o.bank; })[0];
   var totalQty=(o.items||[]).reduce(function(n,it){ return n+it.qty; },0);
   var cust=o.customer||{};
+  var paid=["transferred","confirmed","delivered"].indexOf(o.status)>-1;
+  var ended=["cancelled","refunded"].indexOf(o.status)>-1;
+  var pr=transferProofs.filter(function(x){return x.orderRef===o.ref;})[0];
+  var details=[];
+  if(cust.secondContact) details.push('<div class="inv-line"><span>تواصل ثانٍ:</span> <b>'+esc(cust.secondContact)+'</b></div>');
+  if(/^https:\/\//i.test(cust.location||"")) details.push('<div class="inv-line"><span>موقع التوصيل:</span> <b><a href="'+esc(cust.location)+'" target="_blank" rel="noopener">افتح الموقع على الخريطة</a></b></div>');
+  if(cust.notes) details.push('<div class="inv-line"><span>ملاحظات:</span> <b>'+esc(cust.notes)+'</b></div>');
+  if(o.customerChoice) details.push('<div class="inv-line"><span>اختيارك بعد نفاد القطعة:</span> <b>'+esc(oosChoiceLabel(o.customerChoice))+(o.choicePending?" — بانتظار الإرسال":"")+'</b></div>');
   $("invoiceBox").setAttribute("data-invoice-ref",o.ref);
   $("invoiceBox").innerHTML=
     '<div class="invoice-paper" id="invoicePrint">'
     +'<div class="inv-head"><img src="'+__HOOR_ASSETS["assets/logo-clean.webp"]+'" alt="شعار مجمع حور العين">'
-    +'<div><b>مجمع حور العين للتسوق</b><small>HOOR ALEEIN — نبيع القطعة بسعر الجملة، وبخامات الماركات العالمية</small></div>'
+    +'<div><b>مجمع حور العين للتسوق</b><small>نبيع القطعة بسعر الجملة، وبخامات الماركات العالمية</small></div>'
     +'<span class="inv-title">فاتورة طلب</span></div>'
-    +'<div class="inv-meta">'
-    +'<div><small>رقم الطلب</small><b dir="ltr">'+esc(o.ref)+'</b></div>'
-    +'<div><small>تاريخ الطلب</small><b>'+esc(fmtDate(o.date))+'</b></div>'
-    +'<div><small>حالة الطلب الآن</small><b>'+esc(statusInfo(o.status).label)+'</b></div>'
-    +'</div>'
-    +'<h4>بيانات الزبون</h4><div class="inv-grid">'
-    +'<div><span>الاسم:</span> <b>'+esc(cust.name||"—")+'</b></div>'
-    +'<div><span>الهاتف:</span> <b dir="ltr">'+esc(cust.phone||"—")+'</b></div>'
-    +'<div><span>وسيلة تواصل ثانية:</span> <b>'+esc(cust.secondContact||"—")+'</b></div>'
-    +'<div><span>المدينة:</span> <b>'+esc(cust.city||"—")+'</b></div>'
-    +'<div><span>العنوان:</span> <b>'+esc(cust.address||"—")+'</b></div>'
-    +(/^https:\/\//i.test(cust.location||"")?'<div><span>موقع التوصيل:</span> <b><a href="'+esc(cust.location)+'" target="_blank" rel="noopener">افتح الموقع على الخريطة</a></b></div>':"")
-    +(cust.notes?'<div><span>ملاحظات:</span> <b>'+esc(cust.notes)+'</b></div>':"")
-    +'</div>'
+    +'<div class="inv-top"><span class="inv-ref" dir="ltr">'+esc(o.ref)+'</span>'
+    +'<span class="inv-status'+(paid?" ok":ended?" bad":"")+'">'+esc(statusInfo(o.status).label)+'</span>'
+    +'<span class="inv-date">'+esc(fmtDate(o.date))+'</span></div>'
+    +orderStepsHTML(o.status)
     +'<h4>القطع المطلوبة</h4>'
     +(o.items||[]).map(function(it){
       var img=it.img||(productById(it.id)?productById(it.id).img:"");
       return '<div class="inv-item"><img src="'+esc(img)+'" alt="'+esc(it.name+" — "+it.color)+'">'
         +'<div><b>'+esc(it.name)+'</b>'
-        +'<small>اللون: '+esc(it.color)+'</small>'
-        +'<small>المقاس: '+esc(it.size||"يُؤكد عند الطلب")+'</small>'
-        +'<small>الكمية: '+esc(String(it.qty))+'</small></div></div>';
+        +'<small>اللون: '+esc(it.color)+' — المقاس: '+esc(it.size||"يُؤكد عند الطلب")+' — الكمية: '+esc(String(it.qty))+'</small>'
+        +'</div></div>';
     }).join("")
-    +'<div class="inv-total">عدد القطع الكلي: '+totalQty+' — السعر يُؤكد عند الطلب</div>'
-    +'<h4>مصرف التحويل</h4><div class="inv-bank"><b>'+esc(o.bank||"—")+'</b>'
-    +(bank?'<br>المستفيد: '+esc(bank.beneficiary)
+    +'<div class="inv-total">عدد القطع: '+totalQty+' — السعر يُؤكد عند الطلب</div>'
+    +'<div class="inv-line"><span>الزبون:</span> <b>'+esc(cust.name||"—")+'</b> — <b dir="ltr">'+esc(cust.phone||"—")+'</b>'
+    +'<br><span>المدينة والعنوان:</span> <b>'+esc([cust.city,cust.address].filter(Boolean).join(" — ")||"—")+'</b></div>'
+    +'<div class="inv-line"><span>مصرف التحويل:</span> <b>'+esc(o.bank||"—")+'</b>'
+    +(bank?' — المستفيد: '+esc(bank.beneficiary)
       +'<br>رقم الحساب: <span class="ltr">'+esc(bank.account)+'</span>'
-      +'<br>الآيبان: <span class="ltr">'+esc(spacedIban(bank.iban))+'</span>':"")
+      +' — الآيبان: <span class="ltr">'+esc(spacedIban(bank.iban))+'</span>':"")
     +'</div>'
+    +(pr?'<div class="inv-line" style="display:flex;gap:10px;align-items:center">'
+      +(pr.receiptThumb?'<img class="receipt-thumb" src="'+pr.receiptThumb+'" alt="واصل التحويل المرسل">':"")
+      +'<span>📷 أُرسل الواصل للمجمع'+(pr.amount?" — "+buyMoney(pr.amount)+" د.ل":"")+(paid?" — وتأكد دخول المبلغ ✓":" — بانتظار تأكيد دخول المبلغ.")+'</span></div>':"")
+    +(paid?'<div class="transfer-warn" style="background:#e6f4ea;border-color:#a9d8b8;color:#14532d"><b>✓ تأكد دخول المبلغ في حساب المجمع.</b></div>'
+      :ended?""
+      :'<div class="transfer-warn"><b>⚠ الواصل وحده لا يثبت الدفع.</b> لا تجهيز ولا تسليم قبل رؤية المبلغ في حساب المجمع وتأكيده.</div>')
+    +'<details class="inv-details"><summary>التفاصيل</summary>'
+    +details.join("")
     +'<h4>حالة الطلب خطوة بخطوة</h4>'
     +historyHTML(displayHistory(o.status,o.history,o.statusUpdatedAt,o.date))
-    +(o.customerChoice?'<p class="inv-bank" style="margin-top:12px"><b>اختيارك بعد نفاد القطعة:</b> '+esc(oosChoiceLabel(o.customerChoice))+(o.choicePending?" — بانتظار الإرسال إلى المجمع":"")+'</p>':"")
-    +'<div class="transfer-warn"><b>تنبيه:</b> لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه فعلاً؛ صورة إشعار التحويل وحدها لا تكفي. وإن دفعت ولم تستلم، فحقك محفوظ برقم طلبك هذا حتى التسليم أو إرجاع مبلغك كاملاً بنفس التحويل.<br><b>إن كان هاتفك مقفلاً أو خاطئاً أو لا يرد</b> سيراسلك المجمع في محادثة هذا الطلب وعلى وسيلة التواصل الثانية التي تركتها، ولن يخرج الطلب حتى يتواصل معك. صحّح رقمك من محادثة الطلب أو من «عندي مشكلة في طلبي» ثم «عنوان أو هاتف خاطئ».</div>'
-    +'<p class="inv-foot">شكراً لتسوقك من مجمع حور العين — احتفظ برقم طلبك أعلاه لتتبع حالته ومراسلة المجمع داخل الطلب.</p>'
+    +'</details>'
     +'</div>'
-    +(function(){var pr=transferProofs.filter(function(x){return x.orderRef===o.ref;})[0];
-      return pr?'<h4>واصل التحويل المرسل</h4><div class="inv-bank" style="display:flex;gap:10px;align-items:center">'
-        +(pr.receiptThumb?'<img class="receipt-thumb" src="'+pr.receiptThumb+'" alt="واصل التحويل المرسل">':"")
-        +'<span>أُرسل الواصل للمجمع'+(pr.amount?" — "+buyMoney(pr.amount)+" د.ل":"")+' — بانتظار تأكيد دخول المبلغ في حسابه. الواصل وحده لا يثبت الدفع.</span></div>':"";})()
     +'<div class="inv-actions no-print">'
     +'<button class="btn btn-gold" type="button" data-order-receipt-send="'+esc(o.ref)+'">📷 إرسال واصل التحويل</button>'
-    +'<button class="btn btn-navy" id="invDownload" type="button">تنزيل الفاتورة نصياً</button>'
+    +'<button class="btn btn-navy" type="button" data-open-chat="order" data-chat-ref="'+esc(o.ref)+'">💬 محادثة المجمع</button>'
+    +'<button class="btn" id="invDownload" type="button" style="color:var(--navy)">حفظ الفاتورة</button>'
     +'<button class="btn" id="invCopy" type="button" style="color:var(--navy)">نسخ الفاتورة</button>'
-    +'<button class="btn" type="button" data-open-chat="order" data-chat-ref="'+esc(o.ref)+'" style="color:var(--navy)">محادثة الطلب</button>'
-    +'</div>'
-    +'<p class="scope-note no-print">نزّل النسخة النصية من فاتورتك واحتفظ بها، أو انسخها وألصقها أينما تريد.</p>';
+    +'</div>';
   document.body.classList.add("invoice-open");
   showSheet("invoiceSheet");
   $("invDownload").addEventListener("click",function(){
@@ -6271,6 +6352,7 @@ function openInvoice(o){
     copyText(invoiceText(o)).then(function(ok){ toast(ok?"✓ نُسخت فاتورتك":"تعذّر النسخ التلقائي"); });
   });
 }
+
 function closeInvoice(){
   document.body.classList.remove("invoice-open");
   hideSheet("invoiceSheet");
@@ -6281,8 +6363,19 @@ document.querySelectorAll("[data-close-chat]").forEach(function(b){ b.addEventLi
 $("chatSheet").addEventListener("click",function(e){ if(e.target===this) closeChat(); });
 $("chatSend").addEventListener("click",sendChat);
 $("chatRefresh").addEventListener("click",function(){ processActionQueue(); loadChat(); });
+function autoGrowChat(){var t=$("chatInput");t.style.height="auto";
+  t.style.height=Math.min(t.scrollHeight,140)+"px";}
 $("chatInput").addEventListener("input",function(){
   chatDrafts[chatState.type+"|"+chatState.ref]=$("chatInput").value;
+  autoGrowChat();
+});
+$("chatReplies").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-chat-reply]"):null;
+  if(b)sendChat(b.getAttribute("data-chat-reply"));
+});
+$("chatMsgs").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-chat-retry]"):null;
+  if(b){b.disabled=true;b.textContent="جارٍ الإرسال…";kickActionQueue();}
 });
 $("chatInput").addEventListener("keydown",function(e){
   if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); sendChat(); }
@@ -11215,9 +11308,11 @@ document.addEventListener("click",function(e){
     var pay=document.getElementById("pay"); if(pay) pay.scrollIntoView({behavior:"smooth"});
   }
 });
-var chatReceiptBtn=$("chatReceipt");
-if(chatReceiptBtn) chatReceiptBtn.addEventListener("click",function(){
-  pickReceipt(chatState.type==="order"?chatState.ref:latestOrderRef());
+["chatReceipt","chatAttach"].forEach(function(id){
+  var b=$(id);if(!b)return;
+  b.addEventListener("click",function(){
+    pickReceipt(chatState.type==="order"?chatState.ref:latestOrderRef());
+  });
 });
 
 
