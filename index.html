@@ -3448,7 +3448,7 @@ function sendInquiryToOwner(ref,payload){
    name, phone, city, second_contact) once per login/change. If the connection
    is down it waits in a local queue and the UI says so until it truly arrives. */
 var CUSTOMER_QUEUE_KEY="hoor-aleein-customer-queue-v1";
-var customerQueue=loadCustomerQueue(), customerQueuePromise=null, loginReturnToCheckout=false;
+var customerQueue=loadCustomerQueue(), customerQueuePromise=null, loginReturnToCheckout=false, pendingCheckoutAfterLogin=false;
 var customerRetryTimer=null, customerRetryStep=0;
 function scheduleCustomerRetry(){
   if(customerRetryTimer||!customerQueue.length) return;
@@ -3620,7 +3620,7 @@ function renderCustomerAccountBox(){
       +'</div></div>';
   }else{
     box.innerHTML='<div class="customer-account-card"><h4>دخول الزبائن</h4>'
-      +'<p>ادخل باسمك ورقم هاتفك وتأكيده ومدينتك، فتُعبّأ بياناتك في كل طلب. الدخول برقمك لتسهيل طلباتك، وتأكيد الطلب يتم بالتواصل معك من المجمع.</p>'
+      +'<p>تصفح وتسوق بحرية دون دخول، وادخل باسمك ورقم هاتفك عند إتمام الطلب فقط، فتُعبّأ بياناتك في كل طلب. تأكيد الطلب يتم بالتواصل معك من المجمع.</p>'
       +'<div class="customer-actions">'
       +'<button type="button" class="btn btn-gold" data-customer-action="login">دخول برقم الهاتف</button>'
       +'</div></div>';
@@ -3632,7 +3632,7 @@ function renderCheckoutLoginNote(){
     box.innerHTML='<span class="grow">أنت داخل باسم <b>'+esc(profile.name)+'</b> — عبّأنا بياناتك من دخولك. أعد كتابة رقم هاتفك في خانة التأكيد للتأكد منه قبل الطلب.</span>'
       +'<button type="button" data-customer-action="change">تغيير الرقم</button>';
   }else{
-    box.innerHTML='<span class="grow">ادخل برقم هاتفك لتعبئة بياناتك تلقائياً في هذا الطلب وطلباتك القادمة.</span>'
+    box.innerHTML='<span class="grow">الدخول برقم هاتفك مطلوب لإتمام هذا الطلب — سلتك محفوظة كما هي، وبعد الدخول تعود لخطوة الطلب مباشرة.</span>'
       +'<button type="button" data-customer-action="login">دخول الزبائن</button>';
   }
 }
@@ -3651,7 +3651,8 @@ function openLogin(fromCheckout){
   $("loginSecond").value=profile.secondContact||"";
   $("loginTitle").textContent=profile.loggedIn?"تغيير رقم الهاتف":"دخول الزبائن";
   $("loginSubmitLbl").textContent=profile.loggedIn?"حفظ التغيير":"دخول";
-  $("loginStatus").textContent=profile.loggedIn?customerRegStatusText():"";
+  $("loginStatus").textContent=profile.loggedIn?customerRegStatusText()
+    :(loginReturnToCheckout?"سلتك محفوظة كما هي — ادخل برقم هاتفك لإتمام طلبك، وستعود لخطوة الطلب مباشرة دون أن تبدأ من الصفر.":"");
   showSheet("loginSheet");
   setTimeout(function(){
     var target=profile.loggedIn?$("loginPhone"):($("loginName").value?$("loginPhone"):$("loginName"));
@@ -3661,6 +3662,7 @@ function openLogin(fromCheckout){
 function closeLogin(){
   hideSheet("loginSheet");
   loginReturnToCheckout=false;
+  pendingCheckoutAfterLogin=false;
 }
 function fillCheckoutFromLogin(){
   $("inName").value=profile.name||"";
@@ -3734,9 +3736,12 @@ $("loginForm").addEventListener("submit",function(e){
   persist();
   enqueueCustomerRegistration();
   renderCustomerUI();
-  var backToCheckout=loginReturnToCheckout&&$("checkoutSheet").classList.contains("open");
+  var backToCheckout=loginReturnToCheckout&&($("checkoutSheet").classList.contains("open")||pendingCheckoutAfterLogin);
   closeLogin();
-  if(backToCheckout) fillCheckoutFromLogin();
+  if(backToCheckout){
+    if(!$("checkoutSheet").classList.contains("open")) openCheckout();
+    fillCheckoutFromLogin();
+  }
   renderCustomerUI();
   toast(wasLogged?"✓ حُفظ رقمك الجديد":"✓ أهلاً بك، "+firstNameOf(name)+" — عبّأنا بياناتك لطلباتك");
   processCustomerQueue();
@@ -4207,6 +4212,9 @@ function renderAddrPicker(){
 }
 function openCheckout(){
   if(!cartCount()){ toast("سلتك فارغة — أضف منتجاً أولاً"); document.getElementById("shop").scrollIntoView({behavior:"smooth"}); return; }
+  /* Browse freely; phone login is asked only at checkout, cart untouched. */
+  if($("detailSheet")&&$("detailSheet").classList.contains("open")&&typeof closeProduct==="function") closeProduct();
+  if(!profile.loggedIn){ pendingCheckoutAfterLogin=true; openLogin(true); return; }
   trackEvent("checkout",{});
   $("checkoutFormWrap").hidden=false; $("checkoutSuccess").hidden=true;
   renderAddrPicker();
@@ -4246,6 +4254,7 @@ function setInvalid(fieldId,bad){ $(fieldId).classList.toggle("invalid",bad); re
 var checkoutSubmitting=false;
 function submitCheckoutForm(){
   if(checkoutSubmitting){ toast("جارٍ إرسال طلبك السابق — انتظر لحظة حتى يصل ثم أكّد هذا الطلب"); return; }
+  if(!profile.loggedIn){ pendingCheckoutAfterLogin=true; openLogin(true); return; }
   var name=stripInvisible($("inName").value);
   var phoneCheck=checkLibyaPhone($("inPhone").value);
   var phone=phoneCheck.ok?phoneCheck.phone:"";
