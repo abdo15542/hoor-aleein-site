@@ -3025,7 +3025,7 @@ function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function latinDigits(s){ return String(s).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}); }
 function stripInvisible(s){ return String(s||"").replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad]/g,"").trim(); }
-function norm(s){ return latinDigits(String(s)).replace(/[إأآٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ً-ٰٟـ\u200b-\u200f\ufeff]/g,"").trim().toLowerCase(); }
+function norm(s){ return latinDigits(String(s)).replace(/[إأآٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ً-ٰٟـ\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad]/g,"").trim().toLowerCase(); }
 /* Arabic keyboards type Arabic-Indic/Persian digits; type=number fields
    silently drop them in some browsers, so convert at input time. */
 document.addEventListener("beforeinput",function(e){
@@ -5182,7 +5182,13 @@ document.addEventListener("visibilitychange",function(){
 /* ---- remote order status (status + history + choice + issues) ---- */
 function extractOrderStatusInfo(data){
   if(!data) return null;
-  if(typeof data==="string") return data.trim()?{status:data.trim(),updated_at:"",history:[],customer_choice:"",issues:[]}:null;
+  /* A malformed/wrong-shape server reply must never be shown as the
+     order's real status: only the known status contract counts. */
+  function knownStatus(v){ var t=String(v||"").trim();
+    if(t==="sent"||t==="awaiting") t="awaiting_transfer";
+    return (ORDER_STATUS[t]&&t!=="pending_send")?t:""; }
+  if(typeof data==="string"){ var ks=knownStatus(data);
+    return ks?{status:ks,updated_at:"",history:[],customer_choice:"",issues:[]}:null; }
   if(Array.isArray(data)){
     if(!data.length) return null;
     return extractOrderStatusInfo(data[0]);
@@ -5191,7 +5197,8 @@ function extractOrderStatusInfo(data){
     var st=typeof data.status==="string"?data.status.trim()
       :(typeof data.state==="string"?data.state.trim()
       :(typeof data.hoor_order_status==="string"?data.hoor_order_status.trim():""));
-    if(!st&&!data.history&&!data.issues) return null;
+    st=knownStatus(st);
+    if(!st) return null;
     return {
       status:st,
       updated_at:typeof data.updated_at==="string"?data.updated_at:(typeof data.updatedAt==="string"?data.updatedAt:""),
@@ -6364,9 +6371,9 @@ function applyData(clean){
   specialRequests=clean.specialRequests||[]; wardrobe=clean.wardrobe||[]; savingGoal=clean.savingGoal||null;
   transferProofs=clean.transferProofs||[]; bodyMeasures=clean.bodyMeasures||[];
 }
-var persistReady=false;
+var persistReady=false, suppressPersist=0;
 function persist(){
-  if(!persistReady) return;
+  if(!persistReady||suppressPersist) return;
   try{
     localStorage.setItem(STORE_KEY,JSON.stringify({
       profile:profile,addresses:addresses,orders:orders.map(function(o){var c={};for(var k in o)c[k]=o[k];
@@ -6437,8 +6444,11 @@ window.addEventListener("storage",function(e){
       if(!e.newValue) return;
       var clean=sanitizeData(JSON.parse(e.newValue));
       if(!clean) return;
-      applyData(clean);
-      refreshOpenSurfaces();
+      /* Refreshing from another tab's state must never re-persist:
+         updateBadges()->persist() with this tab's snapshot could
+         overwrite a newer cart/theme another tab just saved. */
+      suppressPersist++;
+      try{ applyData(clean); refreshOpenSurfaces(); }finally{ suppressPersist--; }
     }else if(e.key===OWNER_QUEUE_KEY&&typeof mergeStoredOwnerQueue==="function"){
       /* Merge, never replace: replacing with a snapshot taken before
          this tab's own enqueue silently drops its entry. Kick only
