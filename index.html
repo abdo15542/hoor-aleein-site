@@ -10327,56 +10327,39 @@ function loadOwnerData(){
 function saveOwnerData(){
   try{ localStorage.setItem(OWNER_KEY,JSON.stringify(ownerData)); }catch(e){}
 }
-/* Real cross-device counters: silent GET hits only. Keys carry the event
-   type, the local date, the product's index in PRODUCTS (which is already
-   in the canonical 0..11 order) and its category — never a name, phone,
-   city or any other personal data. Nothing here is shown to customers. */
-var COUNTER_BASE="https://abacus.jasoncameron.dev/hit/hoor-aleein-9x4k7m2q/";
-function counterHit(key){
+/* Real cross-device statistics on the owner's own Supabase (hoor_events),
+   replacing the external counters that stopped answering. Rows carry
+   only the event type, the product's stable id, its category and quantity —
+   never a name, phone, city or any personal data. Nothing here is shown to
+   customers; only the owner dashboard can read the numbers back. */
+function sendRemoteCounters(type,data){
+  if(type!=="visit"&&type!=="view"&&type!=="cart"&&type!=="checkout"&&type!=="order") return;
+  var rows=[];
+  if((type==="view"||type==="cart")&&data&&data.pid){
+    var idx=productIndexById(data.pid);
+    rows.push({type:type,product_id:String(data.pid).slice(0,80),
+      category:idx>=0?PRODUCTS[idx].cat:null,qty:1});
+  }else if(type==="order"&&data&&data.items&&data.items.length){
+    data.items.forEach(function(it){
+      var idx=productIndexById(it.pid), q=parseInt(it.qty,10);
+      rows.push({type:"order",product_id:String(it.pid||"").slice(0,80)||null,
+        category:idx>=0?PRODUCTS[idx].cat:null,
+        qty:(q>0?Math.min(q,999):1)});
+    });
+  }else{
+    rows.push({type:type,product_id:null,category:null,qty:1});
+  }
   try{
-    var url=COUNTER_BASE+key;
-    if(window.fetch){
-      var p=fetch(url,{method:"GET",mode:"no-cors",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",keepalive:true});
-      if(p&&p.catch) p.catch(function(){});
-    }else{
-      var img=new Image();
-      img.referrerPolicy="no-referrer";
-      img.src=url;
-    }
+    var p=fetch(HOOR_SB+"/rest/v1/hoor_events",{method:"POST",
+      headers:ownerHeaders(true),body:JSON.stringify(rows),
+      cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",
+      keepalive:true});
+    if(p&&p.catch) p.catch(function(){});
   }catch(e){}
 }
 function productIndexById(id){
   for(var i=0;i<PRODUCTS.length;i++) if(PRODUCTS[i].id===id) return i;
   return -1;
-}
-function sendRemoteCounters(type,data){
-  if(type!=="visit"&&type!=="view"&&type!=="cart"&&type!=="checkout"&&type!=="order") return;
-  var now=new Date();
-  var mm=now.getMonth()+1, dd=now.getDate();
-  var day=String(now.getFullYear())+(mm<10?"0":"")+mm+(dd<10?"0":"")+dd;
-  counterHit("total-"+type);
-  counterHit("d"+day+"-"+type);
-  if((type==="view"||type==="cart")&&data&&data.pid){
-    var idx=productIndexById(data.pid);
-    if(idx>=0){
-      counterHit("total-"+type+"-p"+idx);
-      if(type==="view"){
-        var cat=PRODUCTS[idx].cat;
-        if(cat==="boys"||cat==="girls"||cat==="women") counterHit("total-cat-"+cat);
-      }
-    }
-  }
-  if(type==="order"&&data&&data.items&&data.items.length){
-    var pieces=0;
-    data.items.forEach(function(it){
-      var idx=productIndexById(it.pid);
-      if(idx>=0) counterHit("total-order-p"+idx);
-      var q=parseInt(it.qty,10);
-      if(q>0) pieces+=Math.min(q,999);
-    });
-    /* one hit per piece, capped: a 99x15 cart must not fire ~1500 GETs */
-    for(var i=0;i<Math.min(pieces,60);i++) counterHit("total-pieces");
-  }
 }
 function trackEvent(type,data){
   var now=Date.now();
