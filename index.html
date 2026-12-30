@@ -1680,6 +1680,12 @@ html[data-theme="dark"] .receipt-pick{color:#eef1fb}
 .order-quick::-webkit-scrollbar{display:none}
 .chat-quick{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
 .chat-quick::-webkit-scrollbar{display:none}
+
+.courier-box{border:2px solid rgba(201,162,39,.7);border-radius:14px;padding:12px;margin:10px 0;background:rgba(201,162,39,.08)}
+.courier-box b{color:var(--navy)}
+.courier-map{height:280px;border-radius:12px;overflow:hidden;margin-top:10px;border:1px solid #d8d2bd;z-index:0}
+.courier-map .leaflet-container{height:100%;width:100%;font-family:inherit}
+.courier-loc-note{font-size:.9rem;margin-top:8px}
 </style>
 
 <style id="restore-ui">
@@ -4754,12 +4760,104 @@ function deliveryCode(o){
 window.__hoorDeliveryCode=deliveryCode;
 function confirmReceived(ref){
   var o=orderByRef(ref); if(!o||o.receivedConfirmed) return;
-  o.receivedConfirmed=true; persist();
-  enqueueAction({kind:"message",threadType:"order",ref:ref,body:"استلمت طلبي ✓"});
-  processActionQueue();
-  toast("✓ سُجّل استلامك — شكراً لك");
-  if($("ordersSheet").classList.contains("open")) renderOrders();
-  if($("invoiceBox").getAttribute("data-invoice-ref")===ref) openInvoice(o);
+  /* Server-stamped proof: once recorded with date/time the customer
+     cannot undo it; only the owner can reopen after a real mistake.
+     Offline: the message queue carries it and the owner marks it. */
+  hoorRpc("hoor_customer_received",{p_ref:ref}).then(function(data){
+    if(data&&data.ok){
+      o.receivedConfirmed=true; o.status="delivered"; persist();
+      toast("✓ سُجّل استلامك بالتاريخ والوقت — شكراً لك");
+    }else{
+      o.receivedConfirmed=true; persist();
+      enqueueAction({kind:"message",threadType:"order",ref:ref,body:"استلمت طلبي ✓"});
+      processActionQueue();
+      toast("✓ سُجّل استلامك — شكراً لك");
+    }
+    if($("ordersSheet").classList.contains("open")) renderOrders();
+    if($("invoiceBox").getAttribute("data-invoice-ref")===ref) openInvoice(o);
+  },function(){
+    o.receivedConfirmed=true; persist();
+    enqueueAction({kind:"message",threadType:"order",ref:ref,body:"استلمت طلبي ✓"});
+    processActionQueue();
+    toast("✓ سُجّل استلامك — شكراً لك");
+    if($("ordersSheet").classList.contains("open")) renderOrders();
+    if($("invoiceBox").getAttribute("data-invoice-ref")===ref) openInvoice(o);
+  });
+}
+/* ===== courier (مندوب) + live GPS map in order tracking =====
+   Real Leaflet/OpenStreetMap map, loaded only when a courier is on the
+   way. Location exists only during on_way; if the courier refused the
+   permission or disconnected, the last known point shows with its time
+   — a location is never invented. */
+var COURIER_STAGE={assigned:"استلم المندوب طلبك قريباً",picked_up:"استلم المندوب طلبك من المجمع",
+  on_way:"مندوبك في الطريق إليك",delivered:"تم التسليم",failed:"تعذر التسليم"};
+var leafletLoading=null,courierMaps={};
+function loadLeaflet(){
+  if(window.L) return Promise.resolve(true);
+  if(leafletLoading) return leafletLoading;
+  leafletLoading=new Promise(function(resolve){
+    var css=document.createElement("link");css.rel="stylesheet";
+    css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    document.head.appendChild(css);
+    var s=document.createElement("script");
+    s.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    s.onload=function(){resolve(!!window.L)};
+    s.onerror=function(){leafletLoading=null;resolve(false)};
+    document.head.appendChild(s);
+  });
+  return leafletLoading;
+}
+function courierBoxHTML(o){
+  var c=o.courier; if(!c||!c.name) return "";
+  var h='<div class="courier-box"><b>🚚 مندوبك: '+esc(c.name)+'</b>'
+    +' — '+esc(COURIER_STAGE[c.stage]||c.stage||"");
+  if(c.stage==="failed"&&c.fail_reason) h+='<br>'+esc(c.fail_reason);
+  if(c.stage==="on_way"){
+    if(typeof c.lat==="number"&&typeof c.lng==="number"){
+      h+='<div class="courier-map" data-courier-map="'+esc(o.ref)+'"></div>'
+        +'<div class="courier-loc-note">آخر موقع معروف للمندوب: '
+        +esc(fmtDate(c.loc_at||""))
+        +(typeof c.accuracy==="number"?' — بدقة نحو '+Math.round(c.accuracy)+' متراً':"")
+        +'</div>';
+    }else{
+      h+='<div class="courier-loc-note">المندوب في الطريق، ولم يصل موقعه بعد — '
+        +'قد يكون لم يفعّل إذن الموقع أو انقطع اتصاله. تظهر الخريطة فور وصول أول موقع.</div>';
+    }
+  }
+  return h+'</div>';
+}
+function initCourierMaps(){
+  var els=document.querySelectorAll("[data-courier-map]");
+  if(!els.length) return;
+  loadLeaflet().then(function(ok){
+    if(!ok){ els.forEach(function(el){
+      el.innerHTML='<div class="courier-loc-note" style="padding:12px">تعذّر تحميل الخريطة الآن — موقع المندوب محفوظ وسيظهر عند عودة الاتصال.</div>';
+    }); return; }
+    els.forEach(function(el){
+      var ref=el.getAttribute("data-courier-map"),o=orderByRef(ref),c=o&&o.courier;
+      if(!c||typeof c.lat!=="number"||typeof c.lng!=="number") return;
+      var m=courierMaps[ref];
+      if(!m||m._container!==el){
+        if(m){ try{m.remove()}catch(e){} }
+        m=L.map(el).setView([c.lat,c.lng],15);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+          {maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
+        m._courierMarker=L.marker([c.lat,c.lng]).addTo(m)
+          .bindPopup("مندوبك: "+c.name);
+        if(typeof c.accuracy==="number"&&c.accuracy>0)
+          m._courierCircle=L.circle([c.lat,c.lng],{radius:c.accuracy}).addTo(m);
+        courierMaps[ref]=m;
+        setTimeout(function(){ try{m.invalidateSize()}catch(e){} },200);
+      }else{
+        m._courierMarker.setLatLng([c.lat,c.lng]);
+        if(m._courierCircle&&typeof c.accuracy==="number"){
+          m._courierCircle.setLatLng([c.lat,c.lng]);
+          m._courierCircle.setRadius(c.accuracy);
+        }
+        m.panTo([c.lat,c.lng]);
+      }
+    });
+  });
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-confirm-received]"):null;
@@ -5944,7 +6042,8 @@ function extractOrderStatusInfo(data){
       updated_at:typeof data.updated_at==="string"?data.updated_at:(typeof data.updatedAt==="string"?data.updatedAt:""),
       history:Array.isArray(data.history)?data.history:[],
       customer_choice:typeof data.customer_choice==="string"?data.customer_choice:(typeof data.customerChoice==="string"?data.customerChoice:""),
-      issues:Array.isArray(data.issues)?data.issues:[]
+      issues:Array.isArray(data.issues)?data.issues:[],
+      courier:(data.courier&&typeof data.courier==="object")?data.courier:null
     };
   }
   return null;
@@ -5999,6 +6098,7 @@ function applyRemoteOrderInfo(order,info){
   if(info.customer_choice){ order.customerChoice=info.customer_choice; order.choicePending=false; }
   if(info.updated_at) order.statusUpdatedAt=info.updated_at;
   if(info.issues&&info.issues.length) mergeServerIssues(order,info.issues);
+  if(info.courier) order.courier=info.courier;
   order.sentToOwner=true;
 }
 function refreshOrderStatus(order,manual){
@@ -6471,6 +6571,8 @@ function openInvoice(o){
         +'</div></div>';
     }).join("")
     +totalsHTML(o.pricing||totalsFor(o.items||[],cust.city||""),cust.city||"")
+    +((o.courier&&o.courier.name)
+      ?'<div class="inv-line"><span>المندوب:</span> <b>'+esc(o.courier.name)+'</b> — '+esc(COURIER_STAGE[o.courier.stage]||"")+'</div>':"")
     +((o.status==="transferred"||o.status==="confirmed")
       ?'<div class="inv-line"><span>رمز الاستلام:</span> <b dir="ltr" style="font-size:1.25rem;letter-spacing:3px">'+deliveryCode(o)+'</b></div>':"")
     +'<div class="inv-line"><span>الزبون:</span> <b>'+esc(cust.name||"—")+'</b> — <b dir="ltr">'+esc(cust.phone||"—")+'</b>'
@@ -6727,6 +6829,7 @@ function renderOrders(){
         ? '<div class="transfer-warn"><b>تم التسليم:</b> استلمت طلبك، وتاريخ التسليم مسجل في خطوات طلبك بالأسفل. إن وجدت تلفاً أو عيباً فافتح «عندي مشكلة في طلبي».</div>'
         : "")
       +(o.sendRejected&&!o.sentToOwner?rejectedOrderHTML(o):"")
+      +courierBoxHTML(o)
       +historyHTML(displayHistory(o.status,o.history,o.statusUpdatedAt,o.date))
       +(o.status==="out_of_stock"?oosChoiceHTML(o.ref,o.customerChoice||"",!!o.choicePending):"")
       +issuesHTML(o.ref)
@@ -6828,6 +6931,7 @@ function renderOrders(){
     });
   });
   renderReturns();
+  initCourierMaps();
 }
 function openOrders(){
   renderOrders();
@@ -6963,6 +7067,15 @@ function sanitizeData(data){
         customerChoice:["alternative","wait","refund"].indexOf(o.customerChoice)!==-1?o.customerChoice:"",
         choicePending:!!o.choicePending, cancelPending:!!o.cancelPending,
         statusUpdatedAt:cleanStr(o.statusUpdatedAt,40), issues:cleanIssues(o.issues),
+        receivedConfirmed:!!o.receivedConfirmed,
+        pricing:(o.pricing&&typeof o.pricing==="object")?o.pricing:null,
+        courier:(o.courier&&typeof o.courier==="object"&&cleanStr(o.courier.name,80))
+          ?{name:cleanStr(o.courier.name,80),stage:cleanStr(o.courier.stage,30),
+            fail_reason:cleanStr(o.courier.fail_reason,300),
+            lat:typeof o.courier.lat==="number"?o.courier.lat:null,
+            lng:typeof o.courier.lng==="number"?o.courier.lng:null,
+            accuracy:typeof o.courier.accuracy==="number"?o.courier.accuracy:null,
+            loc_at:cleanStr(o.courier.loc_at,40)}:null,
         text:cleanStr(o.text,4000), coupon:cleanStr(o.coupon,40), bank:cleanStr(o.bank,120),
         gift:(o.gift&&typeof o.gift==="object"&&cleanStr(o.gift.to,80))?{to:cleanStr(o.gift.to,80),from:cleanStr(o.gift.from,80),msg:cleanStr(o.gift.msg,500),occasion:cleanStr(o.gift.occasion,40)||"بدون مناسبة"}:null,
         familyName:cleanStr(o.familyName,80),
