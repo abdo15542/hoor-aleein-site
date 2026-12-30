@@ -441,7 +441,7 @@ footer p{margin:13px auto 0;max-width:36rem}
 .tl-step.done{color:var(--green)}
 .tl-step.done::before{background:var(--green)}
 .tl-step.done::after{background:var(--green);border-color:var(--green)}
-.order-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.order-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.order-actions button{min-width:0;white-space:normal;line-height:1.35;padding:10px 6px}
 .order-actions button,.order-actions select{border:1.5px solid var(--line);background:#fff;border-radius:12px;font-weight:900;color:var(--navy);padding:10px 16px;min-height:46px;font-family:inherit;font-size:.95rem}
 .order-actions button:hover{border-color:var(--gold)}
 .order-actions .danger{color:var(--red)}
@@ -540,7 +540,7 @@ body.has-compare-tray{padding-bottom:190px}
 .cart-tools button:hover{border-color:var(--gold)}.cart-tools svg{width:18px;height:18px;color:var(--gold-dark)}
 .saved-cart,.alert-card{border:1px solid var(--line);border-radius:16px;padding:15px 17px;margin-bottom:12px;background:var(--surface)}
 .saved-cart b,.alert-card b{color:var(--navy)}.saved-cart small,.alert-card small{color:var(--muted);font-weight:700;display:block;line-height:1.65}
-.mini-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.mini-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}.mini-actions button,.mini-actions a{justify-content:center;text-align:center;min-width:0;white-space:normal;line-height:1.35}.mini-actions>:only-child{grid-column:1/-1}
 .mini-actions button,.mini-actions a{border:1.5px solid var(--line);background:var(--bg);border-radius:11px;font-weight:900;color:var(--navy);padding:9px 15px;min-height:42px;text-decoration:none;display:inline-flex;align-items:center}
 .mini-actions .primary{background:var(--gold);border-color:var(--gold);color:#241a02}.mini-actions .danger{color:var(--red)}
 .quick-reorder{background:var(--navy);border-radius:20px;padding:22px 24px;color:#dbe2f2;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -1662,7 +1662,7 @@ body.sheet-open .toast,body.cart-open .toast{top:auto;bottom:calc(84px + max(env
 @media(max-width:340px){#themeBtn{display:none}.brand b{font-size:.92rem}}
 
 /* ===== receipt photo + quick options (2026-12-29) ===== */
-.quick-bar{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.quick-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0 4px}.quick-bar .quick-chip{justify-content:center;text-align:center;min-width:0;white-space:normal;line-height:1.35;padding:10px 6px}
 .quick-bar::-webkit-scrollbar{display:none}
 .quick-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(201,162,39,.65);background:#fff;color:var(--navy);font-weight:900;font-size:.95rem;cursor:pointer;box-shadow:0 4px 12px rgba(13,23,48,.07)}
 .quick-chip:active{transform:scale(.97)}
@@ -1676,9 +1676,9 @@ html[data-theme="dark"] .quick-chip.gold{background:linear-gradient(135deg,#e8c7
 html[data-theme="dark"] .receipt-pick{color:#eef1fb}
 .receipt-preview{width:100%;max-height:340px;object-fit:contain;border-radius:16px;border:1.5px solid rgba(201,162,39,.6);background:#fff}
 .receipt-thumb{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1.5px solid rgba(201,162,39,.6);flex:0 0 auto}
-.order-quick{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.order-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 0 2px}.order-quick .quick-chip{justify-content:center;text-align:center;min-width:0;white-space:normal;line-height:1.35;padding:10px 6px}.order-quick .quick-chip.gold{grid-column:1/-1}
 .order-quick::-webkit-scrollbar{display:none}
-.chat-quick{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chat-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 0 2px}.chat-quick .quick-chip{justify-content:center;text-align:center;min-width:0;white-space:normal;line-height:1.35;padding:10px 6px}.chat-quick .quick-chip.gold{grid-column:1/-1}
 .chat-quick::-webkit-scrollbar{display:none}
 
 .courier-box{border:2px solid rgba(201,162,39,.7);border-radius:14px;padding:12px;margin:10px 0;background:rgba(201,162,39,.08)}
@@ -2778,7 +2778,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
       </details>
       <details>
         <summary>حوّلت المبلغ، كيف أرسل إثبات التحويل؟</summary>
-        <p>افتح «إثبات التحويل المصرفي» من قسم «خدمات الشراء والدفع» أو من «حسابي»، واملأ رقم طلبك والمصرف والمبلغ واسم المُحوِّل، وسنجهّز لك رسالة مرتبة بالمبلغ أرقاماً وحروفاً. أرسلها إلى المجمع مباشرة، وسيتحقق من دخول المبلغ فعلياً في حسابه قبل تأكيد الاستلام؛ صورة الإشعار وحدها لا تكفي. وإن أردت التأكد من مبلغك قبل التحويل فخدمة «المبلغ بالحروف ورسوم التحويل» تكتبه لك بالحروف وتحسب رسوم مصرفك.</p>
+        <p>افتح «إثبات التحويل المصرفي» من قسم «خدمات الشراء والدفع» أو من «حسابي»، واملأ رقم طلبك والمصرف والمبلغ واسم المُحوِّل، وسنجهّز لك رسالة مرتبة بالمبلغ أرقاماً وحروفاً. أرسلها إلى المجمع مباشرة، وإن أردت التأكد من مبلغك قبل التحويل فخدمة «المبلغ بالحروف ورسوم التحويل» تكتبه لك بالحروف وتحسب رسوم مصرفك.</p>
       </details>
       <details>
         <summary>كيف أعرف مقاس طفلي الصحيح وأنسّق ألوان القطعة؟</summary>
@@ -2951,7 +2951,6 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
         <div class="form-sec"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z"/><path d="M9 8h6M9 12h6"/></svg> ملخص الطلب</div>
         <div class="order-sum" id="orderSum"></div>
 
-        <div class="transfer-warn">⚠ لا تجهيز ولا تسليم قبل تأكيد المجمع دخول المبلغ في حسابه. الواصل وحده لا يثبت الدفع.</div>
 
         <button type="submit" class="btn btn-gold">
           <svg class="ic" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>
@@ -3481,7 +3480,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
   <div class="sheet-card">
     <div class="sheet-head"><h3><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z"/><path d="m9 13 2 2 4-4.5"/></svg> إرسال واصل التحويل</h3>
       <button class="icon-x" data-close-proof type="button" aria-label="إغلاق إثبات التحويل"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <p class="sheet-sub">بعد أن يؤكد لك المجمع سعر طلبك وتحوّل المبلغ، املأ هذه البيانات وستصل إلى المجمع مباشرة. سيتحقق المجمع من دخول المبلغ فعلياً في حسابه قبل تأكيد الاستلام، فصورة الإشعار وحدها لا تكفي. تُحفظ إثباتاتك على جهازك.</p>
+    <p class="sheet-sub">بيانات الواصل تصل إلى المجمع مباشرة مربوطة برقم طلبك. تُحفظ إثباتاتك على جهازك.</p>
     <div id="proofBox"></div>
   </div>
 </div>
@@ -5441,7 +5440,7 @@ function submitCheckoutForm(){
         $("successالمحادثةLabel").textContent="نسخ تفاصيل الطلب للتواصل";
       }else{
         $("successTitle").textContent="تم حفظ طلبك — لم يصل بعد";
-        $("successMsg").textContent="حُفظ طلبك برقم "+ref+" في «طلباتي» وفاتورته جاهزة بالأسفل، ولم يصل إلى المجمع بعد بسبب الاتصال. سنعيد إرساله تلقائياً عند عودة النت أو فتح الموقع، أو أرسله الآن عبر محادثة المجمع. وحالته «بانتظار تأكيد التحويل»: لا يُجهَّز ولا يُسلَّم قبل تأكيد المجمع دخول المبلغ في حسابه.";
+        $("successMsg").textContent="حُفظ طلبك برقم "+ref+" في «طلباتي» وفاتورته جاهزة بالأسفل، ولم يصل إلى المجمع بعد بسبب الاتصال. سنعيد إرساله تلقائياً عند عودة النت أو فتح الموقع، أو أرسله الآن عبر محادثة المجمع.";
         $("successالمحادثة").className="btn btn-fb";
         $("successالمحادثة").style.color="";
         $("successالمحادثةLabel").textContent="نسخ تفاصيل الطلب للتواصل";
@@ -5745,6 +5744,14 @@ function cleanOrderHistory(h){
 }
 function displayHistory(status,history,updatedAt,date){
   var hist=cleanOrderHistory(history);
+  /* Idempotent display: a repeated status step (double confirm /
+     double preparing) shows once, at its first time. */
+  var seenSt={},dedup=[];
+  hist.forEach(function(e){
+    if(seenSt[e.status]&&["new","awaiting_transfer","transferred","confirmed","delivered","refunded"].indexOf(e.status)>-1) return;
+    seenSt[e.status]=1; dedup.push(e);
+  });
+  hist=dedup;
   if(!hist.length){
     hist=[{status:status||"awaiting_transfer",at:updatedAt||date||"",note:""}];
   }else if(status&&status!=="pending_send"&&hist[hist.length-1].status!==status){
@@ -6150,7 +6157,7 @@ function refreshOrderStatuses(){
 
 /* ---- issues: every expected problem, with its solution ---- */
 var ISSUE_TYPES=[
-  {k:"forged_receipt",label:"إيصال / تحويل لم يصل",solution:"صورة الإشعار وحدها لا تكفي، ولا يُسلَّم الطلب قبل أن يرى المجمع المبلغ داخلاً في حسابه فعلاً. اكتب في التفاصيل: المصرف الذي حوّلت منه، والمبلغ، ووقت التحويل، واسم المرسل كما يظهر في الإشعار، وسيطابقها المجمع مع حسابه ويرد عليك في محادثة الطلب."},
+  {k:"forged_receipt",label:"إيصال / تحويل لم يصل",solution:"اكتب في التفاصيل: المصرف الذي حوّلت منه، والمبلغ، ووقت التحويل، واسم المرسل كما يظهر في الإشعار، وسيطابقها المجمع مع حسابه ويرد عليك في محادثة الطلب."},
   {k:"paid_not_received",label:"دفعت ولم أستلم",solution:"حقك محفوظ ومسجل برقم طلبك والمبلغ والمصرف وحالة الطلب، فلا يضيع ولا يُنسى. أرسل المشكلة وسيرد عليك المجمع في محادثة الطلب بموعد التسليم، وإن تعذّر التسليم لأي سبب يُرد لك مبلغك كاملاً بنفس التحويل وتظهر حالة «تم الإرجاع» بتاريخها."},
   {k:"out_of_stock",label:"نفدت القطعة",solution:"إن نفدت القطعة بعد دفعك فالخيار لك: قطعة بديلة بنفس القيمة، أو انتظار توفرها، أو إرجاع كامل للمبلغ بنفس التحويل. اكتب اختيارك في التفاصيل، وسيؤكده المجمع معك في محادثة الطلب."},
   {k:"wrong_size",label:"مقاس خاطئ / استبدال",solution:"يُستبدل المقاس بنفس القطعة إن توفر المقاس المطلوب. اكتب المقاس الذي وصلك والمقاس الذي تريده، وحافظ على القطعة بحالتها حتى يؤكد المجمع الاستبدال وطريقته في محادثة الطلب."},
@@ -6431,6 +6438,14 @@ function renderChatMessages(rows){
       return c||a._i-b._i;
     }).slice(-300);
   var box=$("chatMsgs");
+  /* Same automatic status message never shows twice. */
+  var seenAuto={};
+  lastChatRows=lastChatRows.filter(function(m){
+    if(!isAutoMsg(m)) return true;
+    var k=shortAutoMsg(m.body).slice(0,40);
+    if(seenAuto[k]) return false;
+    seenAuto[k]=1; return true;
+  });
   var sorted=lastChatRows,lastDay="";
   var html=sorted.map(function(m){
     var day=chatDayLabel(m.created_at),head="";
@@ -6584,7 +6599,7 @@ function openInvoice(o){
     +'</div>'
     +(pr?'<div class="inv-line" style="display:flex;gap:10px;align-items:center">'
       +(pr.receiptThumb?'<img class="receipt-thumb" src="'+pr.receiptThumb+'" alt="واصل التحويل المرسل">':"")
-      +'<span>📷 أُرسل الواصل للمجمع'+(pr.amount?" — "+buyMoney(pr.amount)+" د.ل":"")+(paid?" — وتأكد دخول المبلغ ✓":" — بانتظار تأكيد دخول المبلغ.")+'</span></div>':"")
+      +'<span>📷 أُرسل الواصل للمجمع'+(pr.amount?" — "+buyMoney(pr.amount)+" د.ل":"")+(paid?" — تأكد دخول المبلغ ✓":"")+'</span></div>':"")
     +(paid?'<div class="transfer-warn" style="background:#e6f4ea;border-color:#a9d8b8;color:#14532d"><b>✓ تأكد دخول المبلغ في حساب المجمع.</b></div>':"")
     +'<details class="inv-details"><summary>التفاصيل</summary>'
     +details.join("")
@@ -6816,9 +6831,7 @@ function renderOrders(){
       +(o.cancelPending?'<br><b>طلب إلغاء هذا الطلب بانتظار الإرسال</b> — لم يُلغَ بعد، وسيُرسل تلقائياً عند عودة النت.':"")
       +'<br>نقاط الولاء من هذا الطلب: <b>'+pointsForOrder(o)+' نقطة</b>'
       +'</div>'
-      +(o.status==="awaiting_transfer"
-        ? '<div class="transfer-warn"><b>بانتظار تأكيد التحويل:</b> لا يُجهَّز ولا يُسلَّم طلبك قبل أن يؤكد المجمع دخول المبلغ في حسابه فعلاً؛ صورة إشعار التحويل وحدها لا تكفي.</div>'
-        : "")
+      +""
       +(o.status==="phone_no_answer"
         ? '<div class="transfer-warn"><b>الهاتف لا يرد:</b> حاول المجمع الاتصال بك ولم يصلك. راسله الآن في محادثة هذا الطلب، أو صحّح رقمك من «عندي مشكلة في طلبي» ثم «عنوان أو هاتف خاطئ» — ولن يخرج طلبك حتى يتواصل معك.</div>'
         : "")
@@ -6836,7 +6849,7 @@ function renderOrders(){
       +(function(){var pr=transferProofs.filter(function(x){return x.orderRef===o.ref;})[0];
         return pr?'<div class="transfer-warn" style="display:flex;gap:10px;align-items:center">'
           +(pr.receiptThumb?'<img class="receipt-thumb" src="'+pr.receiptThumb+'" alt="واصل التحويل المرسل">':"")
-          +'<span><b>أُرسل واصل التحويل للمجمع</b>'+(pr.amount?" — "+buyMoney(pr.amount)+" د.ل":"")+' — بانتظار تأكيد دخول المبلغ في حسابه. الواصل وحده لا يثبت الدفع.</span></div>':"";})()
+          +'<span><b>أُرسل واصل التحويل للمجمع</b>'+(pr.amount?" — "+buyMoney(pr.amount)+" د.ل":"")+'</span></div>':"";})()
       +'<div class="order-quick" aria-label="خيارات سريعة لهذا الطلب">'
       +'<button class="quick-chip gold" type="button" data-order-receipt-send="'+esc(o.ref)+'">📷 إرسال الواصل</button>'
       +(((o.status==="transferred"||o.status==="confirmed")&&!o.receivedConfirmed)
@@ -8250,7 +8263,7 @@ function renderTrackResult(raw,local,info,remoteError){
       html+='<p class="scope-note" style="margin:8px 0 0"><b>الحالة الحقيقية عند المجمع:</b> '+esc(st.label)+'</p>'
         +historyHTML(displayHistory(remote,info.history,info.updated_at,local?local.date:""));
       if(remote==="awaiting_transfer"){
-        html+='<div class="transfer-warn"><b>بانتظار تأكيد التحويل:</b> لا يُجهَّز ولا يُسلَّم طلبك قبل أن يؤكد المجمع دخول المبلغ في حسابه فعلاً؛ صورة إشعار التحويل وحدها لا تكفي.</div>';
+        html+='';
       }
       if(remote==="phone_no_answer"){
         html+='<div class="transfer-warn"><b>الهاتف لا يرد:</b> حاول المجمع الاتصال بك ولم يصلك. راسله في محادثة هذا الطلب، أو صحّح رقمك من «عندي مشكلة في طلبي» ثم «عنوان أو هاتف خاطئ» — ولن يخرج طلبك حتى يتواصل معك.</div>';
@@ -11117,7 +11130,7 @@ function proofMessage(p){
   if(p.date) lines.push("تاريخ التحويل: "+p.date);
   if(p.txn) lines.push("رقم العملية / المرجع: "+p.txn);
   if(p.note) lines.push("ملاحظة: "+p.note);
-  lines.push("أرجو التحقق من دخول المبلغ فعلياً في حسابكم، ثم تأكيد استلامه وتجهيز طلبي. صورة الإشعار وحدها لا تكفي للتأكيد.");
+  lines.push("أرجو تأكيد الاستلام.");
   return lines.join("\n");
 }
 function renderProofSaved(){
@@ -11158,7 +11171,6 @@ function renderProof(){
       ? '<img class="receipt-preview" id="prPreview" src="'+proofImage+'" alt="صورة واصل التحويل">'
         +'<button class="btn" id="prPick" type="button" style="width:100%;margin-top:10px;color:var(--navy)">تغيير صورة الواصل</button>'
       : '<button class="receipt-pick" id="prPick" type="button">📷 اختر صورة واصل التحويل من هاتفك<small>صورة إشعار التحويل من تطبيق مصرفك — تُضغط تلقائياً وتُرسل مربوطة برقم طلبك</small></button>')
-    +'<p class="mini-note" style="margin:10px 0 0">⚠ الواصل وحده لا يثبت الدفع — لا تجهيز قبل تأكيد دخول المبلغ في حساب المجمع.</p>'
     +'<div class="field" style="margin-top:14px"><label for="prAmount">المبلغ المحوَّل (د.ل)'+(proofImage?" — اختياري مع الصورة":" *")+'</label><input id="prAmount" type="text" maxlength="12" min="0" step="0.001" inputmode="decimal" placeholder="مثال: 150"></div>'
     +'<div class="field"><label for="prSender">اسم المُحوِّل كما في المصرف *</label><input id="prSender" maxlength="80" type="text" value="' +esc(senderVal)+'" placeholder="مثال: محمد أحمد" autocomplete="name"></div>'
     +'<details class="opt-fold"><summary>تفاصيل الواصل — معبأة تلقائياً، عدّلها إن لزم</summary>'
@@ -11174,7 +11186,6 @@ function renderProof(){
     +'</details>'
     +'<div id="prWords" class="mini-note" style="margin-top:12px" role="status" aria-live="polite"></div>'
     +'<button class="btn btn-gold receipt-big" id="prConfirm" type="button" style="margin-top:14px">📷 إرسال الواصل للمجمع الآن</button>'
-    +'<p class="mini-note" style="margin:10px 0 0">الواصل وحده لا يثبت الدفع.</p>'
     +'<div id="prResult"></div><div id="proofSaved"></div>';
   function showWords(){
     var amount=buyNum($("prAmount").value);
@@ -11209,7 +11220,7 @@ function renderProof(){
       +'<textarea class="paste-code" id="prText" readonly aria-label="رسالة إثبات التحويل" style="margin-top:12px">'+esc(text)+'</textarea>'
       +'<div class="nx-actions"><button class="btn btn-gold" id="prCopy" type="button">نسخ الرسالة</button>'
       +'<button class="btn" id="prOrders" type="button" style="color:var(--navy)">طلباتي والمحادثة</button></div>'
-      +'<p class="mini-note" style="margin:12px 0 0">لن يُؤكد الاستلام بصورة الإشعار وحدها؛ سيتحقق المجمع أولاً من دخول المبلغ فعلياً في حسابه بنفس القيمة واسم المُحوِّل، ثم يؤكد لك ويبدأ التجهيز. إن طلب صورة الإشعار فأرفقها داخل الموقع.</p></div>';
+      +'</div>';
     $("prOrders").addEventListener("click",function(){ hideSheet("proofSheet"); openOrders(); });
     $("prCopy").addEventListener("click",function(){
       copyText(text).then(function(ok){
@@ -11239,7 +11250,7 @@ function renderProof(){
     });
     if(p.orderRef){
       enqueueAction({kind:"message",threadType:"order",ref:p.orderRef,
-        body:"أرسلت واصل التحويل"+(p.amount>0?" بمبلغ "+buyMoney(p.amount)+" د.ل":"")+" إلى "+p.bank+" عن طلبي "+p.orderRef+". أرجو التحقق من دخول المبلغ في حسابكم ثم تأكيد الاستلام."});
+        body:"أرسلت واصل التحويل"+(p.amount>0?" بمبلغ "+buyMoney(p.amount)+" د.ل":"")+" إلى "+p.bank+" عن طلبي "+p.orderRef+"."});
       processActionQueue();
     }
     proofImage=""; proofThumb="";
