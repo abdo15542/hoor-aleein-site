@@ -1533,6 +1533,24 @@ html[data-theme="dark"] .rejected-box{background:#331612;color:#f3b8ae}
 .checkout-login-note .grow{flex:1;min-width:200px}
 .checkout-login-note button{flex:0 0 auto;background:var(--navy);border:1.5px solid var(--navy);color:#f3df9a;border-radius:999px;font-family:inherit;font-weight:900;padding:9px 22px;min-height:46px}
 html[data-theme="dark"] .checkout-login-note{background:#2a2410;color:#f3df9a}
+/* simplify buy/sell 2026-12-30: fewer visible details, features folded not deleted */
+#checkoutForm .char-count{display:none}
+#f-phone-confirm,#lf-phone-confirm{display:none}
+details.opt-fold{border:1.5px solid var(--line);border-radius:15px;padding:4px 14px;margin:14px 0;background:var(--card,#fff)}
+details.opt-fold>summary{cursor:pointer;font-weight:900;padding:12px 2px;list-style:none}
+details.opt-fold>summary::-webkit-details-marker{display:none}
+details.opt-fold>summary::after{content:" ▾";color:var(--gold-dark)}
+details.opt-fold[open]>summary::after{content:" ▴"}
+html[data-theme="dark"] details.opt-fold{background:#141b31}
+.card-price.known{color:var(--green);font-size:1.12rem}
+.stock-note{display:block;font-weight:900;color:var(--gold-dark);margin-top:4px}
+.stock-note.out{color:var(--red)}
+.add-btn[disabled],.buy-btn[disabled]{opacity:.45;cursor:not-allowed}
+.totals-box{border-top:1px dashed var(--line);margin-top:8px;padding-top:10px;display:grid;gap:4px}
+.totals-box .trow{display:flex;justify-content:space-between;gap:12px}
+.totals-box .grand{font-size:1.08rem;font-weight:900;color:var(--navy)}
+html[data-theme="dark"] .totals-box .grand{color:#e8c766}
+.inv-price{font-weight:900;color:var(--green)}
 html[data-theme="dark"] .checkout-login-note button{background:#0d1730;border-color:var(--gold)}
 html[data-theme="dark"] .login-note{background:#0f1730}
 #accountLbl,#bnAccountLbl{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2850,7 +2868,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
         <h3><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15.5h4"/></svg> إتمام الشراء</h3>
         <button class="icon-x" data-close-checkout aria-label="إغلاق إتمام الشراء"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <p class="sheet-sub">املأ بياناتك، اختر مصرفك، ثم أكّد الطلب ليصل إلى المجمع مباشرة.</p>
+      <p class="sheet-sub">بياناتك، مصرفك، ثم «تأكيد الطلب». الباقي اختياري ومطوي بالأسفل.</p>
       <div class="draft-note" id="draftNote" role="status"></div>
       <div class="checkout-login-note" id="checkoutLoginNote"></div>
       <div class="form-sec"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg> بياناتك</div>
@@ -2884,11 +2902,14 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
           <div class="field" id="f-address">
             <label for="inAddress">العنوان *</label>
             <input id="inAddress" type="text" autocomplete="street-address" maxlength="200" placeholder="الحي / الشارع / أقرب معلم" aria-describedby="inAddressCount inAddressErr">
-            <button type="button" id="gpsBtn" class="btn" style="margin-top:10px;color:var(--navy)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg> حدّد موقعي للتوصيل</button>
-            <span class="hint" id="gpsHint">اختياري: يرفق رابط موقعك مع الطلب ليصل إليك المندوب بدقة، ويتصل بك قبل الوصول.</span>
+            <button type="button" id="gpsBtn" class="btn" style="margin-top:10px;color:var(--navy)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg> موقعي للتوصيل (اختياري)</button>
+            <span class="hint" id="gpsHint" hidden></span>
             <span class="char-count" id="inAddressCount">0/200 حرف كحد أقصى</span>
             <span class="err" id="inAddressErr" role="alert">اكتب عنوانك</span>
           </div>
+        </div>
+        <details class="opt-fold" id="checkoutOptional"><summary>تفاصيل اختيارية — تواصل ثانٍ، ملاحظات، هدية، موعد، كوبون</summary>
+        <div class="f-grid">
           <div class="field" id="f-second-contact">
             <label for="inSecondContact">وسيلة تواصل ثانية (اختياري)</label>
             <input id="inSecondContact" type="text" autocomplete="off" maxlength="80" placeholder="رقم هاتف آخر أو وسيلة تواصل أخرى" aria-describedby="inSecondContactHint inSecondContactCount inSecondContactErr">
@@ -2903,12 +2924,14 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
             <span class="err" id="inNotesErr" role="alert">الملاحظات طويلة — الحد الأقصى 300 حرف، قصّرها ثم أعد الإرسال</span>
           </div>
         </div>
-        <div class="info-note checkout-phone-note"><b>تأكد من رقم هاتفك قبل إرسال الطلب.</b> إن كان هاتفك مقفلاً أو خاطئاً أو لا يرد، سيراسلك المجمع في محادثة الطلب وعلى وسيلة التواصل الثانية التي تركتها، ولن يخرج طلبك حتى يتواصل معك. وإن اكتشفت خطأ في الرقم بعد الطلب، صحّحه من محادثة الطلب أو من «عندي مشكلة في طلبي» ثم «عنوان أو هاتف خاطئ».</div>
+        </details>
+        <div class="info-note checkout-phone-note">تأكد من رقم هاتفك — سنتصل بك لتأكيد السعر قبل التحويل.</div>
 
         <div class="form-sec"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21V9.5M4 9.5 12 4l8 5.5M8 21v-8M12 21v-8M16 21v-8M3 21h18"/></svg> اختر مصرف التحويل *</div>
         <div class="bank-opts" id="bankOpts"></div>
         <div class="bank-detail" id="bankDetail"></div>
 
+        <details class="opt-fold" id="checkoutExtras"><summary>هدية أو موعد أو كوبون (اختياري)</summary>
         <div class="form-sec"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5.5 12v8.5h13V12M12 8v12.5M12 8s-4.5.2-4.5-2.6C7.5 3 12 3.4 12 8Zm0 0s4.5.2 4.5-2.6C16.5 3 12 3.4 12 8Z"/></svg> هدية مع رسالة (اختياري)</div>
         <div id="giftBox"></div>
 
@@ -2917,11 +2940,12 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
 
         <div class="form-sec"><svg class="ic" viewBox="0 0 24 24"><path d="M3.5 12.5v-9h9L21 12l-8.5 8.5Z"/><circle cx="8" cy="8" r="1.6"/></svg> كوبون الخصم (إن وُجد)</div>
         <div id="couponBox"></div>
+        </details>
 
         <div class="form-sec"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z"/><path d="M9 8h6M9 12h6"/></svg> ملخص الطلب</div>
         <div class="order-sum" id="orderSum"></div>
 
-        <div class="transfer-warn"><b>تنبيه مهم قبل تأكيد الطلب:</b> لا يُجهَّز ولا يُسلَّم طلبك قبل أن يؤكد المجمع دخول المبلغ في حسابه فعلاً. صورة إشعار التحويل وحدها لا تكفي، وسيبقى طلبك «بانتظار تأكيد التحويل» حتى يرى المجمع المبلغ في حسابه. <b>الطلب الجاد فقط يُجهَّز:</b> سيؤكد المجمع معك بالهاتف ومحادثة الطلب قبل التجهيز، والطلبات العبثية أو الوهمية تُلغى ولا تُحجز لها قطع.</div>
+        <div class="transfer-warn">⚠ لا تجهيز ولا تسليم قبل تأكيد المجمع دخول المبلغ في حسابه. الواصل وحده لا يثبت الدفع.</div>
 
         <button type="submit" class="btn btn-gold">
           <svg class="ic" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>
@@ -2935,12 +2959,14 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
         <span class="ok-ic"><svg class="ic" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
         <h3 id="successTitle">تم حفظ طلبك — بانتظار تأكيد التحويل</h3>
         <p id="successMsg" role="status" aria-live="polite">حُفظ طلبك برقمه في «طلباتي».</p>
-        <div class="transfer-warn" id="successWarn"><b>لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه؛</b> صورة إشعار التحويل وحدها لا تكفي. وتابع حالة طلبك خطوة بخطوة من فاتورتك أو «طلباتي». وإن كان هاتفك مقفلاً أو لا يرد، سيراسلك المجمع في محادثة هذا الطلب وعلى وسيلة التواصل الثانية التي تركتها.</div>
+        <div class="transfer-warn" id="successWarn" hidden></div>
       </div>
       <div class="success-points" id="successPoints"></div>
       <details class="order-details" id="orderDetails"><summary>تفاصيل الطلب كاملة — اضغط لعرضها</summary><textarea class="order-text" id="orderText" readonly aria-label="تفاصيل الطلب"></textarea></details>
       <div class="success-actions">
         <button class="btn btn-gold receipt-big" id="successReceipt" type="button">📷 إرسال واصل التحويل</button>
+        <button class="btn" id="successNotify" type="button" style="color:var(--navy)">🔔 فعّل إشعارات الطلب</button>
+        <details class="opt-fold"><summary>خيارات أخرى — تتبع، حسابات، نسخ، طلباتي</summary>
         <div class="quick-bar" aria-label="خيارات سريعة بعد الطلب" style="padding-top:2px">
           <button class="quick-chip navy" type="button" data-quick="chat">💬 محادثة المجمع</button>
           <button class="quick-chip" type="button" data-quick="track">🔎 تتبع الطلب</button>
@@ -2955,6 +2981,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
         </a>
         <button class="btn btn-gold" id="successOrders" type="button">عرض طلباتي وحالة الطلب</button>
         <button class="btn btn-navy" id="copyOrderAgain" type="button">نسخ تفاصيل الطلب مرة أخرى</button>
+        </details>
         <button class="btn" data-close-checkout type="button" style="color:var(--navy)">متابعة التسوق</button>
       </div>
     </div>
@@ -3132,7 +3159,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
         <svg class="ic" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>
         <span id="loginSubmitLbl">دخول</span>
       </button>
-      <p class="login-note">الدخول برقمك لتسهيل طلباتك وتعبئة بياناتك تلقائياً، وتأكيد الطلب يتم بالتواصل معك من المجمع. <b>تأكد من رقمك قبل الحفظ</b> — وإن كان هاتفك مقفلاً أو لا يرد عند الطلب، سيراسلك المجمع في محادثة الطلب وعلى وسيلة التواصل الثانية.</p>
+      <p class="login-note">اسمك ورقمك فقط — تُعبأ بياناتك تلقائياً في كل طلب.</p>
     </form>
   </div>
 </div>
@@ -3883,17 +3910,17 @@ function markSentToOwner(table,ref){
     if(table==="hoor_orders"&&typeof lastOrderRef!=="undefined"&&lastOrderRef===ref
        &&$("checkoutSuccess")&&!$("checkoutSuccess").hidden
        &&$("successTitle")&&/لم يصل/.test($("successTitle").textContent)){
-      $("successTitle").textContent="وصل طلبك إلى المجمع";
-      $("successMsg").textContent="وصل طلبك إلى المجمع مباشرة. رقم طلبك "+ref+" — احتفظ به، وافتح فاتورتك بالأسفل. سيؤكد لك المجمع السعر والمقاس قبل أي تحويل.";
+      $("successTitle").textContent="استلم المجمع طلبك ✓";
+      $("successMsg").textContent="رقم طلبك "+ref;
       $("successالمحادثة").className="btn";
       $("successالمحادثة").style.color="var(--navy)";
       $("successالمحادثةLabel").textContent="أو راسلنا داخل الموقع";
       /* The warn/points lines must not keep saying "not arrived yet /
          do not transfer / you will earn" after the retry delivered. */
-      $("successWarn").innerHTML="<b>لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه؛</b> صورة إشعار التحويل وحدها لا تكفي. حالة طلبك الآن: «بانتظار تأكيد التحويل»، وتابعها خطوة بخطوة من فاتورتك أو «طلباتي». وإن كان هاتفك مقفلاً أو لا يرد، سيراسلك المجمع في محادثة هذا الطلب وعلى وسيلة التواصل الثانية التي تركتها.";
+      $("successWarn").hidden=true; $("successWarn").innerHTML="";
       if(rec&&typeof totalPoints==="function"&&typeof loyaltyLevel==="function"){
         var earnedNow=25+10*(rec.items||[]).reduce(function(n,it){return n+(parseInt(it.qty,10)||0);},0);
-        $("successPoints").innerHTML=ICON.award+" كسبت <b>"+earnedNow+" نقطة ولاء</b> بهذا الطلب — مجموع نقاطك المحلية: <b>"+totalPoints()+" نقطة</b> ("+loyaltyLevel(totalPoints()).name+"). النقاط سجل على جهازك ولا تعني خصماً مضموناً.";
+        $("successPoints").innerHTML=ICON.award+" <b>"+earnedNow+" نقطة ولاء</b>";
       }
     }
   }catch(e){}
@@ -4150,8 +4177,9 @@ function orderPayload(order){
     ref:order.ref,
     date:order.date,
     items:(order.items||[]).map(function(it){
-      return {id:it.id,name:it.name,color:it.color,size:it.size||"",qty:it.qty};
+      return {id:it.id,name:it.name,color:it.color,size:it.size||"",qty:it.qty,price:(typeof it.price==="number"?it.price:null)};
     }),
+    pricing:order.pricing||null,
     customer:{
       name:order.customer?order.customer.name:"",
       phone:order.customer?(normalizeLibyaPhone(order.customer.phone)||order.customer.phone):"",
@@ -4181,7 +4209,11 @@ function buildOrderText(order){
     lines.push((i+1)+". "+it.name+" — "+it.color+" × "+it.qty+(it.size?" (المقاس المطلوب: "+it.size+")":""));
   });
   lines.push("عدد القطع: "+(order.items||[]).reduce(function(n,it){return n+it.qty;},0));
-  lines.push("السعر: يُؤكد عند الطلب");
+  var _t=order.pricing||totalsFor(order.items||[],cust.city||"");
+  lines.push("المنتجات: "+(_t.allPriced?fmtMoney(_t.itemsTotal):"السعر يُؤكد عند الطلب"));
+  lines.push("التوصيل"+(cust.city?" ("+cust.city+")":"")+": "+(_t.fee!=null?fmtMoney(_t.fee):"يُؤكد عند الطلب"));
+  if(_t.grand!=null) lines.push("المجموع: "+fmtMoney(_t.grand));
+  if(_t.eta) lines.push("وقت التوصيل المتوقع: "+_t.eta);
   if(order.coupon) lines.push("كوبون الخصم: "+order.coupon+" (يُتحقق منه عند تأكيد السعر)");
   if(order.familyName){
     lines.push("طلب جماعي للعائلة: "+order.familyName);
@@ -4214,7 +4246,6 @@ function buildOrderText(order){
   }
   lines.push("————————————");
   lines.push("حالة الطلب: بانتظار تأكيد التحويل");
-  lines.push("تنبيه: لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه، وصورة إشعار التحويل وحدها لا تكفي.");
   return lines.join("\n");
 }
 function sendOrderToOwner(order){
@@ -4452,11 +4483,10 @@ function renderCustomerAccountBox(){
 function renderCheckoutLoginNote(){
   var box=$("checkoutLoginNote"); if(!box) return;
   if(profile.loggedIn){
-    box.innerHTML='<span class="grow">أنت داخل باسم <b>'+esc(profile.name)+'</b> — عبّأنا بياناتك كلها من دخولك تلقائياً — راجعها ثم أكّد الطلب بضغطة واحدة.</span>'
+    box.innerHTML='<span class="grow">أهلاً <b>'+esc(profile.name)+'</b> — بياناتك معبأة، راجعها وأكّد.</span>'
       +'<button type="button" data-customer-action="change">تغيير الرقم</button>';
   }else{
-    box.innerHTML='<span class="grow">الدخول برقم هاتفك مطلوب لإتمام هذا الطلب — سلتك محفوظة كما هي، وبعد الدخول تعود لخطوة الطلب مباشرة.</span>'
-      +'<button type="button" data-customer-action="login">دخول الزبائن</button>';
+    box.innerHTML='<span class="grow">اكتب اسمك ورقمك هنا مرة واحدة — يُحفظان لطلباتك القادمة.</span>';
   }
 }
 function clearLoginErrors(){
@@ -4469,7 +4499,7 @@ function openLogin(fromCheckout){
   clearLoginErrors();
   $("loginName").value=profile.name||"";
   $("loginPhone").value=profile.phone||"";
-  $("loginPhoneConfirm").value="";
+  $("loginPhoneConfirm").value=profile.phone||"";
   $("loginCity").value=profile.city||"";
   $("loginSecond").value=profile.secondContact||"";
   $("loginTitle").textContent=profile.loggedIn?"تغيير رقم الهاتف":"دخول الزبائن";
@@ -4635,6 +4665,116 @@ function shareProduct(p){
   var text=p.name+" — "+p.color+" | مجمع حور العين للتسوق، زليتن. نبيع القطعة بسعر الجملة، والسعر يُؤكد عند الطلب، والدفع بالتحويل المصرفي.\nرابط المنتج المباشر: "+productLink(p)+"\nرابط المتجر: https://abdo15542.github.io/hoor-aleein-site/";
   openShare("مشاركة "+p.name,text);
 }
+
+/* ===== shop settings from the owner dashboard (prices / delivery by city /
+   sizes & stock / delivery time) — stored on the server in
+   hoor_shop_settings, read by every customer. Until the owner enters a
+   price/fee/size/time, nothing is invented: the old wording stays. ===== */
+var SHOP={prices:{},stock:{},delivery:{},eta:""};
+function shopNum(v){ var n=parseFloat(String(v==null?"":v).replace(",",".")); return isFinite(n)&&n>=0?n:null; }
+function fmtMoney(n){ return (Math.round(n*100)/100).toString().replace(/\.0+$/,"").replace(/(\.\d)0$/,"$1")+" د.ل"; }
+function priceOf(p){ if(!p) return null; var n=shopNum(SHOP.prices[p.id]); return n&&n>0?n:null; }
+function priceLabel(p){ var n=priceOf(p); return n?fmtMoney(n):"السعر يُؤكد عند الطلب"; }
+function stockOf(p){ return (p&&SHOP.stock[p.id])||null; }
+function isSoldOut(p){ var st=stockOf(p); return !!(st&&(st.soldOut||st.qty===0)); }
+function stockQty(p){ var st=stockOf(p); return st&&typeof st.qty==="number"?st.qty:null; }
+function shopSizes(p){ var st=stockOf(p);
+  if(st&&Array.isArray(st.sizes)&&st.sizes.length) return st.sizes;
+  return p&&p.sizes?p.sizes:null; }
+function deliveryFor(city){
+  var c=norm(city||""); if(!c) return null;
+  var keys=Object.keys(SHOP.delivery||{});
+  for(var i=0;i<keys.length;i++){ if(norm(keys[i])===c) return SHOP.delivery[keys[i]]; }
+  for(var j=0;j<keys.length;j++){ var k=norm(keys[j]);
+    if(k.length>=3&&(c.indexOf(k)>-1||k.indexOf(c)>-1)) return SHOP.delivery[keys[j]]; }
+  return null;
+}
+function etaFor(city){ var d=deliveryFor(city);
+  return (d&&d.eta)||SHOP.eta||""; }
+function totalsFor(items,city){
+  var total=0,allPriced=true,count=0;
+  (items||[]).forEach(function(it){
+    var p=productById(it.id),n=p?priceOf(p):(typeof it.price==="number"?it.price:null);
+    count+=it.qty||1;
+    if(n==null) allPriced=false; else total+=n*(it.qty||1);
+  });
+  var d=deliveryFor(city), fee=d?shopNum(d.fee):null;
+  return {count:count,itemsTotal:allPriced?total:null,allPriced:allPriced,
+    fee:fee,eta:etaFor(city),
+    grand:(allPriced&&fee!=null)?total+fee:null};
+}
+function totalsHTML(t,city){
+  var h='<div class="totals-box">';
+  h+='<div class="trow"><span>المنتجات ('+t.count+' قطعة)</span><b>'
+    +(t.allPriced?fmtMoney(t.itemsTotal):"السعر يُؤكد عند الطلب")+'</b></div>';
+  h+='<div class="trow"><span>التوصيل'+(city?" — "+esc(city):"")+'</span><b>'
+    +(t.fee!=null?fmtMoney(t.fee):"يُؤكد عند الطلب")+'</b></div>';
+  if(t.grand!=null) h+='<div class="trow grand"><span>المجموع</span><span>'+fmtMoney(t.grand)+'</span></div>';
+  if(t.eta) h+='<div class="trow"><span>وقت التوصيل المتوقع</span><b>'+esc(t.eta)+'</b></div>';
+  return h+'</div>';
+}
+function cartItemsList(){ return Object.keys(cart).map(function(id){
+  return {id:id,qty:cart[id]}; }); }
+function applyShopSettings(data){
+  if(!data||typeof data!=="object") return;
+  SHOP={prices:data.prices||{},stock:data.stock||{},
+        delivery:data.delivery||{},eta:data.eta||""};
+  try{ renderProducts(); }catch(e){}
+  try{ renderCart(); }catch(e){}
+  try{ if(!$("checkoutSheet").classList.contains("open")){} else renderOrderSum(); }catch(e){}
+}
+function loadShopSettings(){
+  fetch(HOOR_SB+"/rest/v1/hoor_shop_settings?id=eq.1&select=data",
+    {headers:{apikey:HOOR_KEY,Authorization:"Bearer "+HOOR_KEY}})
+   .then(function(r){ return r.ok?r.json():null; })
+   .then(function(rows){ if(rows&&rows[0]) applyShopSettings(rows[0].data); })
+   .catch(function(){});
+}
+loadShopSettings();
+document.addEventListener("input",function(e){
+  if(e.target&&e.target.id==="inCity"){ try{ renderOrderSum(); }catch(err){} }
+});
+/* Order notifications: system notification with the customer's permission
+   while the site is open, and an in-site notice the moment it opens again
+   if the status changed meanwhile. True closed-site Web Push needs a
+   service-worker file + a push server, which this single-file site has
+   no route to — never claim it. */
+function systemNotify(title,body){
+  try{
+    if(window.Notification&&Notification.permission==="granted")
+      new Notification(title,{body:body||"",icon:__HOOR_ASSETS["assets/logo-clean.webp"]});
+  }catch(e){}
+}
+function deliveryCode(o){
+  var phone=String((o&&o.customer&&o.customer.phone)||"").replace(/\D/g,"").slice(-9);
+  var str=String((o&&o.ref)||"")+"|"+phone,h=5381;
+  for(var i=0;i<str.length;i++) h=((h*33)^str.charCodeAt(i))>>>0;
+  return String(1000+(h%9000));
+}
+window.__hoorDeliveryCode=deliveryCode;
+function confirmReceived(ref){
+  var o=orderByRef(ref); if(!o||o.receivedConfirmed) return;
+  o.receivedConfirmed=true; persist();
+  enqueueAction({kind:"message",threadType:"order",ref:ref,body:"استلمت طلبي ✓"});
+  processActionQueue();
+  toast("✓ سُجّل استلامك — شكراً لك");
+  if($("ordersSheet").classList.contains("open")) renderOrders();
+  if($("invoiceBox").getAttribute("data-invoice-ref")===ref) openInvoice(o);
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-confirm-received]"):null;
+  if(b) confirmReceived(b.getAttribute("data-confirm-received"));
+});
+function askOrderNotify(){
+  try{
+    if(!window.Notification){ toast("متصفحك لا يدعم إشعارات النظام — تنبيهات طلبك تصلك داخل الموقع"); return; }
+    if(Notification.permission==="granted"){ toast("✓ إشعارات الطلب مفعّلة"); return; }
+    Notification.requestPermission().then(function(p){
+      toast(p==="granted"?"✓ فُعّلت إشعارات الطلب":"لم تُفعّل الإشعارات — تنبيهات طلبك داخل الموقع");
+    });
+  }catch(e){}
+}
+
 function renderProducts(){
   var grid=$("productGrid"), shown=0, html="";
   sortedProducts().forEach(function(p){
@@ -4652,12 +4792,14 @@ function renderProducts(){
       +'<button class="card-tool compare-btn'+(compareList.indexOf(p.id)!==-1?" on":"")+'" data-compare="'+p.id+'" aria-label="قارن '+esc(p.name)+' بمنتج آخر" aria-pressed="'+(compareList.indexOf(p.id)!==-1)+'">'+ICON.scale+'<span>قارن</span></button>'
       +'</div>'
       +'<div class="card-body"><span class="card-cat-inline">قسم '+esc(p.catName)+'</span><h3><button class="title-btn" data-detail="'+p.id+'">'+esc(p.name)+'</button></h3>'+((p.colors&&p.colors.length>1)?"":'<span class="card-color">'+esc(p.color)+'</span>')
-      +'<span class="card-price">'+ICON.tag+' السعر يُؤكد عند الطلب</span>'
+      +'<span class="card-price'+(priceOf(p)?" known":"")+'">'+ICON.tag+' '+priceLabel(p)+'</span>'
+      +(isSoldOut(p)?'<span class="stock-note out">نفدت الكمية</span>'
+        :(stockQty(p)!=null?'<span class="stock-note">المتوفر: '+stockQty(p)+' قطعة</span>':""))
       +((p.feats&&p.feats.length)?'<ul class="card-feats">'+p.feats.slice(0,3).map(function(f){return '<li>'+esc(f)+'</li>';}).join("")+'</ul>':"")
       +((p.colors&&p.colors.length>1)?'<div class="qcolor-row"><span class="qc-label">اختر اللون</span>'+colorOptsHTML(p,"qcolor-btn","data-qcolor")+'</div>':"")
       +quickSizeHTML(p)
-      +'<div class="card-actions"><button class="add-btn" data-add="'+p.id+'">'+ICON.cart+' أضف للسلة</button>'
-      +'<button class="buy-btn" data-buy="'+p.id+'">'+ICON.bolt+' اشترِ الآن</button></div></div></article>';
+      +'<div class="card-actions"><button class="add-btn" data-add="'+p.id+'"'+(isSoldOut(p)?" disabled":"")+'>'+ICON.cart+' أضف للسلة</button>'
+      +'<button class="buy-btn" data-buy="'+p.id+'"'+(isSoldOut(p)?" disabled":"")+'>'+ICON.bolt+' اشترِ الآن</button></div></div></article>';
   });
   grid.innerHTML=html;
   $("emptyShop").style.display=shown?"none":"block";
@@ -4672,7 +4814,7 @@ function renderProducts(){
   grid.querySelectorAll("[data-add]").forEach(function(b){ b.addEventListener("click",function(){ addToCart(b.getAttribute("data-add"),false); }); });
   grid.querySelectorAll("[data-buy]").forEach(function(b){ b.addEventListener("click",function(){ addToCart(b.getAttribute("data-buy"),true); }); });
   grid.querySelectorAll("[data-qsize]").forEach(function(b){ b.addEventListener("click",function(){
-    var parts=b.getAttribute("data-qsize").split(":"), pid=parts[0], prod=productById(pid), val=(prod&&prod.sizes)?parts[1]:parts[1]+" سنوات";
+    var parts=b.getAttribute("data-qsize").split(":"), pid=parts[0], prod=productById(pid), val=(prod&&shopSizes(prod))?parts.slice(1).join(":"):parts[1]+" سنوات";
     if(sizeNotes[pid]===val){ delete sizeNotes[pid]; toast("أُلغي اختيار المقاس"); }
     else { sizeNotes[pid]=val; toast("✓ المقاس المطلوب: "+val+" — يُؤكد توفره عند الطلب"); }
     persist(); renderProducts();
@@ -4831,6 +4973,10 @@ function reloadSharedCart(){
 }
 var pendingCartAdds={}, pendingCartFlush=null, pendingCartBuyNow=false, pendingCartLastId="";
 function addToCart(id,buyNow,qty){
+  var _p=productById(id);
+  if(_p&&isSoldOut(_p)){ toast("نفدت كمية «"+_p.name+"»"); return Promise.resolve(); }
+  var _q=stockQty(_p);
+  if(_q!=null&&(cart[id]||0)+(qty||1)>_q){ toast("المتوفر من «"+_p.name+"» "+_q+" قطعة فقط"); qty=Math.max(0,_q-(cart[id]||0)); if(!qty) return Promise.resolve(); }
   /* Coalesce rapid taps, then serialise the single flush across tabs:
      two tabs adding different products at the same moment must both
      keep their item, and fast repeated taps must not be lost. */
@@ -4875,10 +5021,10 @@ function renderCart(){
       +'<button class="ci-del" data-del="'+id+'">'+ICON.trash+' حذف</button></div></div></div>';
   }).join("")
     /* coupon + tools scroll WITH the items: the footer stays compact and fixed */
-    +'<div class="cart-extras">'+couponHTML("cart")
+    +'<details class="opt-fold cart-extras"><summary>كوبون وخيارات السلة (اختياري)</summary>'+couponHTML("cart")
     +'<div class="cart-tools"><button id="saveCartBtn">'+ICON.save+' حفظ السلة</button><button id="shareCartBtn">'+ICON.share+' مشاركة السلة</button>'
-    +'<button id="familyCartBtn">'+ICON.users+' سلة العائلة</button><button id="giftCartBtn">'+ICON.gift+' إهداء هذه السلة</button></div></div>';
-  foot.innerHTML='<div class="total-row grand"><span>المجموع ('+cartCount()+' قطعة)</span><b>السعر يُؤكد عند الطلب</b></div>'
+    +'<button id="familyCartBtn">'+ICON.users+' سلة العائلة</button><button id="giftCartBtn">'+ICON.gift+' إهداء هذه السلة</button></div></details>';
+  foot.innerHTML=totalsHTML(totalsFor(cartItemsList(),profile.city||""),profile.city||"")
     +'<button class="btn btn-gold" id="goCheckout">إتمام الشراء</button>'
     +'<button class="continue-link" id="continueShop">متابعة التسوق</button>';
   body.scrollTop=keepTop;
@@ -5013,9 +5159,11 @@ function renderOrderSum(){
   if(!ids.length){ $("orderSum").innerHTML='<div class="os-item"><span>السلة فارغة</span><span>أضف منتجات أولاً</span></div>'; return; }
   var html=ids.map(function(id){
     var p=productById(id);
-    return '<div class="os-item"><span>'+esc(p.name)+' — اللون: '+esc(chosenColor(p))+(sizeNotes[id]?' — المقاس: '+esc(sizeNotes[id]):"")+'</span><span>× '+cart[id]+'</span></div>';
+    var _pr=priceOf(p);
+    return '<div class="os-item"><span>'+esc(p.name)+' — اللون: '+esc(chosenColor(p))+(sizeNotes[id]?' — المقاس: '+esc(sizeNotes[id]):"")+(_pr?' — '+fmtMoney(_pr):"")+'</span><span>× '+cart[id]+'</span></div>';
   }).join("");
-  html+='<div class="os-item" style="border-top:1px dashed var(--line);margin-top:7px;padding-top:11px"><span><b>المجموع ('+cartCount()+' قطعة)</b></span><span><b style="color:var(--gold-dark)">السعر يُؤكد عند الطلب</b></span></div>';
+  var _city=($("inCity")?$("inCity").value.trim():"")||profile.city||"";
+  html+=totalsHTML(totalsFor(cartItemsList(),_city),_city);
   $("orderSum").innerHTML=html;
 }
 function defaultAddress(){ for(var i=0;i<addresses.length;i++) if(addresses[i].isDefault) return addresses[i]; return addresses[0]||null; }
@@ -5026,8 +5174,7 @@ function fillCheckoutFromSaved(addr){
   if(profile.secondContact && !$("inSecondContact").value.trim())
     $("inSecondContact").value=profile.secondContact;
   if(profile.city && !$("inCity").value.trim()) $("inCity").value=profile.city;
-  if($("inPhone").value.trim() && !$("inPhoneConfirm").value.trim())
-    $("inPhoneConfirm").value=$("inPhone").value.trim();
+  $("inPhoneConfirm").value=$("inPhone").value.trim();
   var a=addr||defaultAddress();
   if(a){
     if(addr||!$("inCity").value.trim()) $("inCity").value=a.city;
@@ -5049,8 +5196,7 @@ function openCheckout(){
   if(!cartCount()){ toast("سلتك فارغة — أضف منتجاً أولاً"); document.getElementById("shop").scrollIntoView({behavior:"smooth"}); return; }
   /* Browse freely; phone login is asked only at checkout, cart untouched. */
   if($("detailSheet")&&$("detailSheet").classList.contains("open")&&typeof closeProduct==="function") closeProduct();
-  if(!profile.loggedIn){ pendingCheckoutAfterLogin=true; openLogin(true); return; }
-  trackEvent("checkout",{});
+  trackEvent("checkout",{}); /* name+phone are asked once, inside this form */
   $("checkoutFormWrap").hidden=false; $("checkoutSuccess").hidden=true;
   renderAddrPicker();
   var hadDraft=(typeof restoreCheckoutDraft==="function")?restoreCheckoutDraft():false;
@@ -5090,7 +5236,6 @@ var checkoutSubmitting=false;
 function submitCheckoutForm(){
   if(!$("checkoutSuccess").hidden) return; /* double-tap after success must not close it */
   if(checkoutSubmitting){ toast("جارٍ إرسال طلبك السابق — انتظر لحظة حتى يصل ثم أكّد هذا الطلب"); return; }
-  if(!profile.loggedIn){ pendingCheckoutAfterLogin=true; openLogin(true); return; }
   var name=stripInvisible($("inName").value);
   var phoneCheck=checkLibyaPhone($("inPhone").value);
   var phone=phoneCheck.ok?phoneCheck.phone:"";
@@ -5148,8 +5293,9 @@ function submitCheckoutForm(){
     bank:b.name, customerChoice:"", statusUpdatedAt:now.toISOString(),
     history:[{status:"awaiting_transfer",at:now.toISOString(),note:"بانتظار تأكيد دخول المبلغ في حساب المجمع — لا يُسلَّم الطلب قبل التأكيد"}],
     customer:{name:name,phone:phone,secondContact:secondContact,city:city,address:address,location:checkoutLocation||"",notes:notes},
+    pricing:totalsFor(cartItemsList(),city),
     items:Object.keys(cart).map(function(id){ var pr=productById(id);
-      return {id:id,name:pr.name,color:chosenColor(pr),img:chosenColorImg(pr),qty:cart[id],size:sizeNotes[id]||""}; })
+      return {id:id,name:pr.name,color:chosenColor(pr),img:chosenColorImg(pr),qty:cart[id],size:sizeNotes[id]||"",price:priceOf(pr)}; })
   };
   order.text=buildOrderText(order); var orderText=order.text;
   orders.unshift(order); lastOrderRef=ref; clearCheckoutLocation();
@@ -5158,9 +5304,8 @@ function submitCheckoutForm(){
   if(order.gift) notify("gift","هديتك إلى "+order.gift.to+" مرفقة بالطلب "+ref,"رسالة الهدية مرفقة بطلبك دون ذكر أي سعر في البطاقة.");
   giftDraft={enabled:false,to:"",from:giftDraft.from,msg:"",occasion:"بدون مناسبة"};
   familyOrderName=""; familyContributors=[];
-  if(!profile.loggedIn){
-    profile={name:name,phone:phone,city:city,secondContact:secondContact,loggedIn:false,regKey:"",regRejectedKey:""};
-  }
+  profile={name:name,phone:phone,city:city,secondContact:secondContact,loggedIn:true,regKey:profile.regKey||"",regRejectedKey:profile.regRejectedKey||""};
+  persist(); enqueueCustomerRegistration(); renderCustomerUI(); processCustomerQueue();
   if(!addresses.some(function(a){ return a.city===city && a.text===address; })){
     addresses.push({label:"عنوان الطلب",city:city,text:address,isDefault:addresses.length===0});
   }
@@ -5168,12 +5313,12 @@ function submitCheckoutForm(){
   $("orderText").value=orderText;
   $("successChat").setAttribute("data-chat-ref",ref);
   $("successTitle").textContent="جارٍ إرسال طلبك إلى المجمع";
-  $("successMsg").textContent="حُفظ طلبك برقم "+ref+" في «طلباتي». نرسله الآن إلى المجمع مباشرة…";
+  $("successMsg").textContent="رقم طلبك "+ref+" — نرسله الآن…";
   $("successالمحادثة").className="btn btn-fb";
   $("successالمحادثةLabel").textContent="نسخ تفاصيل الطلب للتواصل";
   $("checkoutFormWrap").hidden=true; $("checkoutSuccess").hidden=false;
-  $("successPoints").innerHTML=ICON.award+" ستكسب <b>"+earnedPoints+" نقطة ولاء</b> عند وصول طلبك إلى المجمع — مجموع نقاطك المحلية الآن: <b>"+totalPoints()+" نقطة</b> ("+loyaltyLevel(totalPoints()).name+"). النقاط سجل على جهازك ولا تعني خصماً مضموناً.";
-  $("successWarn").innerHTML="<b>لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه؛</b> صورة إشعار التحويل وحدها لا تكفي. وتابع حالة طلبك خطوة بخطوة من فاتورتك أو «طلباتي». وإن كان هاتفك مقفلاً أو لا يرد، سيراسلك المجمع في محادثة هذا الطلب وعلى وسيلة التواصل الثانية التي تركتها.";
+  $("successPoints").innerHTML=ICON.award+" <b>"+earnedPoints+" نقطة ولاء</b> عند وصول طلبك.";
+  $("successWarn").hidden=true; $("successWarn").innerHTML="";
   $("checkoutSheet").scrollTop=0;
   cart={}; couponCode=""; renderCouponBox(); updateBadges(); renderCart();
   copyText(orderText);
@@ -5182,15 +5327,11 @@ function submitCheckoutForm(){
     var sb=document.querySelector('#checkoutForm button[type="submit"]');
     if(sb) sb.disabled=false;
     if(lastOrderRef===ref){
-      $("successWarn").innerHTML=sent
-        ? "<b>لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه؛</b> صورة إشعار التحويل وحدها لا تكفي. حالة طلبك الآن: «بانتظار تأكيد التحويل»، وتابعها خطوة بخطوة من فاتورتك أو «طلباتي». وإن كان هاتفك مقفلاً أو لا يرد، سيراسلك المجمع في محادثة هذا الطلب وعلى وسيلة التواصل الثانية التي تركتها."
-        : "<b>لا يُجهَّز ولا يُسلَّم الطلب قبل تأكيد المجمع دخول المبلغ في حسابه؛</b> صورة إشعار التحويل وحدها لا تكفي. طلبك لم يصل إلى المجمع بعد، فلا تحوّل أي مبلغ حتى يصله ويؤكد لك السعر. وتابع حالته من فاتورتك أو «طلباتي».";
-      $("successPoints").innerHTML=sent
-        ? ICON.award+" كسبت <b>"+earnedPoints+" نقطة ولاء</b> بهذا الطلب — مجموع نقاطك المحلية: <b>"+totalPoints()+" نقطة</b> ("+loyaltyLevel(totalPoints()).name+"). النقاط سجل على جهازك ولا تعني خصماً مضموناً."
-        : ICON.award+" ستكسب <b>"+earnedPoints+" نقطة ولاء</b> عند وصول طلبك إلى المجمع — مجموع نقاطك المحلية الآن: <b>"+totalPoints()+" نقطة</b> ("+loyaltyLevel(totalPoints()).name+"). النقاط سجل على جهازك ولا تعني خصماً مضموناً.";
+      $("successWarn").hidden=!(order.pricing&&order.pricing.eta);$("successWarn").textContent=(order.pricing&&order.pricing.eta)?("وقت التوصيل المتوقع: "+order.pricing.eta):"";
+      $("successPoints").innerHTML=ICON.award+" <b>"+earnedPoints+" نقطة ولاء</b>";
       if(sent){
-        $("successTitle").textContent="وصل طلبك إلى المجمع";
-        $("successMsg").textContent="وصل طلبك إلى المجمع مباشرة. رقم طلبك "+ref+" — احتفظ به، وافتح فاتورتك بالأسفل. سيؤكد لك المجمع السعر والمقاس قبل أي تحويل.";
+        $("successTitle").textContent="استلم المجمع طلبك ✓";
+        $("successMsg").textContent="رقم طلبك "+ref+((order.pricing&&order.pricing.grand!=null)?" — المجموع "+fmtMoney(order.pricing.grand):"")+((order.pricing&&order.pricing.eta)?" — وقت التوصيل المتوقع: "+order.pricing.eta:"");
         $("successالمحادثة").className="btn";
         $("successالمحادثة").style.color="var(--navy)";
         $("successالمحادثةLabel").textContent="أو راسلنا داخل الموقع";
@@ -5216,6 +5357,7 @@ function submitCheckoutForm(){
     updateBadges();
   });
 }
+if($("successNotify")) $("successNotify").addEventListener("click",askOrderNotify);
 $("checkoutForm").addEventListener("submit",function(e){
   e.preventDefault();
   /* Two tabs confirming the same cart at the same moment must create
@@ -5236,6 +5378,8 @@ $("checkoutForm").addEventListener("submit",function(e){
  ["inSecondContact","f-second-contact","inSecondContactErr"]].forEach(function(t){
   $(t[0]).addEventListener("input",function(){ setFieldError(t[1],t[2],t[0],""); });
 });
+$("inPhone").addEventListener("input",function(){ $("inPhoneConfirm").value=$("inPhone").value; });
+$("loginPhone").addEventListener("input",function(){ $("loginPhoneConfirm").value=$("loginPhone").value; });
 var CHECKOUT_COUNTERS=[["inName","inNameCount",FIELD_LIMITS.name],["inCity","inCityCount",FIELD_LIMITS.city],
   ["inAddress","inAddressCount",FIELD_LIMITS.address],["inSecondContact","inSecondContactCount",FIELD_LIMITS.secondContact],
   ["inNotes","inNotesCount",FIELD_LIMITS.notes]];
@@ -5322,7 +5466,8 @@ function renderDetail(){
     +(imgs.length>1?'<div class="thumbs">'+imgs.map(function(src,i){return '<button class="thumb'+(i===detailImg?" active":"")+'" data-thumb="'+i+'" aria-label="صورة '+(i+1)+' من '+imgs.length+'"><img src="'+src+'" alt=""></button>';}).join("")+'</div>':"")
     +'</div><div class="detail-info">'
     +'<h3>'+esc(p.name)+'</h3>'+((p.colors&&p.colors.length>1)?"":'<div class="detail-color">'+esc(p.color)+'</div>')
-    +'<div class="detail-price">'+ICON.tag+' السعر يُؤكد عند الطلب</div>'
+    +'<div class="detail-price">'+ICON.tag+' '+priceLabel(p)+'</div>'
+    +(isSoldOut(p)?'<div class="stock-note out">نفدت الكمية</div>':(stockQty(p)!=null?'<div class="stock-note">المتوفر: '+stockQty(p)+' قطعة</div>':""))
     +((p.feats&&p.feats.length)?'<section class="feat-box" aria-label="مميزات المنتج"><h4>مميزات المنتج</h4><ul class="feat-grid">'+p.feats.map(function(f){return '<li>'+esc(f)+'</li>';}).join("")+'</ul></section>':"")
     +'<p class="detail-desc">'+(p.desc?esc(p.desc)+' ':esc(p.name)+' — '+esc(p.color)+'، ')+'من معروضات مجمع حور العين للتسوق في زليتن. نبيع القطعة بسعر الجملة وبخامات الماركات العالمية، ويُؤكد لك السعر والمقاس المتوفر عند الطلب قبل أي تحويل.</p>'
     +'<div class="opt-label">'+ICON.palette+((p.colors&&p.colors.length>1)?' اختر اللون':' اللون')+'</div>'
@@ -5889,8 +6034,12 @@ function refreshOrderStatuses(){
     },function(){});
   })).then(function(){
     targets.forEach(function(o){
-      if(before[o.ref] && before[o.ref]!==o.status)
-        toast("تحديث طلبك "+o.ref+": "+statusInfo(o.status).label);
+      if(before[o.ref] && before[o.ref]!==o.status){
+        var _lbl=statusInfo(o.status).label;
+        toast("تحديث طلبك "+o.ref+": "+_lbl);
+        notify("order","طلبك "+o.ref+": "+_lbl,"تغيّرت حالة طلبك عند المجمع إلى «"+_lbl+"».");
+        systemNotify("مجمع حور العين — طلبك "+o.ref,_lbl);
+      }
     });
     orderStatusRefreshing=false;
     persist();
@@ -6264,9 +6413,16 @@ function invoiceText(o){
     "رقم الطلب: "+o.ref+" — "+fmtDate(o.date),
     "الحالة: "+statusInfo(o.status).label,"————————————"];
   (o.items||[]).forEach(function(it,i){
-    lines.push((i+1)+". "+it.name+" — اللون: "+it.color+" — المقاس: "+(it.size||"يُؤكد عند الطلب")+" — الكمية: "+it.qty);
+    lines.push((i+1)+". "+it.name+" — اللون: "+it.color+" — المقاس: "+(it.size||"يُؤكد عند الطلب")+" — الكمية: "+it.qty
+      +(typeof it.price==="number"?" — "+fmtMoney(it.price):""));
   });
-  lines.push("عدد القطع: "+(o.items||[]).reduce(function(n,it){ return n+it.qty; },0)+" — السعر يُؤكد عند الطلب");
+  var _t=o.pricing||totalsFor(o.items||[],cust.city||"");
+  lines.push("عدد القطع: "+_t.count);
+  lines.push("المنتجات: "+(_t.allPriced?fmtMoney(_t.itemsTotal):"السعر يُؤكد عند الطلب"));
+  lines.push("التوصيل"+(cust.city?" ("+cust.city+")":"")+": "+(_t.fee!=null?fmtMoney(_t.fee):"يُؤكد عند الطلب"));
+  if(_t.grand!=null) lines.push("المجموع: "+fmtMoney(_t.grand));
+  if(_t.eta) lines.push("وقت التوصيل المتوقع: "+_t.eta);
+  if(o.status==="transferred"||o.status==="confirmed") lines.push("رمز الاستلام: "+deliveryCode(o));
   lines.push("————————————");
   lines.push("الزبون: "+(cust.name||"")+" — "+(cust.phone||""));
   lines.push("المدينة والعنوان: "+[cust.city,cust.address].filter(Boolean).join(" — "));
@@ -6280,7 +6436,6 @@ function invoiceText(o){
     lines.push("- "+statusInfo(e.status).label+(e.at?" — "+fmtDate(e.at):"")+(e.note?" — "+e.note:""));
   });
   if(o.customerChoice) lines.push("اختيارك بعد نفاد القطعة: "+oosChoiceLabel(o.customerChoice));
-  lines.push("تنبيه: الواصل وحده لا يثبت الدفع. لا تجهيز ولا تسليم قبل رؤية المبلغ في حساب المجمع وتأكيده.");
   return lines.join("\n");
 }
 function openInvoice(o){
@@ -6311,10 +6466,13 @@ function openInvoice(o){
       var img=it.img||(productById(it.id)?productById(it.id).img:"");
       return '<div class="inv-item"><img src="'+esc(img)+'" alt="'+esc(it.name+" — "+it.color)+'">'
         +'<div><b>'+esc(it.name)+'</b>'
-        +'<small>اللون: '+esc(it.color)+' — المقاس: '+esc(it.size||"يُؤكد عند الطلب")+' — الكمية: '+esc(String(it.qty))+'</small>'
+        +'<small>اللون: '+esc(it.color)+' — المقاس: '+esc(it.size||"يُؤكد عند الطلب")+' — الكمية: '+esc(String(it.qty))
+        +(typeof it.price==="number"?' — <span class="inv-price">'+fmtMoney(it.price)+'</span>':"")+'</small>'
         +'</div></div>';
     }).join("")
-    +'<div class="inv-total">عدد القطع: '+totalQty+' — السعر يُؤكد عند الطلب</div>'
+    +totalsHTML(o.pricing||totalsFor(o.items||[],cust.city||""),cust.city||"")
+    +((o.status==="transferred"||o.status==="confirmed")
+      ?'<div class="inv-line"><span>رمز الاستلام:</span> <b dir="ltr" style="font-size:1.25rem;letter-spacing:3px">'+deliveryCode(o)+'</b></div>':"")
     +'<div class="inv-line"><span>الزبون:</span> <b>'+esc(cust.name||"—")+'</b> — <b dir="ltr">'+esc(cust.phone||"—")+'</b>'
     +'<br><span>المدينة والعنوان:</span> <b>'+esc([cust.city,cust.address].filter(Boolean).join(" — ")||"—")+'</b></div>'
     +'<div class="inv-line"><span>مصرف التحويل:</span> <b>'+esc(o.bank||"—")+'</b>'
@@ -6325,9 +6483,7 @@ function openInvoice(o){
     +(pr?'<div class="inv-line" style="display:flex;gap:10px;align-items:center">'
       +(pr.receiptThumb?'<img class="receipt-thumb" src="'+pr.receiptThumb+'" alt="واصل التحويل المرسل">':"")
       +'<span>📷 أُرسل الواصل للمجمع'+(pr.amount?" — "+buyMoney(pr.amount)+" د.ل":"")+(paid?" — وتأكد دخول المبلغ ✓":" — بانتظار تأكيد دخول المبلغ.")+'</span></div>':"")
-    +(paid?'<div class="transfer-warn" style="background:#e6f4ea;border-color:#a9d8b8;color:#14532d"><b>✓ تأكد دخول المبلغ في حساب المجمع.</b></div>'
-      :ended?""
-      :'<div class="transfer-warn"><b>⚠ الواصل وحده لا يثبت الدفع.</b> لا تجهيز ولا تسليم قبل رؤية المبلغ في حساب المجمع وتأكيده.</div>')
+    +(paid?'<div class="transfer-warn" style="background:#e6f4ea;border-color:#a9d8b8;color:#14532d"><b>✓ تأكد دخول المبلغ في حساب المجمع.</b></div>':"")
     +'<details class="inv-details"><summary>التفاصيل</summary>'
     +details.join("")
     +'<h4>حالة الطلب خطوة بخطوة</h4>'
@@ -6336,6 +6492,8 @@ function openInvoice(o){
     +'</div>'
     +'<div class="inv-actions no-print">'
     +'<button class="btn btn-gold" type="button" data-order-receipt-send="'+esc(o.ref)+'">📷 إرسال واصل التحويل</button>'
+    +(((o.status==="transferred"||o.status==="confirmed")&&!o.receivedConfirmed)
+      ?'<button class="btn" type="button" data-confirm-received="'+esc(o.ref)+'" style="background:#1e7a3c;color:#fff;font-weight:900">✓ استلمت طلبي</button>':"")
     +'<button class="btn btn-navy" type="button" data-open-chat="order" data-chat-ref="'+esc(o.ref)+'">💬 محادثة المجمع</button>'
     +'<button class="btn" id="invDownload" type="button" style="color:var(--navy)">حفظ الفاتورة</button>'
     +'<button class="btn" id="invCopy" type="button" style="color:var(--navy)">نسخ الفاتورة</button>'
@@ -6578,6 +6736,10 @@ function renderOrders(){
           +'<span><b>أُرسل واصل التحويل للمجمع</b>'+(pr.amount?" — "+buyMoney(pr.amount)+" د.ل":"")+' — بانتظار تأكيد دخول المبلغ في حسابه. الواصل وحده لا يثبت الدفع.</span></div>':"";})()
       +'<div class="order-quick" aria-label="خيارات سريعة لهذا الطلب">'
       +'<button class="quick-chip gold" type="button" data-order-receipt-send="'+esc(o.ref)+'">📷 إرسال الواصل</button>'
+      +(((o.status==="transferred"||o.status==="confirmed")&&!o.receivedConfirmed)
+        ?'<button class="quick-chip" type="button" data-confirm-received="'+esc(o.ref)+'" style="background:#1e7a3c;color:#fff">✓ استلمت طلبي</button>':"")
+      +((o.status==="transferred"||o.status==="confirmed")
+        ?'<span class="quick-chip" aria-label="رمز الاستلام">رمز الاستلام: <b dir="ltr">'+deliveryCode(o)+'</b></span>':"")
       +'<button class="quick-chip navy" type="button" data-open-chat="order" data-chat-ref="'+esc(o.ref)+'">💬 محادثة المجمع</button>'
       +'<button class="quick-chip" type="button" data-quick="track">🔎 تتبع الطلب</button>'
       +'<button class="quick-chip" type="button" data-quick="banks">🏦 حسابات التحويل</button>'
@@ -7230,14 +7392,14 @@ function openCompare(){
   if(compareList.length<2){ toast("اختر منتجين للمقارنة أولاً"); return; }
   var a=productById(compareList[0]), b=productById(compareList[1]);
   function col(p){ return '<div class="compare-col"><img src="'+p.img+'" alt="'+esc(p.name+" — "+p.color)+'"><div class="cc-body"><h4>'+esc(p.name)+'</h4><div style="color:var(--muted);font-weight:800">'+esc(p.color)+'</div>'
-    +'<div class="card-price">'+ICON.tag+' السعر يُؤكد عند الطلب</div>'
+    +'<div class="card-price">'+ICON.tag+' '+priceLabel(p)+'</div>'
     +'<div class="card-actions"><button class="add-btn" data-cmp-add="'+p.id+'">'+ICON.cart+' أضف للسلة</button><button class="buy-btn" data-cmp-detail="'+p.id+'">التفاصيل</button></div></div></div>'; }
   function row(lbl,x,y){ return '<tr><th>'+lbl+'</th><td>'+esc(x)+'</td><td>'+esc(y)+'</td></tr>'; }
   $("compareBody").innerHTML='<div class="compare-grid">'+col(a)+col(b)+'</div>'
     +'<div style="overflow-x:auto"><table class="cmp-table"><tbody>'
     +row("القسم","ملابس "+a.catName,"ملابس "+b.catName)
     +row("اللون المعروض",a.color,b.color)
-    +row("السعر","يُؤكد عند الطلب","يُؤكد عند الطلب")
+    +row("السعر",priceLabel(a),priceLabel(b))
     +row("المقاس المتوفر","يُؤكد عند الطلب","يُؤكد عند الطلب")
     +row("الدفع","تحويل مصرفي — 5 مصارف","تحويل مصرفي — 5 مصارف")
     +row("الصور المتاحة",detailImages(a).length+" صورة",detailImages(b).length+" صورة")
@@ -8220,10 +8382,11 @@ var scheduleDraft={method:"pickup",slot:"أقرب وقت ممكن",date:""};
 /* ---- quick size on the card ---- */
 var QUICK_SIZES=["4","6","8","10","12"];
 function quickSizeHTML(p){
-  if(p.sizes){
+  var _szs=shopSizes(p);
+  if(_szs){
     return '<div class="quick-size"><span class="qs-label">المقاس</span>'
-      +'<div class="qs-grid" style="grid-template-columns:repeat('+p.sizes.length+',minmax(0,1fr))" role="group" aria-label="اختر مقاس '+esc(p.name)+'">'
-      +p.sizes.map(function(sz){
+      +'<div class="qs-grid" style="grid-template-columns:repeat('+_szs.length+',minmax(0,1fr))" role="group" aria-label="اختر مقاس '+esc(p.name)+'">'
+      +_szs.map(function(sz){
         var on=sizeNotes[p.id]===sz;
         return '<button type="button" data-qsize="'+p.id+':'+sz+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'" aria-label="مقاس '+sz+'">'+sz+'</button>';
       }).join("")+'</div></div>';
@@ -8345,7 +8508,9 @@ function renderAssistant(){
         +'<b>'+esc(p.name)+'</b><small>'+esc(p.color)+' — قسم '+esc(p.catName)+'</small>'
         +(r.reasons.length?'<span class="reason-chips">'+r.reasons.map(function(x){
             return '<span class="reason-chip">'+esc(x)+'</span>'; }).join("")+'</span>':"")
-        +'<span class="card-price">'+ICON.tag+' السعر يُؤكد عند الطلب</span>'
+        +'<span class="card-price'+(priceOf(p)?" known":"")+'">'+ICON.tag+' '+priceLabel(p)+'</span>'
+      +(isSoldOut(p)?'<span class="stock-note out">نفدت الكمية</span>'
+        :(stockQty(p)!=null?'<span class="stock-note">المتوفر: '+stockQty(p)+' قطعة</span>':""))
       +((p.feats&&p.feats.length)?'<ul class="card-feats">'+p.feats.slice(0,3).map(function(f){return '<li>'+esc(f)+'</li>';}).join("")+'</ul>':"")
         +'<div class="asst-actions"><button class="add-btn" data-asst-add="'+p.id+'">'+ICON.cart+' أضف للسلة</button>'
         +'<button class="buy-btn" data-asst-detail="'+p.id+'">التفاصيل</button>'
@@ -10880,21 +11045,23 @@ function renderProof(){
       ? '<img class="receipt-preview" id="prPreview" src="'+proofImage+'" alt="صورة واصل التحويل">'
         +'<button class="btn" id="prPick" type="button" style="width:100%;margin-top:10px;color:var(--navy)">تغيير صورة الواصل</button>'
       : '<button class="receipt-pick" id="prPick" type="button">📷 اختر صورة واصل التحويل من هاتفك<small>صورة إشعار التحويل من تطبيق مصرفك — تُضغط تلقائياً وتُرسل مربوطة برقم طلبك</small></button>')
-    +'<p class="mini-note" style="margin:10px 0 0">واصلك يصل المجمع داخل بطاقة طلبك نفسه برقمه واسمك ورقم هاتفك، فيعرف من دفع حتى لو تشابه المبلغ مع زبون آخر. الواصل وحده لا يثبت الدفع: لا تجهيز ولا تسليم حتى يرى المجمع المبلغ في حسابه ويؤكد بنفسه.</p>'
+    +'<p class="mini-note" style="margin:10px 0 0">⚠ الواصل وحده لا يثبت الدفع — لا تجهيز قبل تأكيد دخول المبلغ في حساب المجمع.</p>'
+    +'<div class="field" style="margin-top:14px"><label for="prAmount">المبلغ المحوَّل (د.ل)'+(proofImage?" — اختياري مع الصورة":" *")+'</label><input id="prAmount" type="text" maxlength="12" min="0" step="0.001" inputmode="decimal" placeholder="مثال: 150"></div>'
+    +'<div class="field"><label for="prSender">اسم المُحوِّل كما في المصرف *</label><input id="prSender" maxlength="80" type="text" value="' +esc(senderVal)+'" placeholder="مثال: محمد أحمد" autocomplete="name"></div>'
+    +'<details class="opt-fold"><summary>تفاصيل الواصل — معبأة تلقائياً، عدّلها إن لزم</summary>'
     +'<div class="nx-grid2" style="margin-top:14px">'
     +'<div class="field"><label for="prRef">رقم الطلب</label><input id="prRef" maxlength="60" type="text" value="'+esc(refVal)+'" placeholder="مثال: HA-…" autocomplete="off" dir="ltr" style="text-align:right"></div>'
     +'<div class="field"><label for="prBank">المصرف الذي حوّلت إليه</label><select id="prBank">'
     +BANKS.map(function(b){return '<option'+(b.name===bankVal?" selected":"")+'>'+esc(b.name)+'</option>';}).join("")+'</select></div>'
-    +'<div class="field"><label for="prAmount">المبلغ المحوَّل (د.ل)'+(proofImage?" — اختياري مع الصورة":" *")+'</label><input id="prAmount" type="text" maxlength="12" min="0" step="0.001" inputmode="decimal" placeholder="مثال: 150"></div>'
-    +'<div class="field"><label for="prSender">اسم المُحوِّل كما في المصرف *</label><input id="prSender" maxlength="80" type="text" value="'+esc(senderVal)+'" placeholder="مثال: محمد أحمد" autocomplete="name"></div>'
     +'<div class="field"><label for="prDate">تاريخ التحويل</label><input id="prDate" type="date" value="'+todayStr+'"></div>'
     +'<div class="field"><label for="prTxn">رقم العملية / المرجع — اختياري</label><input id="prTxn" maxlength="60" type="text" placeholder="من إشعار التحويل إن وجد" autocomplete="off"></div>'
     +'</div>'
     +(recentRefs.length?'<div class="mini-note" style="margin-top:10px">طلباتك الأخيرة: '+recentRefs.map(function(r){return '<button type="button" class="sug-term" data-pr-ref="'+esc(r)+'" dir="ltr">'+esc(r)+'</button>';}).join(" ")+'</div>':"")
     +'<div class="field" style="margin-top:12px"><label for="prNote">ملاحظة للمجمع — اختيارية</label><input id="prNote" maxlength="200" type="text" placeholder="مثال: حوّلت من حساب أخي" autocomplete="off"></div>'
+    +'</details>'
     +'<div id="prWords" class="mini-note" style="margin-top:12px" role="status" aria-live="polite"></div>'
     +'<button class="btn btn-gold receipt-big" id="prConfirm" type="button" style="margin-top:14px">📷 إرسال الواصل للمجمع الآن</button>'
-    +'<p class="mini-note" style="margin:10px 0 0">صورة إشعار التحويل وحدها لا تكفي ولا تثبت الدفع؛ لن يُؤكد الاستلام إلا بعد تحقق المجمع من دخول المبلغ فعلياً في حسابه.</p>'
+    +'<p class="mini-note" style="margin:10px 0 0">الواصل وحده لا يثبت الدفع.</p>'
     +'<div id="prResult"></div><div id="proofSaved"></div>';
   function showWords(){
     var amount=buyNum($("prAmount").value);
