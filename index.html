@@ -110,7 +110,7 @@ header.store{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);b
 .filter-btn:hover{border-color:var(--gold);color:var(--navy)}
 .filter-btn.active{background:var(--navy);border-color:var(--navy);color:#f3df9a}
 .result-count{margin-inline-start:auto;color:var(--muted);font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;grid-auto-rows:1fr}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .18s,transform .18s}
 .card:hover{box-shadow:var(--shadow);transform:translateY(-3px)}
 .card-img{position:relative;aspect-ratio:1/1;background:#e9edf4;overflow:hidden}
@@ -1353,6 +1353,7 @@ html[data-theme="dark"] .oos-choice.on{background:#2a2410}
 .nx-item{flex-wrap:wrap}
 /* thread chat */
 #chatSheet,#invoiceSheet{z-index:108}
+#proofSheet,#issueSheet{z-index:115}
 .chat-card{max-width:640px}
 .chat-context{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 15px;font-weight:700;color:var(--muted);line-height:1.75;margin-bottom:14px;overflow-wrap:anywhere}
 .chat-context b{color:var(--navy)}
@@ -2019,7 +2020,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
 .search-line .mic-btn{flex:none}
 .search-line .suggest{top:calc(100% + 6px);inset-inline:0;z-index:80}
 .toolbar .shop-search{display:none}
-.hero .quick-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;overflow:visible;padding:0}
+.hero .quick-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;overflow:visible;padding:0}
 .hero .quick-chip{justify-content:center;text-align:center;min-width:0;white-space:normal;line-height:1.3}
 @media(max-width:860px){
   .welcome-line{display:none}
@@ -2091,7 +2092,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
   .card-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
   .card-tools .card-tool{flex-direction:column;gap:1px;min-height:40px;font-size:.64rem}
   .card-price{white-space:nowrap;font-size:.78rem}
-  .card-feats li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .card-feats li{white-space:normal;overflow:visible;display:flex;line-height:1.45}
   .card-feats li::before{margin-inline-end:5px}
   .qs-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
   .qs-grid button{min-height:34px;font-size:.8rem}
@@ -2498,7 +2499,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
         <div class="svc-body">
           <span class="svc-tag">هدية مشتركة أو كسوة جماعية</span>
           <h3>تقسيم الفاتورة بين الأهل</h3>
-          <p>اشتريتم كسوة أو هدية معاً؟ اكتب المبلغ وعدد المشاركين وأسماءهم، وسنقسّم الحصص بعدل ونجهّز رسالة جاهزة ترسلها لهم في واتساب.</p>
+          <p>اشتريتم كسوة أو هدية معاً؟ اكتب المبلغ وعدد المشاركين وأسماءهم، وسنقسّم الحصص بعدل ونجهّز رسالة جاهزة تنسخها وترسلها لهم.</p>
           <button class="btn btn-gold" id="svcSplit" type="button">قسّم الفاتورة</button>
         </div>
       </article>
@@ -2713,7 +2714,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
       </details>
       <details>
         <summary>كيف نشتري كعائلة بسلة واحدة مشتركة؟</summary>
-        <p>كل فرد يضيف ما يريده إلى سلته ثم يفتح «سلة العائلة» وينشئ رابط سلة مشتركة ويرسله لمن يجمع الطلب عبر واتساب أو محادثة المجمع. من يجمع الطلب يفتح كل رابط فتظهر القطع ليدمجها في سلته باسم صاحبها، ثم يُتم الشراء مرة واحدة للعائلة كلها. وإن لم يفتح الرابط فالرمز المرفق بديل يُلصق في «سلة العائلة».</p>
+        <p>كل فرد يضيف ما يريده إلى سلته ثم يفتح «سلة العائلة» وينشئ رابط سلة مشتركة ويرسله لمن يجمع الطلب عبر محادثة المجمع داخل الموقع أو بنسخ الرابط. من يجمع الطلب يفتح كل رابط فتظهر القطع ليدمجها في سلته باسم صاحبها، ثم يُتم الشراء مرة واحدة للعائلة كلها. وإن لم يفتح الرابط فالرمز المرفق بديل يُلصق في «سلة العائلة».</p>
       </details>
       <details>
         <summary>كيف أتتبع طلبي أو أطلب إرجاعاً أو استبدالاً؟</summary>
@@ -3209,9 +3210,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
     <textarea class="share-text" id="shareText" readonly aria-label="نص المشاركة"></textarea>
     <div class="share-opts">
       <button class="share-opt native" id="shareNative" type="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.7-4M8.4 13.2l6.7 4"/></svg>مشاركة عبر تطبيقات الهاتف</button>
-      <a class="share-opt wa" id="shareWhats" href="https://wa.me/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9.2 8.6c.2 2.6 3.6 5.9 6.2 6.2l1-1.6-2.3-1-1 .8a6.4 6.4 0 0 1-2.2-2.2l.8-1-1-2.3-1.5 1.1Z"/></svg>واتساب</a>
-      <button class="share-opt fb" id="shareFace" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M14.5 8.5V7a1.5 1.5 0 0 1 1.5-1.5h1.5v-3H15a4 4 0 0 0-4 4v2H8.5v3H11v9h3.5v-9h2.6l.5-3h-3.1Z"/></svg>نسخ رابط المتجر</button>
-      <a class="share-opt tg" id="shareTele" href="https://t.me/share/url" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M21 4 3.6 10.8l4.7 1.8 1.8 5.7 2.9-4 4.7 3.4L21 4Z"/><path d="M8.3 12.6 21 4"/></svg>تيليغرام</a>
+      <button class="share-opt fb" id="shareFace" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>نسخ رابط المتجر</button>
       <button class="share-opt copy" id="shareCopy" type="button"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(2 2)"/></svg>نسخ النص</button>
     </div>
   </div>
@@ -3404,7 +3403,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
   <div class="sheet-card">
     <div class="sheet-head"><h3><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c.8-3.2 3-4.8 6-4.8s5.2 1.6 6 4.8M16 5.6a3.2 3.2 0 0 1 0 5.9M17.8 15.5c1.7.7 2.8 2.2 3.2 4.5"/></svg> تقسيم الفاتورة بين الأهل</h3>
       <button class="icon-x" data-close-split type="button" aria-label="إغلاق تقسيم الفاتورة"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <p class="sheet-sub">لكسوة جماعية أو هدية مشتركة: قسّم المبلغ بعدل بين المشاركين، وانسخ الرسالة الجاهزة أو أرسلها في واتساب.</p>
+    <p class="sheet-sub">لكسوة جماعية أو هدية مشتركة: قسّم المبلغ بعدل بين المشاركين، وانسخ الرسالة الجاهزة وأرسلها للمشاركين.</p>
     <div id="splitBox"></div>
   </div>
 </div>
@@ -4601,17 +4600,16 @@ function sortedProducts(){
 }
 /* In-page share sheet. The system share menu (navigator.share) is blocked
    inside some in-app browsers/iframes and rejects silently, so every share
-   button opens this sheet instead: it always appears, and WhatsApp /
-   المتجر / Telegram / copy work even when the system menu does not. */
+   button opens this sheet instead: it always appears, and copy /
+   store-link work even when the system menu does not. Contact with
+   the mall itself stays inside the site (order chat), never outside. */
 var shareData={title:"",text:""};
 function openShare(title,text){
   shareData={title:title,text:text};
   $("shareTitle").textContent=title;
   $("shareText").value=text;
   var page=STORE_URL;
-  $("shareWhats").href="https://wa.me/?text="+encodeURIComponent(text);
   $("shareFace").href=STORE_URL;
-  $("shareTele").href="https://t.me/share/url?url="+encodeURIComponent(page)+"&text="+encodeURIComponent(text);
   $("shareNative").style.display=navigator.share?"":"none";
   showSheet("shareSheet");
 }
@@ -4622,7 +4620,7 @@ $("shareNative").addEventListener("click",function(){
   if(!navigator.share){ toast("اختر وسيلة مشاركة أو انسخ النص"); return; }
   navigator.share({title:shareData.title,text:shareData.text}).then(function(){ closeShare(); },function(err){
     if(err && err.name==="AbortError") return;
-    toast("المشاركة عبر التطبيقات غير متاحة هنا — اختر واتساب أو انسخ النص");
+    toast("المشاركة عبر التطبيقات غير متاحة هنا — انسخ النص وألصقه أينما تريد");
   });
 });
 $("shareCopy").addEventListener("click",function(){
@@ -4997,7 +4995,7 @@ function renderBankOpts(){
       +((typeof myBankName!=="undefined"&&myBankName===b.name)?'<span class="mybank-badge">مصرفك المفضل</span>':"")+'</span></label>';
   }).join("");
   $("bankOpts").querySelectorAll("input[name=bank]").forEach(function(r){
-    r.addEventListener("change",function(){ selectedBank=parseInt(r.value,10); renderBankOpts(); renderBankDetail(); if(typeof saveCheckoutDraft==="function") saveCheckoutDraft(); });
+    r.addEventListener("change",function(){ selectedBank=parseInt(r.value,10); myBankName=BANKS[selectedBank].name; persist(); renderBankOpts(); renderBankDetail(); if(typeof saveCheckoutDraft==="function") saveCheckoutDraft(); });
   });
 }
 function renderBankDetail(){
@@ -6115,7 +6113,7 @@ function shortAutoMsg(body){
 function orderStepsHTML(status){
   if(status==="cancelled"||status==="refunded")
     return '<div class="inv-top"><span class="inv-status bad">'+esc(statusInfo(status).label)+'</span></div>';
-  var labels=["تم الاستلام","بانتظار التحويل","تم تأكيد دخول المبلغ","قيد التجهيز","تم التسليم"];
+  var labels=["تم الاستلام","بانتظار التحويل","تأكد المبلغ","التجهيز","التسليم"];
   var idx={pending_send:0,"new":0,awaiting_transfer:1,transferred:2,confirmed:3,phone_no_answer:3,out_of_stock:3,delivered:4}[status];
   if(idx===undefined)idx=1;
   return '<div class="inv-steps" aria-label="خطوات الطلب">'+labels.map(function(l,i){
@@ -7873,7 +7871,7 @@ $("famCreate").addEventListener("click",function(){
   persist(); renderFamilyList();
   var code=encodeFamily(fam);
   $("famCreatedBox").innerHTML='<div style="margin-top:16px"><b style="color:var(--navy)">رابط سلة «'+esc(name)+'» جاهز</b>'
-    +'<p class="scope-note" style="margin:4px 0 10px">أرسل الرابط لمن يجمع طلب العائلة عبر واتساب أو محادثة المجمع، وعند فتحه تظهر قطعك ليدمجها في سلته باسمك.</p>'
+    +'<p class="scope-note" style="margin:4px 0 10px">أرسل الرابط لمن يجمع طلب العائلة عبر محادثة المجمع داخل الموقع أو انسخه وأرسله له، وعند فتحه تظهر قطعك ليدمجها في سلته باسمك.</p>'
     +'<div class="code-box" dir="ltr">'+esc(familyLink(fam))+'</div>'
     +'<div class="mini-actions"><button class="primary" id="famCreatedShare" type="button">مشاركة رابط السلة مع العائلة</button>'
     +'<button id="famCreatedCopyLink" type="button">نسخ الرابط</button>'
@@ -9782,7 +9780,7 @@ function renderWish(){
     var w=currentWish();
     if(w.name.length<2){ toast("اكتب اسمك ليظهر على قائمة أمنياتك"); $("wishName").focus(); return; }
     $("wishCreatedBox").innerHTML='<div style="margin-top:16px"><b style="color:var(--navy)">رابط أمنياتك جاهز</b>'
-      +'<p class="scope-note" style="margin:4px 0 10px">أرسله لمن سيهديك عبر واتساب أو محادثة المجمع، وعند فتحه يرى قطعك كاملة بمقاساتها ويشتري لك منها.</p>'
+      +'<p class="scope-note" style="margin:4px 0 10px">أرسله لمن سيهديك عبر محادثة المجمع داخل الموقع أو انسخه وأرسله له، وعند فتحه يرى قطعك كاملة بمقاساتها ويشتري لك منها.</p>'
       +'<div class="code-box" dir="ltr">'+esc(wishLink(w))+'</div>'
       +'<div class="mini-actions"><button class="primary" id="wishCreatedShare" type="button">مشاركة رابط الأمنيات</button>'
       +'<button id="wishCreatedCopyLink" type="button">نسخ الرابط</button>'
@@ -10490,8 +10488,9 @@ function renderSplit(){
       +(rounded!==share?'ولسهولة الدفع نقداً: <b>'+nxNum(rounded)+' د.ل</b> لكل واحد، والفرق البسيط يبقى عند '+(payer?esc(payer):"من دفع")+'.<br>':"")
       +lines.map(function(n){return '<b>'+esc(n)+'</b>: '+tlMoney(share)+' د.ل';}).join("<br>")
       +'<div class="nx-actions"><button class="btn btn-gold" id="sbCopy" type="button">نسخ رسالة التقسيم</button>'
-      +'<a class="btn" id="sbWhats" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">إرسال في واتساب</a></div></div>';
+      +'<button class="btn" id="sbShare" type="button">مشاركة رسالة التقسيم</button></div></div>';
     $("sbCopy").addEventListener("click",function(){ copyText(msg).then(function(ok){ toast(ok?"✓ نُسخت رسالة التقسيم":"تعذّر النسخ"); }); });
+    $("sbShare").addEventListener("click",function(){ openShare("رسالة تقسيم الفاتورة",msg); });
   }
   ["sbTotal","sbPurpose","sbPayer","sbNames"].forEach(function(id){ $(id).addEventListener("input",calc); });
   $("sbCount").addEventListener("change",calc);
@@ -10922,15 +10921,16 @@ function renderProof(){
       sender:sender,phone:(localOrder&&localOrder.customer&&localOrder.customer.phone)||profile.phone||"",date:$("prDate").value,txn:$("prTxn").value.trim(),note:$("prNote").value.trim(),
       created:new Date().toISOString(),sentToOwner:false,hasReceipt:!!proofImage,receiptThumb:proofThumb||""};
     prBtn.disabled=true;
-    transferProofs.unshift(p); transferProofs=transferProofs.slice(0,30);
+    transferProofs.unshift(p); /* keep every proof on this device — never silently drop older receipts */
     persist(); updateBuyCounts();
     var text=proofMessage(p);
     $("prResult").innerHTML='<div class="nx-result"><span class="nx-big">إثبات تحويلك برقم <span dir="ltr">'+esc(p.ref)+'</span></span>'
       +'<div id="prSendStatus" role="status" aria-live="polite" style="margin-top:8px;font-weight:900;color:var(--navy)">جارٍ إرسال بيانات إثبات التحويل إلى المجمع…</div>'
       +'<textarea class="paste-code" id="prText" readonly aria-label="رسالة إثبات التحويل" style="margin-top:12px">'+esc(text)+'</textarea>'
       +'<div class="nx-actions"><button class="btn btn-gold" id="prCopy" type="button">نسخ الرسالة</button>'
-      +'<a class="btn" href="https://abdo15542.github.io/hoor-aleein-site/" target="_blank" rel="noopener" style="color:var(--navy)">أو راسلنا داخل الموقع</a></div>'
+      +'<button class="btn" id="prOrders" type="button" style="color:var(--navy)">طلباتي والمحادثة</button></div>'
       +'<p class="mini-note" style="margin:12px 0 0">لن يُؤكد الاستلام بصورة الإشعار وحدها؛ سيتحقق المجمع أولاً من دخول المبلغ فعلياً في حسابه بنفس القيمة واسم المُحوِّل، ثم يؤكد لك ويبدأ التجهيز. إن طلب صورة الإشعار فأرفقها داخل الموقع.</p></div>';
+    $("prOrders").addEventListener("click",function(){ hideSheet("proofSheet"); openOrders(); });
     $("prCopy").addEventListener("click",function(){
       copyText(text).then(function(ok){
         if(ok) toast("✓ نُسخت رسالة الإثبات");
@@ -11279,7 +11279,7 @@ if(receiptFileInp) receiptFileInp.addEventListener("change",function(){
   toast("جارٍ تجهيز صورة الواصل…");
   compressReceipt(f).then(function(r){
     proofImage=r.image; proofThumb=r.thumb;
-    closeCheckout(); closeOrders(); closeChat();
+    closeCheckout(); closeOrders(); closeChat(); if(typeof closeInvoice==="function") closeInvoice();
     openProof(receiptPendingRef||latestOrderRef(),true);
     toast("✓ جاهزة صورة الواصل — اضغط «إرسال الواصل للمجمع الآن»");
   },function(e){
@@ -11300,7 +11300,7 @@ document.addEventListener("click",function(e){
     else { var cs=document.querySelector("[data-contact]"); if(cs) cs.click(); }
   }
   else if(act==="track"||act==="orders"){
-    closeChat(); closeCheckout(); openOrders();
+    closeChat(); closeCheckout(); hideSheet("proofSheet"); hideSheet("issueSheet"); if(typeof closeInvoice==="function") closeInvoice(); openOrders();
     if(act==="track") setTimeout(function(){ var t=$("trackInput"); if(t){ t.scrollIntoView({behavior:"smooth",block:"center"}); t.focus(); } },350);
   }
   else if(act==="banks"){
