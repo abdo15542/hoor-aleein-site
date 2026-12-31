@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://xodyghjchhkhiqevtpad.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>منزلية حور العين — زليتن</title>
+<meta name="description" content="منزلية حور العين — مواد منزلية في زليتن: مطبخ، قهوة وشاي، تخزين وتنظيم، حمّام وإضاءة.">
+<meta name="application-name" content="منزلية حور العين">
+
+<meta name="theme-color" content="#b4552d">
+<style>
+:root{--ink:#26221e;--mut:#7a7268;--clay:#b4552d;--clay2:#8f3f1f;--bg:#faf7f2;--card:#fff;--line:#e8e0d4}
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.bar{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 16px}
+.logo{font-size:22px;font-weight:800}.logo small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.sp{flex:1}.cartbtn{background:var(--clay);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:16px;cursor:pointer}
+main{max-width:1100px;margin:auto;padding:16px}
+.hero{padding:28px 4px 8px}.hero h1{font-size:clamp(30px,7vw,52px);line-height:1.25}.hero p{color:var(--mut);font-size:17px;margin-top:6px}
+.search{width:100%;padding:14px 16px;font-size:17px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:16px 0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-size:15px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.art{height:150px;border-radius:10px;background:#f3ece1;display:grid;place-items:center}
+.card h3{font-size:19px}.desc{color:var(--mut);font-size:14px;flex:1}
+.price{font-weight:700;color:var(--clay2)}.stock{font-size:13px;color:var(--mut)}
+.buy{background:var(--clay);color:#fff;border:0;border-radius:10px;padding:13px;font-size:16px;cursor:pointer;width:100%}
+.buy:disabled{background:#cbb9a8;cursor:not-allowed}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}
+.sheet{position:fixed;inset:0;background:rgba(30,25,20,.5);display:none;place-items:end center;z-index:9}
+.sheet.open{display:grid}.panel{background:#fff;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px}
+.panel h2{margin-bottom:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;gap:8px;align-items:center}.qty button{width:36px;height:36px;font-size:18px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer}
+input,select,textarea{width:100%;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:10px;margin:6px 0 10px;background:#fff}
+.err{color:#b3261e;font-size:14px;min-height:20px}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;cursor:pointer;font-size:15px;margin-top:8px}
+.ok{background:#eef6ee;border:1px solid #bcd8bc;border-radius:12px;padding:16px;text-align:center}
+.ok b{font-size:26px;letter-spacing:1px}
+footer{max-width:1100px;margin:auto;padding:28px 16px 90px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-top:30px}
+.adminlink{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:right}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo">منزلية حور العين<small>زليتن — كل ما يحتاجه البيت</small></div>
+  <div class="sp"></div>
+  <button class="cartbtn" id="cartBtn">السلة (<span id="cartCount">0</span>)</button>
+</div></header>
+<main>
+  <section class="hero"><h1>أدوات بيتك،<br>في مكان واحد.</h1>
+  <p>مطبخ، قهوة وشاي، تخزين وتنظيم، حمّام وإضاءة. اطلب باسمك وهاتفك ومدينتك فقط.</p></section>
+  <input class="search" id="search" type="search" placeholder="ابحث عن منتج…" maxlength="80" aria-label="بحث">
+  <nav class="chips" id="chips" aria-label="الأقسام"></nav>
+  <section class="grid" id="grid" aria-live="polite"></section>
+</main>
+<footer><b>منزلية حور العين</b> — زليتن.<br>الدفع عند الاستلام أو بالتحويل بعد تأكيد الطلب. السعر والتوفر يُؤكدان عند الطلب إن لم يظهرا.
+<br><button class="adminlink" id="adminBtn">لوحة التحكم</button></footer>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+
+<script type="module">
+// ===== طبقة المنطق الأساسية — بلا DOM، قابلة للاختبار في Node والمتصفح =====
+// فصل تام: العرض (index.html) لا يلمس التخزين، والمنطق لا يلمس العرض.
+
+const CATEGORIES = [
+  { id: 'kitchen', name: 'المطبخ' },
+  { id: 'coffee', name: 'القهوة والشاي' },
+  { id: 'storage', name: 'التخزين والتنظيم' },
+  { id: 'bath', name: 'الحمّام' },
+  { id: 'lighting', name: 'الإضاءة والديكور' },
+];
+
+// منتجات حقيقية معروضة في «منزلية حور العين» — بلا أسعار مخترعة
+const SEED_PRODUCTS = [
+  { id: 'p-coffee-cups', name: 'فناجين قهوة مع صحونها', category: 'coffee', price: null, stock: null, desc: 'طقم فناجين قهوة مع الصحون، من منزلية حور العين.' },
+  { id: 'p-glass-mugs', name: 'مقّات زجاجية', category: 'coffee', price: null, stock: null, desc: 'مقّات زجاجية للمشروبات الساخنة والباردة، من منزلية حور العين.' },
+  { id: 'p-drying-rack', name: 'منشر ملابس', category: 'storage', price: null, stock: null, desc: 'منشر ملابس عملي للبيت، من منزلية حور العين.' },
+];
+
+// ---------- تحقق صارم من المدخلات (قواعد Zod/Joi بأسلوب خفيف بلا تبعيات) ----------
+const LIMITS = { name: 60, phone: 20, city: 40, note: 300, search: 80, productName: 80, desc: 500 };
+function cleanText(v, max) {
+  if (typeof v !== 'string') return '';
+  return v.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max);
+}
+function validateCheckout(input) {
+  const errors = {};
+  const name = cleanText(input?.name, LIMITS.name);
+  const phone = cleanText(input?.phone, LIMITS.phone).replace(/[\s-]/g, '');
+  const city = cleanText(input?.city, LIMITS.city);
+  const note = cleanText(input?.note || '', LIMITS.note);
+  if (name.length < 2) errors.name = 'اكتب الاسم';
+  if (!/^(\+?218|0)?9[1-9]\d{7}$/.test(phone)) errors.phone = 'رقم هاتف ليبي غير صحيح';
+  if (city.length < 2) errors.city = 'اكتب المدينة';
+  return { ok: Object.keys(errors).length === 0, errors, value: { name, phone, city, note } };
+}
+function validateProduct(input) {
+  const errors = {};
+  const name = cleanText(input?.name, LIMITS.productName);
+  const category = CATEGORIES.some(c => c.id === input?.category) ? input.category : null;
+  const price = input?.price === '' || input?.price == null ? null : Number(input.price);
+  const stock = input?.stock === '' || input?.stock == null ? null : Number(input.stock);
+  if (name.length < 2) errors.name = 'اسم المنتج قصير';
+  if (!category) errors.category = 'اختر القسم';
+  if (price !== null && (!Number.isFinite(price) || price < 0 || price > 1e7)) errors.price = 'سعر غير صحيح';
+  if (stock !== null && (!Number.isInteger(stock) || stock < 0 || stock > 1e6)) errors.stock = 'مخزون غير صحيح';
+  return { ok: Object.keys(errors).length === 0, errors,
+    value: { name, category, price, stock, desc: cleanText(input?.desc || '', LIMITS.desc) } };
+}
+
+// ---------- تهريب XSS: كل نص مستخدم يمر من هنا قبل العرض ----------
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// ---------- السلة ----------
+class Cart {
+  constructor() { this.items = new Map(); }
+  add(product, qty = 1) {
+    if (!product?.id || !Number.isInteger(qty) || qty < 1 || qty > 99) return false;
+    if (product.stock !== null && product.stock !== undefined && (this.items.get(product.id)?.qty || 0) + qty > product.stock) return false;
+    const cur = this.items.get(product.id) || { product, qty: 0 };
+    cur.qty = Math.min(99, cur.qty + qty); cur.product = product;
+    this.items.set(product.id, cur); return true;
+  }
+  setQty(id, qty) {
+    if (!this.items.has(id)) return false;
+    if (!Number.isInteger(qty) || qty < 0 || qty > 99) return false;
+    if (qty === 0) this.items.delete(id); else this.items.get(id).qty = qty;
+    return true;
+  }
+  get count() { return [...this.items.values()].reduce((a, i) => a + i.qty, 0); }
+  get pricedTotal() { // null إن وُجد منتج بلا سعر — لا نخترع مجموعاً
+    let t = 0;
+    for (const { product, qty } of this.items.values()) {
+      if (product.price === null || product.price === undefined) return null;
+      t += product.price * qty;
+    }
+    return t;
+  }
+  toJSON() { return [...this.items.values()].map(i => ({ id: i.product.id, name: i.product.name, qty: i.qty, price: i.product.price })); }
+  clear() { this.items.clear(); }
+}
+
+// ---------- الطلبات والمخزون ----------
+function makeOrderCode(rand = Math.random) {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  return 'HG-' + Array.from({ length: 6 }, () => chars[Math.floor(rand() * chars.length)]).join('');
+}
+function createOrder(cart, customer, now = new Date()) {
+  if (!cart || cart.count === 0) return { ok: false, error: 'السلة فارغة' };
+  const v = validateCheckout(customer);
+  if (!v.ok) return { ok: false, errors: v.errors };
+  return { ok: true, order: {
+    code: makeOrderCode(), items: cart.toJSON(), total: cart.pricedTotal,
+    customer: v.value, status: 'جديد', createdAt: now.toISOString(),
+  } };
+}
+function applyStockDecrement(products, order) {
+  const next = products.map(p => ({ ...p }));
+  for (const item of order.items) {
+    const p = next.find(x => x.id === item.id);
+    if (p && p.stock !== null && p.stock !== undefined) p.stock = Math.max(0, p.stock - item.qty);
+  }
+  return next;
+}
+
+// ---------- بحث عربي بسيط متسامح ----------
+function normalizeAr(s) {
+  return String(s || '').toLowerCase().replace(/[إأآا]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u0652]/g, '').trim();
+}
+function searchProducts(products, query, categoryId) {
+  const q = normalizeAr(cleanText(query || '', LIMITS.search));
+  return products.filter(p =>
+    (!categoryId || categoryId === 'all' || p.category === categoryId) &&
+    (!q || normalizeAr(p.name + ' ' + (p.desc || '')).includes(q)));
+}
+function priceLabel(p) { return p.price === null || p.price === undefined ? 'السعر يُؤكد عند الطلب' : `${p.price} د.ل`; }
+function stockLabel(p) {
+  if (p.stock === null || p.stock === undefined) return 'التوفر يُؤكد عند الطلب';
+  return p.stock > 0 ? `متوفر: ${p.stock}` : 'نفد من المخزون';
+}
+
+
+// ---------- طبقة التخزين (Repository) — واجهة واحدة قابلة للاستبدال بـ API خادم ----------
+const SB='https://xodyghjchhkhiqevtpad.supabase.co';
+const SB_KEY='sb_publishable_T8Colqtg7zE2EnUhNlXslA_ttTRkG-Z';
+const BANKS=[
+  {name:"مصرف الجمهورية – المنارة", beneficiary:"فاروق بن مسعود / حور العين لاستيراد الملابس والمنسوجات", account:"103230000003006", iban:"LY37002103103230000003006"},
+  {name:"مصرف التجارة والتنمية", beneficiary:"فاروق امحمد بن مسعود", account:"0071625341001", iban:"LY04010071000071625341001"},
+  {name:"مصرف الأندلس – زليتن", beneficiary:"شركة حور العين لاستيراد الملابس", account:"202902524601016", iban:"LY02027101202902524601016"},
+  {name:"المصرف الإسلامي الليبي – زليتن", beneficiary:"شركة حور العين HOOR ALAEIN COMPANY", account:"111679943410011", iban:"LY70025010111679943410011"},
+  {name:"مصرف شمال أفريقيا – زليتن", beneficiary:"فاروق امحمد بن مسعود", account:"036010291622015", iban:"LY78007036036010291622015"}
+];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('hg_' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('hg_' + k, JSON.stringify(v)); } catch {} },
+};
+let products = store.get('products', null) || SEED_PRODUCTS;
+let orders = store.get('orders', []);
+const cart = new Cart();
+let activeCat = 'all', attempts = [];
+
+// رسوم خطية بسيطة لكل قسم (ليست صور منتجات)
+const ART = {
+  kitchen:'<svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#b4552d" stroke-width="1.3"><path d="M4 10h16v3a8 8 0 0 1-16 0z"/><path d="M2 10h20M9 6c0-1.5 6-1.5 6 0"/></svg>',
+  coffee:'<svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#b4552d" stroke-width="1.3"><path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a3 3 0 0 1 0 6h-2M8 3c0 1.5-1 1.5-1 3M12 3c0 1.5-1 1.5-1 3"/></svg>',
+  storage:'<svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#b4552d" stroke-width="1.3"><path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v8"/></svg>',
+  bath:'<svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#b4552d" stroke-width="1.3"><path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V6a3 3 0 0 1 6 0"/></svg>',
+  lighting:'<svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#b4552d" stroke-width="1.3"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10c-.7.6-1 1.2-1 2H9c0-.8-.3-1.4-1-2a6 6 0 0 1 4-10z"/></svg>',
+};
+
+const $ = id => document.getElementById(id);
+function renderChips() {
+  $('chips').innerHTML = [{id:'all',name:'الكل'}, ...CATEGORIES]
+    .map(c => `<button class="chip ${c.id===activeCat?'on':''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('');
+  $('chips').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { activeCat = b.dataset.cat; async function retryQueue(){const q=store.get('queue',[]);if(!q.length)return;const left=[];
+  for(const e of q){try{const r=await fetch(SB+'/rest/v1/hoor_orders',{method:'POST',
+    headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify(e)});if(!((r.status>=200&&r.status<300)||r.status===409))left.push(e);}catch(_){left.push(e);}}
+  store.set('queue',left);}
+retryQueue();
+fetch(SB+'/rest/v1/hoor_shop_settings?id=eq.1&select=data',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}})
+  .then(r=>r.json()).then(rows=>{const hg=rows&&rows[0]&&rows[0].data&&rows[0].data.homeGoods;
+    if(hg&&Array.isArray(hg.products)&&hg.products.length){products=hg.products;renderGrid();}}).catch(()=>{});
+renderChips(); renderGrid(); });
+}
+function renderGrid() {
+  const list = searchProducts(products, $('search').value, activeCat);
+  $('grid').innerHTML = list.length ? list.map(p => `
+    <article class="card">
+      <div class="art">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:contain;border-radius:10px" loading="lazy">`:(ART[p.category] || ART.kitchen)}</div>
+      <h3>${esc(p.name)}</h3><p class="desc">${esc(p.desc || '')}</p>
+      <div class="price">${esc(priceLabel(p))}</div><div class="stock">${esc(stockLabel(p))}</div>
+      <button class="buy" data-add="${esc(p.id)}" ${p.stock === 0 ? 'disabled' : ''}>${p.stock === 0 ? 'نفد من المخزون' : 'أضف للسلة'}</button>
+    </article>`).join('')
+    : '<div class="empty">لا منتجات في هذا القسم بعد — تُضاف قريباً.</div>';
+  $('grid').querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+    const p = products.find(x => x.id === b.dataset.add);
+    if (cart.add(p)) { $('cartCount').textContent = cart.count; b.textContent = 'أُضيف ✓'; setTimeout(renderGrid, 700); }
+  });
+}
+function openSheet(html) { $('panel').innerHTML = html; $('sheet').classList.add('open'); }
+function closeSheet() { $('sheet').classList.remove('open'); }
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
+
+function showCart() {
+  if (!cart.count) return openSheet('<h2>السلة فارغة</h2><button class="ghost" onclick="document.getElementById(\'sheet\').classList.remove(\'open\')">تصفح المنتجات</button>');
+  const rows = [...cart.items.values()].map(({product:p, qty}) => `
+    <div class="row"><div><b>${esc(p.name)}</b><br><span class="stock">${esc(priceLabel(p))}</span></div>
+    <div class="qty"><button data-q="${esc(p.id)}|-1">−</button><b>${qty}</b><button data-q="${esc(p.id)}|1">+</button></div></div>`).join('');
+  const total = cart.pricedTotal;
+  openSheet(`<h2>سلة التسوق</h2>${rows}
+    <div class="row"><b>المجموع</b><b>${total === null ? 'يُؤكد عند الطلب' : total + ' د.ل'}</b></div>
+    <button class="buy" id="toCheckout" style="margin-top:14px">إتمام الطلب</button>
+    <button class="ghost" id="closeB">متابعة التسوق</button>`);
+  $('panel').querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+    const [id, d] = b.dataset.q.split('|'); const cur = cart.items.get(id);
+    if (cur) cart.setQty(id, cur.qty + Number(d));
+    $('cartCount').textContent = cart.count; showCart();
+  });
+  $('closeB').onclick = closeSheet;
+  $('toCheckout').onclick = showCheckout;
+}
+function showCheckout() {
+  openSheet(`<h2>إتمام الطلب</h2>
+    <label>الاسم<input id="fName" maxlength="60" autocomplete="name"></label>
+    <label>رقم الهاتف<input id="fPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx"></label>
+    <label>المدينة<input id="fCity" maxlength="40"></label>
+    <label>الدفع بالتحويل — اختر المصرف<select id="fBank">${BANKS.map(b=>`<option>${esc(b.name)}</option>`).join('')}</select></label>
+    <div id="bankInfo" class="stock"></div>
+    <label>ملاحظة (اختيارية)<textarea id="fNote" maxlength="300" rows="2"></textarea></label>
+    <div class="err" id="fErr"></div>
+    <button class="buy" id="sendOrder">أرسل الطلب</button>
+    <button class="ghost" id="backB">رجوع للسلة</button>`);
+  $('backB').onclick = showCart;
+  const showBank=()=>{const b=BANKS.find(x=>x.name===$('fBank').value)||BANKS[0];
+    $('bankInfo').innerHTML=`المستفيد: ${esc(b.beneficiary)}<br>الحساب: <b dir="ltr">${esc(b.account)}</b><br>الآيبان: <b dir="ltr">${esc(b.iban)}</b>`;};
+  $('fBank').onchange=showBank; showBank();
+  $('sendOrder').onclick = async () => {
+    const now = Date.now();
+    attempts = attempts.filter(t => now - t < 60000);
+    if (attempts.length >= 5) { $('fErr').textContent = 'محاولات كثيرة — انتظر دقيقة.'; return; }
+    attempts.push(now);
+    const res = createOrder(cart, { name: $('fName').value, phone: $('fPhone').value, city: $('fCity').value, note: $('fNote').value });
+    if (!res.ok) { $('fErr').textContent = Object.values(res.errors || {e:res.error}).join('، '); return; }
+    const o=res.order; o.bank=$('fBank').value;
+    $('sendOrder').disabled=true; $('sendOrder').textContent='جارٍ إرسال الطلب…';
+    const payload={store:'منزلية حور العين',ref:o.code,date:o.createdAt,
+      items:o.items.map(i=>({id:i.id,name:i.name,color:'',size:'',qty:i.qty,price:i.price})),
+      pricing:o.total?{total:o.total}:null,
+      customer:{name:o.customer.name,phone:o.customer.phone,secondContact:'',city:o.customer.city,address:'',location:'',notes:o.customer.note||''},
+      bank:o.bank,coupon:'',gift:null,schedule:null,familyName:'',contributors:[],
+      text:'طلب من منزلية حور العين — '+o.code,
+      history:[{status:'awaiting_transfer',at:o.createdAt,note:'تم قبول طلبك'}],customerChoice:''};
+    let sent=false;
+    try{const r=await fetch(SB+'/rest/v1/hoor_orders',{method:'POST',
+      headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({ref:o.code,payload})});
+      sent=(r.status>=200&&r.status<300)||r.status===409;}catch(e){}
+    orders=[{...o,sent},...orders]; store.set('orders',orders);
+    if(!sent){const q=store.get('queue',[]);q.push({ref:o.code,payload});store.set('queue',q);}
+    products=applyStockDecrement(products,o); store.set('products',products);
+    cart.clear(); $('cartCount').textContent=0; renderGrid();
+    openSheet(`<div class="ok"><p>${sent?'استلمت منزلية حور العين طلبك ✓':'حُفظ طلبك وسيُرسل تلقائياً عند عودة الاتصال'}</p><b>${esc(o.code)}</b>
+      <p>حوّل إلى ${esc(o.bank)} ثم أرسل الواصل للمجمع. لا يُجهَّز الطلب قبل تأكيد وصول المبلغ في حساب المجمع.</p></div>
+      <button class="ghost" onclick="document.getElementById('sheet').classList.remove('open')">إغلاق</button>`);
+  }
+}
+$('cartBtn').onclick = showCart;
+$('search').addEventListener('input', renderGrid);
+
+// ---------- لوحة التحكم: مخزون وطلبات (رمز دخول يُحفظ مجزّأً SHA-256) ----------
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+$('adminBtn').onclick = async () => {
+  const saved = store.get('adminHash', null);
+  openSheet(`<h2>لوحة التحكم</h2><label>${saved ? 'رمز الدخول' : 'أنشئ رمز دخول (4 أرقام أو أكثر)'}<input id="pin" type="password" inputmode="numeric" maxlength="20"></label>
+    <div class="err" id="pinErr"></div><button class="buy" id="pinGo">دخول</button>`);
+  $('pinGo').onclick = async () => {
+    const pin = $('pin').value;
+    if (!saved) { if (pin.length < 4) { $('pinErr').textContent = 'الرمز قصير'; return; } store.set('adminHash', await sha(pin)); }
+    else if (await sha(pin) !== saved) { $('pinErr').textContent = 'رمز غير صحيح'; return; }
+    showAdmin();
+  };
+};
+function showAdmin() {
+  const rows = products.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(CATEGORIES.find(c=>c.id===p.category)?.name||'')}</td>
+    <td>${p.price ?? '—'}</td><td>${p.stock ?? '—'}</td>
+    <td><button data-del="${esc(p.id)}">حذف</button></td></tr>`).join('');
+  const ords = orders.slice(0, 20).map(o => `<tr><td>${esc(o.code)}</td><td>${esc(o.customer.name)}</td>
+    <td>${esc(o.customer.phone)}</td><td>${esc(o.customer.city)}</td><td>${o.items.reduce((a,i)=>a+i.qty,0)}</td><td>${esc(o.status)}</td></tr>`).join('');
+  openSheet(`<h2>لوحة التحكم</h2><p class="stock">المنتجات: ${products.length} — الطلبات: ${orders.length}</p>
+    <h3 style="margin:14px 0 6px">إضافة منتج</h3>
+    <input id="nName" placeholder="اسم المنتج" maxlength="80">
+    <select id="nCat">${CATEGORIES.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+    <input id="nPrice" placeholder="السعر بالدينار (اتركه فارغاً ليُؤكد عند الطلب)" inputmode="decimal">
+    <input id="nStock" placeholder="المخزون (اتركه فارغاً ليُؤكد عند الطلب)" inputmode="numeric">
+    <textarea id="nDesc" placeholder="وصف قصير" maxlength="500" rows="2"></textarea>
+    <div class="err" id="nErr"></div><button class="buy" id="nAdd">أضف المنتج</button>
+    <h3 style="margin:18px 0 6px">المخزون</h3><table><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>المخزون</th><th></th></tr>${rows}</table>
+    <h3 style="margin:18px 0 6px">طلبات منزلية حور العين الحقيقية (الخادم)</h3>
+    <div id="srvOrders"><p class="stock">سجّل دخول المالك لعرض الطلبات الواصلة فعلياً.</p>
+    <input id="oEmail" placeholder="بريد المالك" autocomplete="username">
+    <input id="oPass" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+    <button class="buy" id="oLogin">عرض الطلبات الحقيقية</button><div class="err" id="oErr"></div></div>
+    <h3 style="margin:18px 0 6px">طلبات هذا الجهاز</h3>
+    ${orders.length ? `<table><tr><th>الرقم</th><th>الزبون</th><th>الهاتف</th><th>المدينة</th><th>قطع</th><th>الحالة</th></tr>${ords}</table>` : '<p class="stock">لا طلبات بعد.</p>'}
+    <button class="ghost" onclick="document.getElementById('sheet').classList.remove('open')">إغلاق</button>`);
+  $('nAdd').onclick = () => {
+    const v = validateProduct({ name: $('nName').value, category: $('nCat').value, price: $('nPrice').value, stock: $('nStock').value, desc: $('nDesc').value });
+    if (!v.ok) { $('nErr').textContent = Object.values(v.errors).join('، '); return; }
+    products = [{ id: 'p-' + Date.now().toString(36), ...v.value }, ...products];
+    store.set('products', products); renderGrid(); showAdmin();
+  };
+  const ol=$('oLogin'); if(ol) ol.onclick=async()=>{
+    try{const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',
+      headers:{apikey:SB_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({email:$('oEmail').value.trim(),password:$('oPass').value})});
+      const j=await r.json(); if(!r.ok||!j.access_token) throw new Error('بيانات دخول غير صحيحة');
+      const rr=await fetch(SB+'/rest/v1/hoor_orders?select=ref,payload,created_at&order=created_at.desc&limit=100',
+        {headers:{apikey:SB_KEY,Authorization:'Bearer '+j.access_token}});
+      const rows=await rr.json();
+      const hg=(Array.isArray(rows)?rows:[]).filter(x=>x.payload&&x.payload.store==='منزلية حور العين');
+      $('srvOrders').innerHTML=hg.length?('<table><tr><th>الرقم</th><th>الزبون</th><th>الهاتف</th><th>المدينة</th><th>المنتجات</th><th>المصرف</th></tr>'+
+        hg.map(x=>{const q=x.payload;return `<tr><td>${esc(x.ref)}</td><td>${esc(q.customer?.name||'')}</td><td>${esc(q.customer?.phone||'')}</td><td>${esc(q.customer?.city||'')}</td><td>${esc((q.items||[]).map(i=>i.name+' ×'+i.qty).join('، '))}</td><td>${esc(q.bank||'')}</td></tr>`;}).join('')+'</table>')
+        :'<p class="stock">لا طلبات منزلية واصلة بعد.</p>';
+    }catch(e){$('oErr').textContent=e.message;}};
+  $('panel').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    products = products.filter(p => p.id !== b.dataset.del); store.set('products', products); renderGrid(); showAdmin();
+  });
+}
+async function retryQueue(){const q=store.get('queue',[]);if(!q.length)return;const left=[];
+  for(const e of q){try{const r=await fetch(SB+'/rest/v1/hoor_orders',{method:'POST',
+    headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify(e)});if(!((r.status>=200&&r.status<300)||r.status===409))left.push(e);}catch(_){left.push(e);}}
+  store.set('queue',left);}
+retryQueue();
+fetch(SB+'/rest/v1/hoor_shop_settings?id=eq.1&select=data',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}})
+  .then(r=>r.json()).then(rows=>{const hg=rows&&rows[0]&&rows[0].data&&rows[0].data.homeGoods;
+    if(hg&&Array.isArray(hg.products)&&hg.products.length){products=hg.products;renderGrid();}}).catch(()=>{});
+renderChips(); renderGrid();
+
+</script>
+</body>
+</html>
