@@ -4933,13 +4933,7 @@ function renderProducts(){
     if(!matchesQuery(p,searchQuery)) return;
     shown++;
     html+='<article class="card"><div class="card-img"><button class="card-img-btn" data-detail="'+p.id+'" aria-label="عرض تفاصيل '+esc(p.name)+'"><img src="'+chosenColorImg(p)+'" alt="'+esc(p.name+" — "+p.color)+'" width="1200" height="1200" loading="lazy" decoding="async"></button></div>'
-      +'<div class="card-tools">'
-      +'<button class="card-tool detail-tool" data-detail="'+p.id+'" aria-label="عرض تفاصيل '+esc(p.name)+'">'+ICON.eye+'<span>تفاصيل</span></button>'
-      +'<button class="card-tool fav-btn'+(favorites[p.id]?" on":"")+'" data-fav="'+p.id+'" aria-label="المفضلة: '+esc(p.name)+'" aria-pressed="'+!!favorites[p.id]+'">'+ICON.heart+'<span>مفضلة</span></button>'
-      +'<button class="card-tool share-btn" data-share="'+p.id+'" aria-label="مشاركة '+esc(p.name)+'">'+ICON.share+'<span>مشاركة</span></button>'
-      +'<button class="card-tool compare-btn'+(compareList.indexOf(p.id)!==-1?" on":"")+'" data-compare="'+p.id+'" aria-label="قارن '+esc(p.name)+' بمنتج آخر" aria-pressed="'+(compareList.indexOf(p.id)!==-1)+'">'+ICON.scale+'<span>قارن</span></button>'
-      +'</div>'
-      +'<div class="card-body"><span class="card-cat-inline">قسم '+esc(p.catName)+'</span><h3><button class="title-btn" data-detail="'+p.id+'">'+esc(p.name)+'</button></h3>'+((p.colors&&p.colors.length>1)?"":'<span class="card-color">'+esc(p.color)+'</span>')
+      +'<div class="card-body"><h3><button class="title-btn" data-detail="'+p.id+'">'+esc(p.name)+'</button></h3>'+((p.colors&&p.colors.length>1)?"":'<span class="card-color">'+esc(p.color)+'</span>')
       +'<span class="card-price'+(priceOf(p)?" known":"")+'">'+ICON.tag+' '+priceLabel(p)+'</span>'
       +(isSoldOut(p)?'<span class="stock-note out">نفدت الكمية</span>'
         :(stockQty(p)!=null?'<span class="stock-note">المتوفر: '+stockQty(p)+' قطعة</span>':""))
@@ -4953,7 +4947,7 @@ function renderProducts(){
   $("emptyShop").style.display=shown?"none":"block";
   if(!shown&&$("emptyShopTxt")){
     $("emptyShopTxt").textContent=(activeFilter==="fav"&&!Object.keys(favorites).length)
-      ? "مفضلتك فارغة بعد — اضغط زر «مفضلة» تحت صورة أي منتج يعجبك وستجده هنا."
+      ? "مفضلتك فارغة بعد."
       : "لا توجد منتجات مطابقة — جرّب كلمة بحث أخرى، أو امسح مرشحي النوع واللون والقسم بالأسفل.";
   }
   $("resultCount").textContent=shown?("عدد المنتجات: "+shown):"";
@@ -9974,7 +9968,7 @@ function renderFavActions(){
   var bar=$("favActions"); if(!bar) return;
   var n=Object.keys(favorites).length;
   bar.classList.toggle("show",activeFilter==="fav");
-  $("favActionsCount").textContent=n?("في مفضلتك "+n+" قطعة"):"مفضلتك فارغة — اضغط قلب أي قطعة لإضافتها";
+  $("favActionsCount").textContent=n?("في مفضلتك "+n+" قطعة"):"مفضلتك فارغة";
   $("favAddAll").disabled=!n; $("favShareWish").disabled=!n; $("favClear").disabled=!n;
 }
 $("favAddAll").addEventListener("click",function(){
@@ -12104,19 +12098,55 @@ setInterval(function(){
 .home-fold{max-width:1100px;margin:10px auto;padding:0 14px}
 .home-fold>summary{cursor:pointer;font-weight:900;color:var(--navy);background:var(--card,#fff);border:1px solid var(--line);border-radius:4px;padding:14px 16px;min-height:52px;display:block;text-align:right;width:100%;box-sizing:border-box}
 html[data-theme="dark"] .home-fold>summary{color:#f3d27a}
+#moreTools{max-width:1100px;margin:18px auto;padding:0 14px}
+#moreTools>summary{cursor:pointer;font-weight:900;font-size:1.05rem;color:var(--navy);background:var(--card,#fff);border:1px solid var(--line);border-radius:4px;padding:16px;min-height:56px;display:block;text-align:center;width:100%;box-sizing:border-box}
+html[data-theme="dark"] #moreTools>summary{color:#f3d27a}
+#moreTools .foot-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px}
+#moreTools .foot-tools a,#moreTools .foot-tools button{border:1px solid var(--line);background:var(--surface,#fff);color:var(--navy);border-radius:4px;padding:10px 14px;font-family:inherit;font-weight:800;cursor:pointer;text-decoration:none;min-height:44px}
+html[data-theme="dark"] #moreTools .foot-tools a,html[data-theme="dark"] #moreTools .foot-tools button{color:#f3d27a}
+#filterFold{width:100%}
+.fav-actions:not(.show){display:none!important}
+#filterFold>summary{cursor:pointer;font-weight:800;color:var(--navy);padding:10px 4px;min-height:44px}
+html[data-theme="dark"] #filterFold>summary{color:#f3d27a}
 </style>
 <script>
 (function(){
+ var shop=document.getElementById("shop");
+ var outer=document.createElement("details");outer.id="moreTools";
+ var sum=document.createElement("summary");sum.textContent="خدمات وأدوات المجمع";
+ outer.appendChild(sum);
+ if(shop&&shop.parentNode)shop.parentNode.insertBefore(outer,shop.nextSibling);
+ // move extra blocks from shop + page into the single fold
+ [".assistant-banner",".shop-cta",".trust"].forEach(function(sel){
+   var el=document.querySelector(sel);if(el)outer.appendChild(el);});
+ ["quickReorderSec","recentSec"].forEach(function(id){
+   var el=document.getElementById(id);if(el)outer.appendChild(el);});
+ // each extra section keeps its own closed fold inside the single outer fold
  var ids=["services","helpers","tools","buyTools","sibling","week","familyCorner","departments","pay","faq"];
- ids.forEach(function(id){var sec=document.getElementById(id);if(!sec||sec.parentNode.classList.contains("home-fold"))return;
-  var h=sec.querySelector("h2");var d=document.createElement("details");d.className="home-fold";d.id="fold-"+id;
-  var sum=document.createElement("summary");sum.textContent=h?h.innerText.replace(/\s+/g," ").trim():id;
-  sec.parentNode.insertBefore(d,sec);d.appendChild(sum);d.appendChild(sec);});
+ ids.forEach(function(id){var sec=document.getElementById(id);if(!sec)return;
+  var hd=sec.querySelector("h2");var d=document.createElement("details");d.className="home-fold";d.id="fold-"+id;
+  var s=document.createElement("summary");s.textContent=hd?hd.innerText.replace(/\s+/g," ").trim():id;
+  d.appendChild(s);d.appendChild(sec);outer.appendChild(d);});
+ // footer: keep only basic links; move every tool link into the fold (nothing deleted)
+ var keep=["#shop","#pay","#top"];
+ var footTools=document.createElement("div");footTools.className="foot-tools";
+ document.querySelectorAll("footer .foot-links > *").forEach(function(el){
+   var href=el.getAttribute&&el.getAttribute("href");
+   if(el.id==="footTrack"||el.classList.contains("foot-contact")||keep.indexOf(href)!==-1)return;
+   footTools.appendChild(el);});
+ if(footTools.children.length)outer.appendChild(footTools);
+ // chip filters behind one small closed fold in the toolbar area
+ var chips=document.getElementById("chipFilters");
+ if(chips&&chips.parentNode){var fd=document.createElement("details");fd.id="filterFold";
+  var fs=document.createElement("summary");fs.textContent="تصفية بالنوع واللون";
+  chips.parentNode.insertBefore(fd,chips);fd.appendChild(fs);fd.appendChild(chips);}
  function openHash(){var id=(location.hash||"").slice(1);if(!id)return;var el=document.getElementById(id);
-  if(el){var d=el.closest("details.home-fold");if(d){d.open=true;setTimeout(function(){el.scrollIntoView()},60);}}}
+  if(el){var d=el.closest("details");while(d){d.open=true;d=d.parentElement?d.parentElement.closest("details"):null;}
+   setTimeout(function(){el.scrollIntoView()},60);}}
  window.addEventListener("hashchange",openHash);openHash();
  document.addEventListener("click",function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;
-  var el=document.getElementById(a.getAttribute("href").slice(1));if(el){var d=el.closest("details.home-fold");if(d)d.open=true;}});
+  var el=document.getElementById(a.getAttribute("href").slice(1));
+  if(el){var d=el.closest("details");while(d){d.open=true;d=d.parentElement?d.parentElement.closest("details"):null;}}});
  var top=document.getElementById("successInvoiceTop"),inv=document.getElementById("successInvoice");
  if(top&&inv)top.addEventListener("click",function(){inv.click();});
 })();
