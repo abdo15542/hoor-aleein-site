@@ -2392,6 +2392,12 @@ html[data-theme="dark"] .card-img{background:#0f1730!important}
   </div>
 </div>
 
+<section class="cat-tiles wrap" aria-label="أقسام المجمع">
+<button type="button" class="cat-tile" data-cat-tile="boys"><img src="" data-hoor-asset="assets/boys-romeo-olive.jpg" alt="قسم الأولاد" loading="lazy"><span>أولاد</span></button>
+<button type="button" class="cat-tile" data-cat-tile="girls"><img src="" data-hoor-asset="assets/girls-dress-cream-hd.jpg" alt="قسم البنات" loading="lazy"><span>بنات</span></button>
+<button type="button" class="cat-tile" data-cat-tile="women"><img src="" data-hoor-asset="assets/women-winter-black.jpg" alt="القسم النسائي" loading="lazy"><span>نسائي</span></button>
+<button type="button" class="cat-tile" data-cat-tile="all"><img src="" data-hoor-asset="assets/women-tracksuit-hoodie-3colors.jpg" alt="كل القطع" loading="lazy"><span>الكل</span></button>
+</section>
 <section id="shop">
   <div class="wrap">
     <div class="sec-head">
@@ -4940,6 +4946,7 @@ function renderProducts(){
       
       +((p.colors&&p.colors.length>1)?'<div class="qcolor-row"><span class="qc-label">اختر اللون</span>'+colorOptsHTML(p,"qcolor-btn","data-qcolor")+'</div>':"")
       +quickSizeHTML(p)
+      +'<button class="quick-view-btn" data-detail="'+p.id+'">عرض سريع والمقاس</button>'
       +'<div class="card-actions"><button class="add-btn" data-add="'+p.id+'"'+(isSoldOut(p)?" disabled":"")+'>'+ICON.cart+' أضف للسلة</button>'
       +'<button class="buy-btn" data-buy="'+p.id+'"'+(isSoldOut(p)?" disabled":"")+'>'+ICON.bolt+' اشترِ الآن</button></div></div></article>';
   });
@@ -12150,6 +12157,21 @@ html[data-theme="dark"] #filterFold>summary{color:#f3d27a}
  var top=document.getElementById("successInvoiceTop"),inv=document.getElementById("successInvoice");
  if(top&&inv)top.addEventListener("click",function(){inv.click();});
 })();
+</script>
+<style>
+.cat-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px auto;max-width:1100px;padding:0 14px}
+.cat-tile{border:1px solid var(--line);background:var(--card,#fff);padding:0;cursor:pointer;font-family:inherit;border-radius:4px;overflow:hidden}
+.cat-tile img{width:100%;height:110px;object-fit:contain;display:block;background:#fff}
+.cat-tile span{display:block;font-weight:900;color:var(--navy);padding:10px 4px;font-size:1rem}
+html[data-theme="dark"] .cat-tile span{color:#f3d27a}
+.quick-view-btn{width:100%;min-height:46px;margin-top:8px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);font-family:inherit;font-weight:900;border-radius:4px;cursor:pointer}
+html[data-theme="dark"] .quick-view-btn{color:#f3d27a;border-color:#f3d27a}
+@media(max-width:640px){.cat-tile img{height:76px}.cat-tiles{gap:7px;padding:0 10px}}
+</style>
+<script>
+document.querySelectorAll("[data-cat-tile]").forEach(function(b){b.addEventListener("click",function(){
+ var f=document.querySelector('.filter-btn[data-filter="'+b.getAttribute("data-cat-tile")+'"]');
+ if(f)f.click();document.getElementById("shop").scrollIntoView({behavior:"smooth"});});});
 </script>
 </body>
 </html>
