@@ -66,7 +66,8 @@ export function validateProduct(input) {
   const cat = CATEGORIES.some(c => c.id === catRaw) ? catRaw : (CAT_ALIAS[catRaw] || null);
   const price = numOrNull(input?.price), stock = numOrNull(input?.stock);
   const oldPrice = numOrNull(input?.oldPrice);
-  const img = cleanText(input?.img || '', 600);
+  const imgRaw = String(input?.img || '').trim();
+  const img = imgRaw.startsWith('data:image/') ? imgRaw.slice(0, 400000) : cleanText(imgRaw, 600);
   const variants = (Array.isArray(input?.variants) ? input.variants : [])
     .map(validateVariant).filter(Boolean).slice(0, 60);
   if (name.length < 2) errors.name = 'اسم المنتج قصير';
@@ -396,7 +397,10 @@ export const canDo = (role, action) => !!ROLES[role]?.can.includes(action);
 // ---------- تقارير حقيقية من الطلبات الواصلة فقط ----------
 export function buildReports(orders, products, now = new Date()) {
   const day = 864e5, t = now.getTime();
-  const byStatus = {}, top = {}, couponUsage = {};
+  const byStatus = {}, top = {}, couponUsage = {}, byCity = {}, revenue = {}, phones = {};
+  const daily = Array.from({length:14},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()-(13-i));
+    return {date:d.toISOString().slice(0,10),orders:0,paid:0};});
+  const dailyMap = Object.fromEntries(daily.map(d=>[d.date,d]));
   let pieces = 0, paidSum = 0, paidCount = 0, today = 0, last7 = 0, last30 = 0,
     todayPaid = 0, cod = 0, transfer = 0, cancelled = 0, refunded = 0;
   for (const o of orders || []) {
@@ -420,6 +424,14 @@ export function buildReports(orders, products, now = new Date()) {
       top[i.name] = (top[i.name] || 0) + (i.qty || 1);
     }
     if (p.coupon?.code) couponUsage[p.coupon.code] = (couponUsage[p.coupon.code] || 0) + 1;
+    const city = p.customer?.city || 'غير محددة';
+    byCity[city] = byCity[city] || {orders:0,paid:0}; byCity[city].orders++;
+    if (paid && amount != null) byCity[city].paid = Math.round((byCity[city].paid+amount)*100)/100;
+    const ph = p.customer?.phone; if (ph) phones[ph]=(phones[ph]||0)+1;
+    const dk = created ? new Date(created).toISOString().slice(0,10) : '';
+    if (dailyMap[dk]) { dailyMap[dk].orders++; if (paid && amount != null) dailyMap[dk].paid=Math.round((dailyMap[dk].paid+amount)*100)/100; }
+    for (const i of p.items || []) if (paid && i.price != null)
+      revenue[i.name]=Math.round(((revenue[i.name]||0)+i.price*(i.qty||1))*100)/100;
   }
   const lowStock = (products || []).filter(p => { const s = productStock(p); return s !== null && s !== undefined && s <= 5; })
     .map(p => ({ name: p.name, stock: productStock(p) }));
@@ -428,11 +440,36 @@ export function buildReports(orders, products, now = new Date()) {
     todayPaid: Math.round(todayPaid * 100) / 100, cod, transfer, cancelled, refunded,
     topProducts: Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 10)
       .map(([name, qty]) => ({ name, qty })),
-    couponUsage, lowStock };
+    couponUsage, lowStock, daily,
+    byCity: Object.entries(byCity).sort((a,b)=>b[1].orders-a[1].orders).map(([city,v])=>({city,...v})),
+    topRevenue: Object.entries(revenue).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([name,amount])=>({name,amount})),
+    avgPaid: paidCount ? Math.round(paidSum/paidCount*100)/100 : 0,
+    cancelRate: (orders||[]).length ? Math.round(cancelled/(orders||[]).length*1000)/10 : 0,
+    repeatCustomers: Object.values(phones).filter(n=>n>1).length,
+    customers: Object.keys(phones).length };
 }
 
 // ---------- تهريب XSS ----------
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// خصم/إرجاع مخزون عند قبول الطلب أو إلغائه — نقي وقابل للاختبار، لا ينزل تحت الصفر
+export function applyStockDelta(products, items, sign) {
+  const next = JSON.parse(JSON.stringify(products || []));
+  let changed = false; const missing = [];
+  for (const i of items || []) {
+    const p = next.find(x => x.id === i.id);
+    if (!p) { missing.push(i.name || i.id); continue; }
+    const qty = Math.max(0, Math.floor(i.qty || 0)); if (!qty) continue;
+    const v = (p.variants || []).find(x => (i.sku && x.sku === i.sku) ||
+      ((x.color||'') === (i.color||'') && (x.size||'') === (i.size||'')));
+    if (v && v.stock !== null && v.stock !== undefined) {
+      v.stock = Math.max(0, v.stock + sign * qty); changed = true;
+    } else if (p.stock !== null && p.stock !== undefined) {
+      p.stock = Math.max(0, p.stock + sign * qty); changed = true;
+    }
+  }
+  return { products: next, changed, missing };
 }

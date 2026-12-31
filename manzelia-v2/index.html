@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://xodyghjchhkhiqevtpad.supabase.co" crossorigin>
+<link rel="modulepreload" href="./core.js">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>منزلية حور العين — مواد وأدوات منزلية</title>
 <meta name="description" content="منزلية حور العين: مواد وأدوات منزلية، توصيل لمدينتك، دفع عند الاستلام أو تحويل بنكي.">
@@ -236,7 +238,7 @@ import { CATEGORIES, SEED_PRODUCTS, Cart, esc, cleanText, validateCheckout, vali
   buildOrder, deriveStates, transitionError, canCustomerCancel, canCustomerReturn,
   makeOrderRef, makeIdempotencyKey, IdempotencyGuard, ORDER_STATUS, statusLabel,
   deliveryCode, productStock, variantPrice, variantStock, variantKey, priceLabel,
-  stockLabel, fmtMoney, catName, ROLES, resolveRole, canDo, buildReports } from './core.js';
+  stockLabel, fmtMoney, catName, ROLES, resolveRole, canDo, buildReports, applyStockDelta } from './core.js';
 
 const SB = 'https://xodyghjchhkhiqevtpad.supabase.co';
 const SB_KEY = 'sb_publishable_T8Colqtg7zE2EnUhNlXslA_ttTRkG-Z';
@@ -312,6 +314,8 @@ function notify(title, body, ref) {
   notifications = [{ id: Date.now() + Math.random(), title, body, ref: ref || '',
     at: new Date().toISOString(), read: false }, ...notifications].slice(0, 100);
   store.set('notifications', notifications); updateBadges();
+  try { if (window.Notification && Notification.permission === 'granted' && document.visibilityState !== 'visible')
+    navigator.serviceWorker?.ready.then(r => r.showNotification(title, { body, tag: ref || title })).catch(() => {}); } catch {}
   try { if ('Notification' in window && Notification.permission === 'granted')
     new Notification(title, { body }); } catch {}
 }
@@ -445,7 +449,7 @@ const myRole = () => SESSION ? resolveRole(SESSION.email, admins) : null;
 const prod = id => products.find(p => p.id === id);
 function imgHTML(p, cls) {
   if (p.img && /^(https:\/\/|data:image\/)/.test(p.img))
-    return `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">`;
+    return `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`;
   return esc(p.icon || '⌂');
 }
 function stockHtml(p) {
@@ -1452,7 +1456,24 @@ async function changeOrderStatus(o, st, customBody, note) {
   if (err === 'same') { await sendAutoMsg(o, st, customBody); return true; }
   if (err) { toast(err); return false; }
   try {
-    const row = await patchOrder(o, withHistory(o, st, note || ''), st);
+    // خصم المخزون خادمياً (إعدادات المتجر) عند القبول، وإرجاعه عند الإلغاء/الرفض/النفاد — مرة واحدة لكل طلب
+    const ACCEPT = ['awaiting_transfer', 'confirmed'];
+    const RELEASE = ['cancelled', 'refunded', 'out_of_stock'];
+    let stockSign = 0;
+    if (ACCEPT.includes(st) && !o.payload?.stockDeducted) stockSign = -1;
+    if (RELEASE.includes(st) && o.payload?.stockDeducted) stockSign = 1;
+    let prevProducts = null;
+    if (stockSign) {
+      const res = applyStockDelta(products, o.payload?.items || [], stockSign);
+      if (res.changed) { prevProducts = products; products = res.products;
+        await saveSettings({ products }); }
+    }
+    const payload = withHistory(o, st, note || '');
+    if (stockSign) payload.stockDeducted = stockSign < 0;
+    let row;
+    try { row = await patchOrder(o, payload, st); }
+    catch (e) { if (prevProducts) { products = prevProducts;
+      await saveSettings({ products }).catch(() => {}); } throw e; }
     const i = A.orders.findIndex(x => x.id === o.id); if (i >= 0) A.orders[i] = row;
     const okMsg = await sendAutoMsg(row, st, customBody);
     toast(okMsg ? 'تم: ' + statusLabel(st) + ' ✓'
@@ -1555,6 +1576,16 @@ function adminReportsHTML() {
    <h3>تنبيه مخزون منخفض</h3>
    ${r.lowStock.map(x => `<div class="alert">⚠️ ${esc(x.name)} — بقي ${x.stock}</div>`).join('') || '<p style="color:var(--muted)">لا تنبيهات</p>'}
   </div></div>
+  <div class="stats" style="margin-top:14px">
+   ${stat(money(r.avgPaid), 'متوسط الطلب المؤكد')}${stat(r.cancelRate + '٪', 'نسبة الإلغاء')}
+   ${stat(r.customers, 'زبون برقم هاتف')}${stat(r.repeatCustomers, 'زبون كرر الطلب')}</div>
+  <div class="layout2"><div class="panel"><h2>آخر 14 يوماً</h2>
+   ${r.daily.map(d => `<div class="totals"><div><span dir="ltr">${d.date}</span><b>${d.orders} طلب · ${money(d.paid)}</b></div></div>`).join('')}
+  </div><div class="panel"><h2>الطلبات حسب المدينة</h2>
+   ${r.byCity.map(x => `<div class="totals"><div><span>${esc(x.city)}</span><b>${x.orders} طلب · ${money(x.paid)}</b></div></div>`).join('') || '<p>لا بيانات بعد</p>'}
+   <h3>الأعلى إيراداً مؤكداً</h3>
+   ${r.topRevenue.map(x => `<div class="totals"><div><span>${esc(x.name)}</span><b>${money(x.amount)}</b></div></div>`).join('') || '<p style="color:var(--muted)">لا مبيعات مؤكدة مسعّرة بعد</p>'}
+  </div></div>
   <button class="btn" id="exportCsv" style="margin-top:16px">تصدير الطلبات CSV</button>`;
 }
 function adminProductsHTML() {
@@ -1570,7 +1601,9 @@ function adminProductsHTML() {
     <input data-f="icon" value="${esc(p.icon || '')}" placeholder="رمز بصري" maxlength="8">
     <input data-f="spec" value="${esc(p.spec || '')}" placeholder="مواصفات قصيرة" maxlength="160">
     <input data-f="material" value="${esc(p.material || '')}" placeholder="الخامة" maxlength="80">
-    <input data-f="img" value="${esc(p.img || '')}" placeholder="رابط صورة المنتج (اختياري)">
+    <input data-f="img" value="${esc(p.img && !p.img.startsWith('data:') ? p.img : '')}" data-imgdata="${p.img && p.img.startsWith('data:') ? '1' : ''}" placeholder="رابط صورة المنتج (اختياري)">
+    <label style="display:flex;align-items:center;gap:8px">📷 صورة من هاتفك<input type="file" accept="image/*" data-pphoto="${i}" style="width:auto"></label>
+    ${p.img ? `<img src="${esc(p.img)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">` : ''}
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-f="isNew" ${p.isNew ? 'checked' : ''} style="width:auto"> جديد</label>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-f="active" ${p.active !== false ? 'checked' : ''} style="width:auto"> معروض</label>
     <button class="btn ghost" data-pdel="${i}">حذف المنتج</button>
@@ -1727,7 +1760,8 @@ function collectProductsDraft() {
       const raw = { name: get('name')?.value, cat: get('cat')?.value,
         price: get('price')?.value, oldPrice: get('oldPrice')?.value, stock: get('stock')?.value,
         sku: get('sku')?.value, unit: get('unit')?.value, icon: get('icon')?.value,
-        spec: get('spec')?.value, material: get('material')?.value, img: get('img')?.value,
+        spec: get('spec')?.value, material: get('material')?.value,
+        img: get('img')?.value || (get('img')?.dataset.imgdata ? (products[i]?.img || '') : ''),
         desc: get('desc')?.value, isNew: get('isNew')?.checked, active: get('active')?.checked,
         variants };
       const v = validateProduct(raw);
@@ -1873,6 +1907,13 @@ function bindAdmin() {
       cat: 'kitchen', price: null, stock: null }), ...products];
     route();
   };
+  document.querySelectorAll('[data-pphoto]').forEach(inp => inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    try { collectProductsDraft();
+      products[Number(inp.dataset.pphoto)].img = await compressReceipt(f);
+      route(); toast('أُضيفت صورة المنتج — اضغط حفظ المنتجات لتثبيتها ✓');
+    } catch { toast('تعذّرت قراءة الصورة — اختر صورة أوضح'); }
+  });
   document.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => {
     collectProductsDraft(); products.splice(Number(b.dataset.pdel), 1); route();
   });
@@ -2158,7 +2199,19 @@ document.addEventListener('visibilitychange', () => {
 route();
 loadSettings().then(() => route());
 retryQueues().then(() => refreshAllStatuses(true));
-setInterval(() => { if (document.visibilityState === 'visible') refreshAllStatuses(true); }, 45000);
+setInterval(async () => {
+  if (document.visibilityState === 'visible') refreshAllStatuses(true);
+  if (A.loaded && session && !document.hidden) {
+    const before = new Set(A.orders.map(o => o.ref));
+    try { await loadAdminData();
+      const fresh = A.orders.filter(o => !before.has(o.ref));
+      if (fresh.length) { notify('طلب جديد في منزلية حور العين 🛎️',
+        fresh.map(o => o.ref).join('، '), fresh[0].ref);
+        toast('وصل طلب جديد: ' + fresh[0].ref);
+        if (location.hash.includes('admin')) route(); }
+    } catch {}
+  }
+}, 45000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
 </body>
