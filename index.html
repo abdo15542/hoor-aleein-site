@@ -2234,7 +2234,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
       <a class="cat-link" href="#shop" data-catlink="boys">أولاد</a>
       <a class="cat-link" href="#shop" data-catlink="girls">بنات</a>
       <a class="cat-link" href="#shop" data-catlink="women">نسائي</a>
-      <a class="cat-link" href="#departments">رجالي ونسائي</a>
+      <a class="cat-link" href="#shop" data-catlink="women">رجالي ونسائي</a>
       <a class="cat-link cat-more" href="#faq">الأسئلة الشائعة</a>
       <button class="cat-link cat-more" id="sizeGuideLink" type="button">دليل مقاسات الأطفال</button>
       <button class="cat-link cat-more" id="familyLink" type="button">سلة العائلة</button>
@@ -2874,7 +2874,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
         <h3><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15.5h4"/></svg> إتمام الشراء</h3>
         <button class="icon-x" data-close-checkout aria-label="إغلاق إتمام الشراء"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <p class="sheet-sub">بياناتك، مصرفك، ثم «تأكيد الطلب». الباقي اختياري ومطوي بالأسفل.</p>
+      
       <div class="draft-note" id="draftNote" role="status"></div>
       <div class="checkout-login-note" id="checkoutLoginNote"></div>
       <div class="form-sec"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg> بياناتك</div>
@@ -2906,7 +2906,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
             <span class="err" id="inCityErr" role="alert">اكتب مدينتك</span>
           </div>
           <div class="field" id="f-address">
-            <label for="inAddress">العنوان *</label>
+            <label for="inAddress">العنوان (اختياري)</label>
             <input id="inAddress" type="text" autocomplete="street-address" maxlength="200" placeholder="الحي / الشارع / أقرب معلم" aria-describedby="inAddressCount inAddressErr">
             <button type="button" id="gpsBtn" class="btn" style="margin-top:10px;color:var(--navy)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg> موقعي للتوصيل (اختياري)</button>
             <span class="hint" id="gpsHint" hidden></span>
@@ -2931,9 +2931,9 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
           </div>
         </div>
         </details>
-        <div class="info-note checkout-phone-note">تأكد من رقم هاتفك — سنتصل بك لتأكيد السعر قبل التحويل.</div>
+        
 
-        <div class="form-sec"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21V9.5M4 9.5 12 4l8 5.5M8 21v-8M12 21v-8M16 21v-8M3 21h18"/></svg> اختر مصرف التحويل *</div>
+        <div class="form-sec"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21V9.5M4 9.5 12 4l8 5.5M8 21v-8M12 21v-8M16 21v-8M3 21h18"/></svg> مصرف التحويل (اختياري)</div>
         <div class="bank-opts" id="bankOpts"></div>
         <div class="bank-detail" id="bankDetail"></div>
 
@@ -2966,9 +2966,10 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
         <p id="successMsg" role="status" aria-live="polite">حُفظ طلبك برقمه في «طلباتي».</p>
         <div class="transfer-warn" id="successWarn" hidden></div>
       </div>
-      <div class="success-points" id="successPoints"></div>
+      <div class="success-points" id="successPoints" hidden></div>
       <details class="order-details" id="orderDetails"><summary>تفاصيل الطلب كاملة — اضغط لعرضها</summary><textarea class="order-text" id="orderText" readonly aria-label="تفاصيل الطلب"></textarea></details>
       <div class="success-actions">
+        <button class="btn btn-gold" id="successInvoiceTop" type="button">🧾 فاتورة الطلب</button>
         <button class="btn btn-gold receipt-big" id="successReceipt" type="button">📷 إرسال واصل التحويل</button>
         <button class="btn" id="successNotify" type="button" style="color:var(--navy)">🔔 فعّل إشعارات الطلب</button>
         <details class="opt-fold"><summary>خيارات أخرى — تتبع، حسابات، نسخ، طلباتي</summary>
@@ -3591,7 +3592,7 @@ body:has(.sheet.open,.detail-sheet.open,.drawer.open,.lightbox.open) #contactFab
 <script src="hoor-assets-3.js"></script>
 <script src="hoor-assets-4.js"></script>
 <script src="hoor-assets-5.js"></script>
-<script>(function(){var A=window.__HOOR_ASSETS||{};document.querySelectorAll('[data-hoor-asset]').forEach(function(el){var v=A[el.getAttribute('data-hoor-asset')];if(!v)return;if(el.tagName==='IMG')el.src=v;else el.href=v;});})();</script>
+<script>window.__HOOR_ASSETS=window.__HOOR_ASSETS||{};(function(){var A=window.__HOOR_ASSETS;document.querySelectorAll('[data-hoor-asset]').forEach(function(el){var v=A[el.getAttribute('data-hoor-asset')];if(!v)return;if(el.tagName==='IMG')el.src=v;else el.href=v;});})();</script>
 <script>
 (function(){
 "use strict";
@@ -4497,7 +4498,7 @@ function renderCheckoutLoginNote(){
     box.innerHTML='<span class="grow">أهلاً <b>'+esc(profile.name)+'</b> — بياناتك معبأة، راجعها وأكّد.</span>'
       +'<button type="button" data-customer-action="change">تغيير الرقم</button>';
   }else{
-    box.innerHTML='<span class="grow">اكتب اسمك ورقمك هنا مرة واحدة — يُحفظان لطلباتك القادمة.</span>';
+    box.innerHTML='';box.hidden=true;
   }
 }
 function clearLoginErrors(){
@@ -5361,13 +5362,12 @@ function submitCheckoutForm(){
     city.length<2?"اكتب مدينتك":
     city.length>FIELD_LIMITS.city?"المدينة طويلة — الحد الأقصى "+FIELD_LIMITS.city+" حرفاً، قصّرها ثم أعد الإرسال":"")&&ok;
   ok=setFieldError("f-address","inAddressErr","inAddress",
-    address.length<4?"اكتب عنوانك":
+    address.length>0&&address.length<2?"العنوان قصير":
     address.length>FIELD_LIMITS.address?"العنوان طويل — الحد الأقصى "+FIELD_LIMITS.address+" حرف، قصّره ثم أعد الإرسال":"")&&ok;
   ok=setFieldError("f-notes","inNotesErr","inNotes",
     notes.length>FIELD_LIMITS.notes?"الملاحظات طويلة — الحد الأقصى "+FIELD_LIMITS.notes+" حرف، قصّرها ثم أعد الإرسال":"")&&ok;
   if(!ok){ toast("راجع البيانات المظللة بالأحمر — وتأكد من رقم هاتفك وتأكيده"); var bad0=document.querySelector("#checkoutForm .field.invalid input, #checkoutForm .field.invalid textarea"); if(bad0){ bad0.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(function(){ try{ bad0.focus({preventScroll:true}); }catch(err){} },350); } return; }
   if(!cartCount()){ toast("سلتك فارغة — أضف منتجاً أولاً"); closeCheckout(); return; }
-  if(selectedBank<0){ toast("اختر مصرف التحويل أولاً"); $("bankOpts").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if(couponCode&&couponCodeError(couponCode)){
     toast(couponCodeError(couponCode)+" — أصلحه أو أزله ثم أكّد الطلب");
     $("couponBox").scrollIntoView({behavior:"smooth",block:"center"}); return;
@@ -5384,7 +5384,7 @@ function submitCheckoutForm(){
   checkoutSubmitting=true;
   var submitBtn=document.querySelector('#checkoutForm button[type="submit"]');
   if(submitBtn) submitBtn.disabled=true;
-  var b=BANKS[selectedBank], now=new Date();
+  var b=selectedBank>=0?BANKS[selectedBank]:{name:""}, now=new Date();
   function pad(n){ return String(n).padStart(2,"0"); }
   var ref=hoorRef("HA");
 
@@ -5456,7 +5456,7 @@ function submitCheckoutForm(){
       sent?("وصل طلبك إلى المجمع مباشرة، وسيؤكده لك. كسبت به "+earnedPoints+" نقطة ولاء محلية، ومجموع نقاطك الآن "+totalPoints()+".")
           :(order.sendRejected?("لم يصل طلبك — قصّر الملاحظات أو أزل الكوبون وأعد الإرسال من «طلباتي».")
           :("طلبك محفوظ في «طلباتي» ولم يصل إلى المجمع بعد. سيُرسل تلقائياً عند عودة النت أو فتح الموقع، أو تابع محادثة الاستفسار.")));
-    toast(sent?"✓ وصل طلبك إلى المجمع مباشرة":(order.sendRejected?"لم يصل طلبك — عدّله من «طلباتي» وأعد الإرسال":"حُفظ طلبك وسيُرسل تلقائياً عند عودة النت"));
+    if(!sent)toast(order.sendRejected?"لم يصل طلبك — عدّله من «طلباتي» وأعد الإرسال":"حُفظ طلبك وسيُرسل تلقائياً عند عودة النت");
     updateBadges();
   });
 }
@@ -12050,6 +12050,27 @@ setInterval(function(){
   refreshOrderStatuses();
   if($("chatSheet")&&$("chatSheet").classList.contains("open")) loadChat();
 },6000);
+})();
+</script>
+<style>
+.home-fold{max-width:1100px;margin:10px auto;padding:0 14px}
+.home-fold>summary{cursor:pointer;font-weight:900;color:var(--navy);background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:52px;display:block;text-align:right;width:100%;box-sizing:border-box}
+html[data-theme="dark"] .home-fold>summary{color:#f3d27a}
+</style>
+<script>
+(function(){
+ var ids=["services","helpers","tools","buyTools","sibling","week","familyCorner","departments","pay","faq"];
+ ids.forEach(function(id){var sec=document.getElementById(id);if(!sec||sec.parentNode.classList.contains("home-fold"))return;
+  var h=sec.querySelector("h2");var d=document.createElement("details");d.className="home-fold";d.id="fold-"+id;
+  var sum=document.createElement("summary");sum.textContent=h?h.innerText.replace(/\s+/g," ").trim():id;
+  sec.parentNode.insertBefore(d,sec);d.appendChild(sum);d.appendChild(sec);});
+ function openHash(){var id=(location.hash||"").slice(1);if(!id)return;var el=document.getElementById(id);
+  if(el){var d=el.closest("details.home-fold");if(d){d.open=true;setTimeout(function(){el.scrollIntoView()},60);}}}
+ window.addEventListener("hashchange",openHash);openHash();
+ document.addEventListener("click",function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;
+  var el=document.getElementById(a.getAttribute("href").slice(1));if(el){var d=el.closest("details.home-fold");if(d)d.open=true;}});
+ var top=document.getElementById("successInvoiceTop"),inv=document.getElementById("successInvoice");
+ if(top&&inv)top.addEventListener("click",function(){inv.click();});
 })();
 </script>
 </body>
