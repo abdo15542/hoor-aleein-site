@@ -2240,6 +2240,57 @@ html[data-theme="dark"] .home-fold>summary{color:#fff}
 html[data-theme="dark"] .card-img{background:#0f1730!important}
 .brand img,.foot-logo{border-radius:4px!important}
 </style>
+
+<style id="hoor-compact-20261231b">
+/* compact first screen: name once small, shorter full photo, one button, products sooner */
+.hero{padding:12px 0 10px}
+.hero-grid{gap:8px}
+.hero-copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.hero h1{font-size:1.3rem;line-height:1.3}
+.hero .slogan{margin:0;font-size:.9rem;line-height:1.4}
+.hero-product img{height:min(170px,46vw)}
+.hero-product figcaption{display:block;padding:6px 2px 0;line-height:1.45}
+.hero-product figcaption b{font-size:.98rem}
+.hero-product figcaption span{font-size:.85rem;margin-inline-start:8px}
+.hero-actions{gap:8px}
+.hero-main-btn{min-height:52px;font-size:1.05rem}
+.hero .search-line{min-height:50px}
+.hero .search-line input{font-size:16px}
+.hero .quick-chip{min-height:44px;font-size:.84rem;padding:6px 2px;line-height:1.25}
+@media(min-width:861px){
+  .hero{padding:28px 0 24px}
+  .hero-grid{row-gap:16px}
+  .hero h1{font-size:2rem}
+  .hero .slogan{font-size:1rem}
+  .hero-product img{height:340px}
+}
+/* category/type chips: nothing clipped at the scroll end */
+.catbar-in{padding-inline:2px;scroll-padding-inline:14px}
+.catbar-in::after,.chip-filters::after{content:"";flex:0 0 10px}
+.catbar-in{gap:5px}.cat-link{padding:7px 8px;font-size:.86rem;min-height:44px}
+.chip-filters{padding-inline:2px;scroll-padding-inline:14px}
+.cf-chip{min-height:44px;padding:7px 11px;font-size:.9rem}
+.toolbar .sort-wrap select{min-height:44px;font-size:.95rem}
+/* simple card: full photo, name, price, colours, big buy; tools kept slim */
+.card-tools{padding:2px 0 0}
+.card-tools .card-tool{min-height:44px;font-size:.7rem}
+.card-body{padding:10px 12px 12px;gap:6px}
+.card-cat-inline{background:none;padding:0;margin:0;font-size:.74rem;color:var(--muted);font-weight:800}
+.card-body h3{font-size:1.02rem;line-height:1.4;min-height:0}
+.card-color{font-size:.88rem}
+.card-price,html[data-theme="dark"] .card-price{background:none;border:none;padding:0;width:auto;font-size:.9rem;justify-content:flex-start;text-align:start;white-space:normal}
+.card-body .qcolor-btn{flex-direction:column;min-height:50px;font-size:.76rem;gap:3px;padding:5px 2px;line-height:1.3;overflow:visible}
+.qs-grid button{min-height:40px}
+.card-actions{grid-template-columns:1fr;gap:7px;padding-top:6px}
+.card-actions .buy-btn{order:-1;width:100%;min-height:52px;font-size:1.02rem}
+.card-actions .add-btn{width:100%;min-height:44px;font-size:.92rem}
+/* bottom nav never covers content */
+@media(max-width:860px){
+  body{padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  footer{padding-bottom:28px}
+  #contactFab{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+</style>
 </head>
 <body id="top">
 
@@ -4892,7 +4943,7 @@ function renderProducts(){
       +'<span class="card-price'+(priceOf(p)?" known":"")+'">'+ICON.tag+' '+priceLabel(p)+'</span>'
       +(isSoldOut(p)?'<span class="stock-note out">نفدت الكمية</span>'
         :(stockQty(p)!=null?'<span class="stock-note">المتوفر: '+stockQty(p)+' قطعة</span>':""))
-      +((p.feats&&p.feats.length)?'<ul class="card-feats">'+p.feats.slice(0,3).map(function(f){return '<li>'+esc(f)+'</li>';}).join("")+'</ul>':"")
+      
       +((p.colors&&p.colors.length>1)?'<div class="qcolor-row"><span class="qc-label">اختر اللون</span>'+colorOptsHTML(p,"qcolor-btn","data-qcolor")+'</div>':"")
       +quickSizeHTML(p)
       +'<div class="card-actions"><button class="add-btn" data-add="'+p.id+'"'+(isSoldOut(p)?" disabled":"")+'>'+ICON.cart+' أضف للسلة</button>'
@@ -8643,7 +8694,7 @@ function renderAssistant(){
         +'<span class="card-price'+(priceOf(p)?" known":"")+'">'+ICON.tag+' '+priceLabel(p)+'</span>'
       +(isSoldOut(p)?'<span class="stock-note out">نفدت الكمية</span>'
         :(stockQty(p)!=null?'<span class="stock-note">المتوفر: '+stockQty(p)+' قطعة</span>':""))
-      +((p.feats&&p.feats.length)?'<ul class="card-feats">'+p.feats.slice(0,3).map(function(f){return '<li>'+esc(f)+'</li>';}).join("")+'</ul>':"")
+      
         +'<div class="asst-actions"><button class="add-btn" data-asst-add="'+p.id+'">'+ICON.cart+' أضف للسلة</button>'
         +'<button class="buy-btn" data-asst-detail="'+p.id+'">التفاصيل</button>'
         +'<button class="asst-gift" data-asst-gift="'+p.id+'">إهداء هذه القطعة</button></div>'
