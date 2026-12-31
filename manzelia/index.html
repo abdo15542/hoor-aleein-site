@@ -1168,7 +1168,8 @@ async function saveOwnerProducts(){
   try{
     // نقرأ الإعدادات كاملة ونعدّل homeGoods فقط — لا نمس أسعار/توصيل ملابس حور العين
     const rows=await sbOwner('hoor_shop_settings?id=eq.1&select=data');
-    const data=(rows&&rows[0]&&rows[0].data&&typeof rows[0].data==='object')?rows[0].data:{};
+    if(!Array.isArray(rows))throw new Error('settings-read');
+    const data=(rows[0]&&rows[0].data&&typeof rows[0].data==='object')?rows[0].data:{};
     data.homeGoods={products,delivery,eta:generalEta};
     let res=await sbOwner('hoor_shop_settings?id=eq.1',{method:'PATCH',body:{data}});
     if(!Array.isArray(res)||!res.length)
