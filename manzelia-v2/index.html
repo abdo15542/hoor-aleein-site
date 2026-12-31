@@ -196,7 +196,11 @@ h1.page{font-size:26px;font-weight:800;margin-bottom:6px}
 details.policy{border-bottom:1px solid var(--line);padding:14px 0}
 details.policy summary{font-weight:800;cursor:pointer;font-size:16px}
 details.policy div{color:var(--ink);margin-top:8px;white-space:pre-wrap;font-size:14.5px}
+.buybar{display:none}
 @media(max-width:760px){
+ .buybar{display:flex;gap:10px;position:fixed;bottom:57px;inset-inline:0;z-index:39;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 14px;align-items:center}
+ .buybar .bp{font-weight:800;color:var(--clay-d);white-space:nowrap}
+ .buybar .btn{flex:1;min-height:48px}
  .hero{padding:44px 18px 0;min-height:calc(100svh - 132px)}
  .hero h1{margin-top:7vh}
  .hero-bar{margin-inline:-18px;padding:14px 16px}
@@ -298,6 +302,8 @@ let delivery = {}, coupons = [], policies = {}, admins = [], generalEta = '';
 let settingsLoaded = false;
 const cart = new Cart(store.get('cart', []));
 let favs = store.get('favs', []);
+let recentViewed = store.get('recent', []);
+let recentSearches = store.get('recentSearches', []);
 let myOrders = store.get('myorders', []);
 let customer = store.get('customer', { name: '', phone: '', city: '', address: '', bank: '' });
 let notifications = store.get('notifications', []);
@@ -532,6 +538,7 @@ function vHome() {
   ${avail.length ? `<div class="grid">${avail.slice(0, 8).map(card).join('')}</div>`
     : '<div class="empty">لا منتجات معروضة بعد — تابعنا، الجديد قريب.</div>'}
   ${fresh.length ? `<div class="sec-head"><h2>وصل حديثاً</h2></div><div class="grid">${fresh.map(card).join('')}</div>` : ''}
+  ${(()=>{const rv=recentViewed.map(prod).filter(Boolean).slice(0,8);return rv.length?`<div class="sec-head"><h2>شاهدت مؤخراً</h2></div><div class="grid">${rv.map(card).join('')}</div>`:''})()}
   <div class="strip">
    <div><b>توصيل لمدينتك</b><p>رسوم التوصيل تظهر حسب مدينتك قبل تأكيد الطلب.</p></div>
    <div><b>الدفع</b><p>عند الاستلام، أو تحويل بنكي يُجهَّز الطلب بعد تأكيد وصول المبلغ.</p></div>
@@ -545,6 +552,8 @@ function vCategories() {
 }
 function vSearch(q) {
   const cat = q.get('cat') || '', sort = q.get('sort') || '', term = (q.get('q') || '').trim();
+  if (term) { recentSearches = [term, ...recentSearches.filter(x => x !== term)].slice(0, 6);
+    store.set('recentSearches', recentSearches); }
   const avail = q.get('avail') || '';
   const pmin = q.get('min') ? Number(q.get('min')) : null;
   const pmax = q.get('max') ? Number(q.get('max')) : null;
@@ -564,6 +573,7 @@ function vSearch(q) {
     <option value="avail" ${sort === 'avail' ? 'selected' : ''}>المتوفر أولاً</option>
    </select>
    <button class="btn" type="submit">بحث</button></form>
+  ${!term && recentSearches.length ? `<div class="filters" aria-label="بحثك الأخير"><span style="align-self:center;color:var(--muted);font-weight:700;font-size:13px">بحثك الأخير:</span>${recentSearches.map(t=>`<a class="chip" href="#/search?q=${encodeURIComponent(t)}">${esc(t)}</a>`).join('')}<button class="chip" id="clearSearches" type="button">مسح</button></div>` : ''}
   <div class="filters">
    <a class="chip ${!cat ? 'on' : ''}" href="#/search">الكل</a>
    ${CATEGORIES.map(c => `<a class="chip ${cat === c.id ? 'on' : ''}" href="#/search?cat=${c.id}">${c.name}</a>`).join('')}
@@ -575,6 +585,8 @@ function vSearch(q) {
 let pdSel = { variantIdx: 0, qty: 1 };
 function vProduct(id) {
   const p = prod(id);
+  if (p) { recentViewed = [p.id, ...recentViewed.filter(x => x !== p.id)].slice(0, 12);
+    store.set('recent', recentViewed); }
   if (!p) return `<div class="empty">هذا المنتج غير موجود.<br><br><a class="btn" href="#/search">كل المنتجات</a></div>`;
   pdSel = { variantIdx: 0, qty: 1 };
   const rel = products.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
@@ -599,7 +611,13 @@ function vProduct(id) {
    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
     <span class="qty"><button id="qMinus" aria-label="إنقاص">−</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></span>
     <button class="btn ghost" data-fav="${esc(p.id)}">${favs.includes(p.id) ? 'في المفضلة ✓' : 'أضف للمفضلة'}</button>
+    <button class="btn ghost" data-share="${esc(p.id)}" type="button">مشاركة المنتج</button>
    </div>
+   ${productStock(p) === 0 ? `<div class="panel" style="margin-top:16px"><h3>نفد من المخزون</h3>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:10px">اترك رقم هاتفك ويتواصل معك المجمع عند توفره.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="stockPhone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xxxxxxxx" value="${esc(customer.phone)}" aria-label="رقم الهاتف" style="flex:1;min-width:160px;border:1.5px solid var(--line);border-radius:6px;padding:12px 14px;min-height:48px">
+    <button class="btn" id="stockAlert" type="button">أعلمني عند التوفر</button></div>
+    <div class="err" id="stockErr"></div></div>` : ''}
    <div style="display:grid;gap:10px;margin-top:20px">
     <button class="btn block" id="buyNow">اشترِ الآن</button>
     <button class="btn ghost block" id="addCart">أضف للسلة</button>
@@ -613,7 +631,8 @@ function vProduct(id) {
     <tr><td>الدفع</td><td>عند الاستلام أو تحويل بنكي</td></tr>
    </table>
   </div></div>
-  ${rel.length ? `<div class="sec-head"><h2>قد يعجبك أيضاً</h2></div><div class="grid">${rel.map(card).join('')}</div>` : ''}`;
+  ${rel.length ? `<div class="sec-head"><h2>قد يعجبك أيضاً</h2></div><div class="grid">${rel.map(card).join('')}</div>` : ''}
+  <div class="buybar"><span class="bp" id="buybarPrice"></span><button class="btn" id="buybarBuy" type="button">اشترِ الآن</button></div>`;
 }
 function bindProduct(id) {
   const p = prod(id); if (!p) return;
@@ -633,6 +652,9 @@ function bindProduct(id) {
     const skuEl = $('#pdSku'); if (skuEl) skuEl.textContent = v.sku || p.sku || '—';
     const out = vs === 0;
     $('#buyNow').disabled = out; $('#addCart').disabled = out;
+    const bb = $('#buybarBuy'), bp = $('#buybarPrice');
+    if (bb) bb.disabled = out;
+    if (bp) bp.textContent = price === null || price === undefined ? 'السعر يُؤكد عند الطلب' : money(price);
     if (vs != null && pdSel.qty > vs) { pdSel.qty = Math.max(1, vs); $('#qVal').textContent = pdSel.qty; }
   };
   document.querySelectorAll('[data-var]').forEach(b => b.onclick = () => {
@@ -646,6 +668,27 @@ function bindProduct(id) {
   $('#qMinus').onclick = () => { pdSel.qty = Math.max(1, pdSel.qty - 1); $('#qVal').textContent = pdSel.qty; };
   $('#addCart').onclick = () => addToCart(p.id, variants[pdSel.variantIdx], pdSel.qty);
   $('#buyNow').onclick = () => { if (addToCart(p.id, variants[pdSel.variantIdx], pdSel.qty)) location.hash = '#/checkout'; };
+  const bb2 = $('#buybarBuy');
+  if (bb2) bb2.onclick = () => $('#buyNow').click();
+  const sa = $('#stockAlert');
+  if (sa) sa.onclick = async () => {
+    const phone = ($('#stockPhone').value || '').replace(/[\s-]/g, '');
+    if (!/^(09\d{8}|\+2189\d{8}|002189\d{8})$/.test(phone)) {
+      $('#stockErr').textContent = 'اكتب رقم هاتف ليبي صحيح يبدأ بـ 09'; return; }
+    const done = store.get('stockAlerts', []);
+    if (done.includes(p.id + '|' + phone)) { toast('طلبك مسجل — سنعلمك عند التوفر ✓'); return; }
+    sa.disabled = true;
+    const ref = makeOrderRef().replace('MV2-', 'MV2-S-');
+    const payload = { type: 'back_in_stock', store: STORE, channel: 'manzelia-v2', ref,
+      date: new Date().toISOString(), productId: p.id, productName: p.name, phone,
+      name: customer.name || '', question: `أعلمني عند توفر: ${p.name}`,
+      text: `طلب إعلام عند التوفر — ${STORE}\nالمنتج: ${p.name}\nالهاتف: ${phone}` };
+    const sent = await anonInsert('hoor_inquiries', ref, payload);
+    if (!sent) queuePush('inqqueue', { ref, payload });
+    store.set('stockAlerts', [...done, p.id + '|' + phone].slice(-50));
+    sa.textContent = 'سُجل طلبك ✓';
+    toast(sent ? 'سُجل طلبك — سنعلمك عند التوفر ✓' : 'سُجل طلبك وسيُرسل عند عودة النت ✓');
+  };
   upd();
 }
 function vCart() {
@@ -867,6 +910,7 @@ function orderCardHTML(o) {
     <a class="chip" href="#/order/${encodeURIComponent(o.code)}">تفاصيل وتتبع</a>
     <a class="chip" href="#/chat/${encodeURIComponent(o.code)}">محادثة المجمع</a>
     ${o.paymentMethod === 'transfer' && !bad ? `<a class="chip" href="#/receipt/${encodeURIComponent(o.code)}">إرسال الواصل</a>` : ''}
+    ${(o.items || []).length ? `<button class="chip" data-reorder="${esc(o.code)}" type="button">اطلب مجدداً</button>` : ''}
    </div></div>`;
 }
 function vOrders() {
@@ -2200,6 +2244,35 @@ document.addEventListener('click', e => {
     if (item) cart.setQty(dec.dataset.dec, item.qty - 1, prod(item.id));
     saveCart(); route(); return;
   }
+  const share = e.target.closest('[data-share]');
+  if (share) {
+    const p = prod(share.dataset.share);
+    const url = location.origin + location.pathname + '#/product/' + encodeURIComponent(share.dataset.share);
+    if (navigator.share) navigator.share({ title: (p ? p.name + ' — ' : '') + STORE, url }).catch(() => {});
+    else copyText(url);
+    return;
+  }
+  const re = e.target.closest('[data-reorder]');
+  if (re) {
+    const o = myOrders.find(x => x.code === re.dataset.reorder);
+    let added = 0, missing = 0;
+    for (const i of (o?.items || [])) {
+      const p = prod(i.id);
+      if (!p || productStock(p) === 0) { missing++; continue; }
+      const v = p.variants.find(x => (x.color || '') === (i.color || '') && (x.size || '') === (i.size || ''))
+        || p.variants[0];
+      const r = cart.add(p, v, i.qty || 1);
+      if (r.ok) added++; else missing++;
+    }
+    saveCart();
+    if (added) { toast(missing ? `أُضيف ${added} — و${missing} غير متوفر الآن` : 'أُضيفت منتجات طلبك إلى السلة ✓');
+      location.hash = '#/cart'; }
+    else toast('منتجات هذا الطلب غير متوفرة الآن');
+    return;
+  }
+  if (e.target.closest('#clearSearches')) {
+    recentSearches = []; store.set('recentSearches', []); route(); return;
+  }
   const rm = e.target.closest('[data-rm]');
   if (rm) { cart.setQty(rm.dataset.rm, 0); saveCart(); route(); return; }
 });
@@ -2216,7 +2289,7 @@ loadSettings().then(() => route());
 retryQueues().then(() => refreshAllStatuses(true));
 setInterval(async () => {
   if (document.visibilityState === 'visible') refreshAllStatuses(true);
-  if (A.loaded && session && !document.hidden) {
+  if (A.loaded && SESSION && !document.hidden) {
     const before = new Set(A.orders.map(o => o.ref));
     try { await loadAdminData();
       const fresh = A.orders.filter(o => !before.has(o.ref));
