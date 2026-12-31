@@ -1,5 +1,5 @@
 // هيكل المتجر فقط — البيانات الحية (منتجات/طلبات) لا تُخزَّن أبداً
-const CACHE='mv2-shell-v2';
+const CACHE='mv2-shell-v3';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./core.js','./manifest.webmanifest'])).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));});
 self.addEventListener('fetch',e=>{

@@ -3,14 +3,14 @@
 // الوصل لا يثبت الدفع، حالات التنفيذ/الدفع/الشحنة منفصلة، منع تكرار الطلب.
 
 export const CATEGORIES = [
-  { id: 'kitchen', name: 'أدوات المطبخ', icon: '🍳' },
-  { id: 'cookware', name: 'أواني الطهي', icon: '🍲' },
-  { id: 'clean', name: 'التنظيف', icon: '🧽' },
-  { id: 'storage', name: 'التنظيم والتخزين', icon: '🗄️' },
-  { id: 'furnish', name: 'المفروشات', icon: '🛏️' },
-  { id: 'decor', name: 'الديكور والإضاءة', icon: '💡' },
-  { id: 'bath', name: 'مستلزمات الحمام', icon: '🛁' },
-  { id: 'coffee', name: 'القهوة والضيافة', icon: '☕' },
+  { id: 'kitchen', name: 'أدوات المطبخ' },
+  { id: 'cookware', name: 'أواني الطهي' },
+  { id: 'clean', name: 'التنظيف' },
+  { id: 'storage', name: 'التنظيم والتخزين' },
+  { id: 'furnish', name: 'المفروشات' },
+  { id: 'decor', name: 'الديكور والإضاءة' },
+  { id: 'bath', name: 'مستلزمات الحمام' },
+  { id: 'coffee', name: 'القهوة والضيافة' },
 ];
 // أقسام نسخة المنزلية الأولى → أقسام v2 (للقراءة من إعدادات homeGoods القائمة)
 const CAT_ALIAS = { lighting: 'decor', kitchen: 'kitchen', coffee: 'coffee', storage: 'storage', bath: 'bath' };
@@ -19,11 +19,11 @@ export const catName = id => (CATEGORIES.find(c => c.id === id) || {}).name || '
 // منتجات حقيقية معروضة في «منزلية حور العين» — بلا أسعار مخترعة.
 // بيانات المعاينة التجريبية (12 منتجاً بأسعار) أُزيلت من الإنتاج نهائياً.
 export const SEED_PRODUCTS = [
-  { id: 'p-coffee-cups', name: 'فناجين قهوة مع صحونها', cat: 'coffee', icon: '☕', bg: '#e7ede6',
+  { id: 'p-coffee-cups', name: 'فناجين قهوة مع صحونها', cat: 'coffee', bg: '#f2f1ef',
     price: null, stock: null, unit: 'طقم', desc: 'طقم فناجين قهوة مع الصحون، من منزلية حور العين.' },
-  { id: 'p-glass-mugs', name: 'مقّات زجاجية', cat: 'coffee', icon: '🥛', bg: '#e6f0ee',
+  { id: 'p-glass-mugs', name: 'مقّات زجاجية', cat: 'coffee', bg: '#f2f1ef',
     price: null, stock: null, unit: 'قطعة', desc: 'مقّات زجاجية للمشروبات الساخنة والباردة، من منزلية حور العين.' },
-  { id: 'p-drying-rack', name: 'منشر ملابس', cat: 'clean', icon: '👕', bg: '#e7ede6',
+  { id: 'p-drying-rack', name: 'منشر ملابس', cat: 'clean', bg: '#f2f1ef',
     price: null, stock: null, unit: 'قطعة', desc: 'منشر ملابس عملي للبيت، من منزلية حور العين.' },
 ];
 
@@ -95,7 +95,7 @@ export function normalizeProduct(raw) {
   const v = validateProduct(raw);
   const p = v.value;
   p.id = cleanText(String(raw.id || ''), 60) || ('p-' + Math.abs([...p.name].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)).toString(36));
-  if (!p.icon) p.icon = (CATEGORIES.find(c => c.id === p.cat) || {}).icon || '⌂';
+  p.icon = '';
   // متغيرات مشتقة من ألوان/مقاسات قديمة إن لم توجد متغيرات صريحة
   if (!p.variants.length && (p.colors.length || p.sizes.length)) {
     const colors = p.colors.length ? p.colors : [''];
