@@ -36,19 +36,53 @@ function cleanList(v, maxItems = 20, maxLen = 40) {
   const arr = Array.isArray(v) ? v : String(v || '').split(/[,،]/);
   return [...new Set(arr.map(x => cleanText(String(x), maxLen)).filter(Boolean))].slice(0, maxItems);
 }
-const numOrNull = v => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+// أرقام عربية ٠١٢٣ (ومشرقية ۰۱۲۳) وفاصلة عشرية عربية ٫ أو فاصلة , — تُطبَّع قبل أي تحقق
+export function normalizeDigits(v) {
+  return String(v ?? '')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/٫/g, '.').replace(/٬/g, '');
+}
+export function parseAmount(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  let s = normalizeDigits(v).trim().replace(/[\s_]/g, '');
+  if (!s) return null;
+  if (s.includes(',') && !s.includes('.')) s = s.replace(',', '.');
+  else s = s.replace(/,/g, '');
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+const numOrNull = v => (v === '' || v == null ? null : parseAmount(v));
+export const normalizePhone = v =>
+  normalizeDigits(cleanText(String(v ?? ''), 24)).replace(/[\s\-()]/g, '');
+export const validLibyanPhone = v => /^(\+?218|00218|0)?9[1-9]\d{7}$/.test(normalizePhone(v));
+export const phoneKey = v => normalizePhone(v).replace(/\D/g, '').slice(-9);
 
 export function validateCheckout(input) {
   const errors = {};
   const name = cleanText(input?.name, 60);
-  const phone = cleanText(input?.phone, 20).replace(/[\s-]/g, '');
+  const phone = normalizePhone(input?.phone);
+  const altPhone = input?.altPhone ? normalizePhone(input.altPhone) : '';
+  const fulfillment = input?.fulfillment === 'pickup' ? 'pickup' : 'delivery';
   const city = cleanText(input?.city, 40);
   const address = cleanText(input?.address || '', 200);
   const note = cleanText(input?.note || '', 300);
+  const preferredTime = cleanText(input?.preferredTime || '', 80);
+  let geo = null;
+  if (input?.geo && (input.geo.lat !== '' && input.geo.lat != null)) {
+    const lat = parseAmount(input.geo.lat), lng = parseAmount(input.geo.lng);
+    const acc = parseAmount(input.geo.accuracy);
+    if (lat === null || lng === null || lat < -90 || lat > 90 || lng < -180 || lng > 180)
+      errors.geo = 'موقع GPS غير صحيح — أعد تحديده أو امسحه';
+    else geo = { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6,
+      ...(acc !== null && acc >= 0 ? { accuracy: Math.round(acc) } : {}) };
+  }
   if (name.length < 2) errors.name = 'اكتب الاسم';
-  if (!/^(\+?218|00218|0)?9[1-9]\d{7}$/.test(phone)) errors.phone = 'رقم هاتف ليبي غير صحيح';
-  if (city.length < 2) errors.city = 'اكتب المدينة';
-  return { ok: !Object.keys(errors).length, errors, value: { name, phone, city, address, note } };
+  if (!validLibyanPhone(phone)) errors.phone = 'رقم هاتف ليبي غير صحيح';
+  if (altPhone && !validLibyanPhone(altPhone)) errors.altPhone = 'رقم الهاتف البديل غير صحيح';
+  if (fulfillment === 'delivery' && city.length < 2) errors.city = 'اكتب المدينة';
+  return { ok: !Object.keys(errors).length, errors,
+    value: { name, phone, altPhone, fulfillment, city, address, note, preferredTime, geo } };
 }
 
 export function validateVariant(v) {
@@ -228,6 +262,14 @@ export class Cart {
       const v = product.variants?.find(x => variantKey(product.id, x) === key);
       const stock = v ? variantStock(product, v) : productStock(product);
       if (stock != null && qty > stock) return false;
+      // مجموع كل متغيرات المنتج في السلة لا يتجاوز مخزونه الكلي
+      const total = productStock(product);
+      if (total != null) {
+        const others = [...this.items.values()]
+          .filter(i => i.id === product.id && i.key !== key)
+          .reduce((a, i) => a + i.qty, 0);
+        if (others + qty > total) return false;
+      }
     }
     cur.qty = qty; return true;
   }
@@ -261,27 +303,32 @@ export function validateCoupon(coupon, subtotal, now = new Date(), customerUsed 
 }
 export function normalizeCoupon(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const code = cleanText(String(raw.code || ''), 30).toUpperCase();
+  const code = normalizeDigits(cleanText(String(raw.code || ''), 30)).toUpperCase();
   if (!code) return null;
   return { code, type: raw.type === 'fixed' ? 'fixed' : 'percent',
-    value: Math.max(0, Number(raw.value) || 0),
+    value: Math.max(0, parseAmount(raw.value) || 0),
     minSubtotal: numOrNull(raw.minSubtotal), maxDiscount: numOrNull(raw.maxDiscount),
     startsAt: cleanText(raw.startsAt || '', 30), endsAt: cleanText(raw.endsAt || '', 30),
-    usageLimit: numOrNull(raw.usageLimit), usedCount: Math.max(0, Number(raw.usedCount) || 0),
+    usageLimit: numOrNull(raw.usageLimit), usedCount: Math.max(0, parseAmount(raw.usedCount) || 0),
     perCustomerLimit: numOrNull(raw.perCustomerLimit), active: raw.active !== false };
 }
 
 // ---------- التوصيل والإجمالي (لا رقم مخترع) ----------
+// مطابقة مدينة دقيقة بعد تطبيع المسافات والحروف — لا مطابقة جزئية تخترع رسماً لمدينة أخرى
+export const cityKey = s => normalizeAr(String(s || '').replace(/\s+/g, ' '));
 export function deliveryFor(delivery, city) {
-  const c = normalizeAr(city || '');
-  if (!c || !delivery || typeof delivery !== 'object') return null;
-  const keys = Object.keys(delivery);
-  for (const k of keys) if (normalizeAr(k) === c) return delivery[k];
-  for (const k of keys) { const nk = normalizeAr(k);
-    if (nk.length >= 3 && (c.includes(nk) || nk.includes(c))) return delivery[k]; }
+  const c = cityKey(city);
+  if (!c || !delivery || typeof delivery !== 'object' || Array.isArray(delivery)) return null;
+  for (const k of Object.keys(delivery)) {
+    if (cityKey(k) !== c) continue;
+    const d = delivery[k];
+    if (!d || typeof d !== 'object') return null;
+    const fee = d.fee === null || d.fee === undefined || d.fee === '' ? null : parseAmount(d.fee);
+    return { fee: (fee !== null && fee >= 0) ? fee : null, eta: cleanText(d.eta || '', 80) };
+  }
   return null;
 }
-export function totalsFor(items, delivery, city, generalEta = '', couponResult = null) {
+export function totalsFor(items, delivery, city, generalEta = '', couponResult = null, opts = {}) {
   let total = 0, allPriced = true, count = 0;
   for (const it of items || []) {
     count += it.qty || 1;
@@ -290,30 +337,76 @@ export function totalsFor(items, delivery, city, generalEta = '', couponResult =
   }
   const itemsTotal = allPriced ? Math.round(total * 100) / 100 : null;
   const discount = couponResult?.ok ? couponResult.discount : 0;
-  const d = deliveryFor(delivery, city);
-  const fee = d && d.fee !== null && d.fee !== undefined && Number.isFinite(Number(d.fee)) ? Number(d.fee) : null;
-  return { count, itemsTotal, allPriced, discount,
-    fee, eta: (d && d.eta) || generalEta || '',
+  const pickup = opts.fulfillment === 'pickup';
+  const d = pickup ? null : deliveryFor(delivery, city);
+  const fee = pickup ? 0 : (d ? d.fee : null);
+  return { count, itemsTotal, allPriced, discount, fulfillment: pickup ? 'pickup' : 'delivery',
+    fee, eta: pickup ? (opts.pickupHours || '') : ((d && d.eta) || generalEta || ''),
     grand: (itemsTotal !== null && fee !== null)
       ? Math.round((itemsTotal - discount + fee) * 100) / 100 : null };
 }
 
 // ---------- الطلب: مرجع ومفتاح منع تكرار وحالات منفصلة ----------
 const REF_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+// مرجع أطول (10 رموز) أقل تصادماً بكثير — المراجع القديمة (6) تبقى مقروءة ومقبولة في التتبع
 export function makeOrderRef(rand = Math.random) {
-  return 'MV2-' + Array.from({ length: 6 }, () => REF_CHARS[Math.floor(rand() * REF_CHARS.length)]).join('');
+  return 'MV2-' + Array.from({ length: 10 }, () => REF_CHARS[Math.floor(rand() * REF_CHARS.length)]).join('');
 }
+export const isOrderRef = s => /^MV2-([A-Z0-9]{6}|[A-Z0-9]{10})$/.test(String(s || '').trim().toUpperCase());
 export function makeIdempotencyKey(rand = Math.random) {
-  return 'idem-' + Array.from({ length: 16 }, () => REF_CHARS[Math.floor(rand() * REF_CHARS.length)]).join('');
+  return 'idem-' + Array.from({ length: 20 }, () => REF_CHARS[Math.floor(rand() * REF_CHARS.length)]).join('');
 }
-// محاكاة/حارس منع التكرار: نفس المفتاح لا ينتج طلبين
+// حارس منع التكرار: لا يُطالَب بالمفتاح (claim) إلا بعد إرسال مؤكد أو دخول قائمة الانتظار،
+// حتى لا يضيع طلب فشل إرساله ولم يدخل الانتظار. peek للفحص دون حجز.
 export class IdempotencyGuard {
-  constructor(seen = {}) { this.seen = new Map(Object.entries(seen)); }
+  constructor(seen = {}) {
+    this.seen = new Map(Object.entries(
+      (seen && typeof seen === 'object' && !Array.isArray(seen)) ? seen : {}));
+  }
+  peek(key) { return this.seen.has(key) ? { duplicate: true, ref: this.seen.get(key) } : null; }
   claim(key, ref) {
     if (this.seen.has(key)) return { duplicate: true, ref: this.seen.get(key) };
     this.seen.set(key, ref); return { duplicate: false, ref };
   }
   toJSON() { return Object.fromEntries([...this.seen].slice(-100)); }
+}
+// توقيع إتمام الطلب: يشمل السلة والزبون والكوبون والدفع والاستلام — أي تغيير = طلب جديد
+export function checkoutSignature({ items = [], customer = {}, paymentMethod = '', bank = '',
+  couponCode = '' } = {}) {
+  return JSON.stringify({
+    items: items.map(i => [i.key || i.id, i.qty, i.price ?? null]),
+    name: customer.name || '', phone: phoneKey(customer.phone),
+    altPhone: phoneKey(customer.altPhone), fulfillment: customer.fulfillment || 'delivery',
+    city: cityKey(customer.city), address: customer.address || '',
+    preferredTime: customer.preferredTime || '',
+    geo: customer.geo ? [customer.geo.lat, customer.geo.lng] : null,
+    paymentMethod, bank: paymentMethod === 'transfer' ? bank : '', couponCode: couponCode || '',
+  });
+}
+// مقارنة لقطة إتمام الطلب قبل/بعد إعادة التحقق من أحدث إعدادات — تغيّر جوهري يوقف الزبون
+export function checkoutChanges(before, after) {
+  const changes = [];
+  const bMap = new Map((before?.items || []).map(i => [i.key || i.id, i]));
+  const aMap = new Map((after?.items || []).map(i => [i.key || i.id, i]));
+  for (const [k, b] of bMap) {
+    const a = aMap.get(k);
+    if (!a) { changes.push(`«${b.name || 'منتج'}» لم يعد معروضاً وأُزيل من طلبك`); continue; }
+    if (a.qty !== b.qty) changes.push(`كمية «${a.name || b.name}» أصبحت ${a.qty} حسب المتوفر الآن`);
+    if ((a.price ?? null) !== (b.price ?? null))
+      changes.push(a.price == null
+        ? `سعر «${a.name || b.name}» أصبح يُؤكد عند الطلب`
+        : `سعر «${a.name || b.name}» أصبح ${fmtMoney(a.price)}`);
+  }
+  for (const [k, a] of aMap) if (!bMap.has(k)) changes.push(`أُضيف «${a.name || 'منتج'}» إلى طلبك`);
+  if ((before?.fee ?? null) !== (after?.fee ?? null))
+    changes.push(after?.fee == null ? 'رسم التوصيل أصبح يُؤكد عند الطلب'
+      : `رسم التوصيل أصبح ${fmtMoney(after.fee)}`);
+  if ((before?.discount || 0) !== (after?.discount || 0))
+    changes.push(after?.discount ? `خصم الكوبون أصبح ${fmtMoney(after.discount)}`
+      : 'الكوبون لم يعد صالحاً لهذا الطلب فأُلغي خصمه');
+  if (before?.fulfillment !== after?.fulfillment)
+    changes.push('طريقة الاستلام تغيّرت — راجع طلبك');
+  return changes;
 }
 
 export const ORDER_STATUS = {
@@ -342,9 +435,11 @@ export function deriveStates(status, payload = {}, courierStage = '') {
     : paid ? 'مدفوع ومؤكد'
     : status === 'cancelled' ? 'لم يُدفع'
     : 'بانتظار تأكيد التحويل';
-  const shipment = status === 'delivered' ? 'سُلّمت'
+  const shipment = status === 'delivered'
+    ? (payload.fulfillment === 'pickup' ? 'استُلم من المجمع' : 'سُلّمت')
     : status === 'cancelled' ? 'أُلغيت'
     : status === 'refunded' ? 'أُرجعت'
+    : payload.fulfillment === 'pickup' ? 'استلام من المجمع'
     : courierStage === 'on_way' ? 'في الطريق إليك'
     : courierStage === 'picked_up' ? 'مع المندوب'
     : courierStage === 'assigned' ? 'عُيّن مندوب'
@@ -354,38 +449,112 @@ export function deriveStates(status, payload = {}, courierStage = '') {
 }
 
 export function buildOrder({ ref, idempotencyKey, items, customer, paymentMethod, bank,
-  pricing, coupon, accountEmail, now = new Date() }) {
+  pricing, coupon, accountEmail, pickup = null, now = new Date() }) {
   const createdAt = now.toISOString();
   const initialStatus = paymentMethod === 'cod' ? 'new' : 'awaiting_transfer';
+  const isPickup = customer.fulfillment === 'pickup';
+  const geo = customer.geo || null;
   const lines = ['طلب شراء جديد — منزلية حور العين', `رقم الطلب: ${ref}`, '————————————',
     ...items.map((i, n) => `${n + 1}. ${i.name}${i.color ? ' — ' + i.color : ''}${i.size ? ' (' + i.size + ')' : ''}${i.sku ? ' [' + i.sku + ']' : ''} × ${i.qty}`),
     `عدد القطع: ${pricing.count}`,
     `المنتجات: ${pricing.allPriced ? fmtMoney(pricing.itemsTotal) : 'السعر يُؤكد عند الطلب'}`,
     ...(pricing.discount ? [`خصم الكوبون ${coupon?.code || ''}: −${fmtMoney(pricing.discount)}`] : []),
-    `التوصيل (${customer.city}): ${pricing.fee !== null ? fmtMoney(pricing.fee) : 'يُؤكد عند الطلب'}`,
+    isPickup ? `الاستلام: من المجمع${pickup?.place ? ' — ' + pickup.place : ''} (بلا رسم توصيل)`
+      : `التوصيل (${customer.city}): ${pricing.fee !== null ? fmtMoney(pricing.fee) : 'يُؤكد عند الطلب'}`,
     ...(pricing.grand !== null ? [`المجموع: ${fmtMoney(pricing.grand)}`] : []),
-    ...(pricing.eta ? [`وقت التوصيل المتوقع: ${pricing.eta}`] : []),
-    '————————————', `الاسم: ${customer.name}`, `الهاتف: ${customer.phone}`, `المدينة: ${customer.city}`,
+    ...(pricing.eta ? [isPickup ? `مواعيد الاستلام: ${pricing.eta}` : `وقت التوصيل المتوقع: ${pricing.eta}`] : []),
+    '————————————', `الاسم: ${customer.name}`, `الهاتف: ${customer.phone}`,
+    ...(customer.altPhone ? [`هاتف بديل: ${customer.altPhone}`] : []),
+    ...(isPickup ? [] : [`المدينة: ${customer.city}`]),
     ...(customer.address ? [`العنوان: ${customer.address}`] : []),
+    ...(geo ? [`الموقع: https://www.google.com/maps?q=${geo.lat},${geo.lng}`] : []),
+    ...(customer.preferredTime ? [`الوقت المفضّل: ${customer.preferredTime}`] : []),
     ...(customer.note ? [`ملاحظات: ${customer.note}`] : []),
     '————————————',
-    paymentMethod === 'cod' ? 'الدفع: عند الاستلام' : `مصرف التحويل: ${bank}`,
+    paymentMethod === 'cod' ? (isPickup ? 'الدفع: عند الاستلام من المجمع' : 'الدفع: عند الاستلام')
+      : `مصرف التحويل: ${bank}`,
     `حالة الطلب: ${statusLabel(initialStatus)}`];
   const payload = { store: 'منزلية حور العين', channel: 'manzelia-v2', ref, date: createdAt,
-    idempotencyKey,
+    idempotencyKey, fulfillment: isPickup ? 'pickup' : 'delivery',
+    ...(isPickup ? { pickup: { place: cleanText(pickup?.place || '', 200),
+      hours: cleanText(pickup?.hours || '', 120) } } : {}),
     items: items.map(i => ({ id: i.id, name: i.name, sku: i.sku || '', color: i.color || '',
       size: i.size || '', qty: i.qty, price: i.price ?? null })),
     pricing, coupon: coupon?.ok ? { code: coupon.code, discount: coupon.discount } : null,
     paymentMethod, bank: paymentMethod === 'cod' ? '' : bank,
-    customer: { name: customer.name, phone: customer.phone, secondContact: '', city: customer.city,
-      address: customer.address || '', location: '', notes: customer.note || '',
-      email: accountEmail || '' },
+    customer: { name: customer.name, phone: customer.phone,
+      secondContact: customer.altPhone || '', city: isPickup ? '' : customer.city,
+      address: customer.address || '',
+      location: geo ? `${geo.lat},${geo.lng}` : '',
+      ...(geo ? { geo } : {}),
+      preferredTime: customer.preferredTime || '',
+      notes: customer.note || '', email: accountEmail || '' },
     gift: null, schedule: null, familyName: '', contributors: [],
     text: lines.join('\n'),
     history: [{ status: initialStatus, at: createdAt, note: 'تم استلام طلبك' }],
     customerChoice: '' };
   payload.mv2 = deriveStates(initialStatus, payload);
   return { ref, status: initialStatus, payload };
+}
+
+// ---------- تأكيد سعر منظّم: المالك يكتب سعراً مؤكداً، الزبون يوافق/يرفض، لا تجهيز قبل الموافقة ----------
+export function needsPriceConfirmation(payload = {}) {
+  if (payload.priceConfirmation?.status === 'approved') return false;
+  const items = payload.items || [];
+  if (!items.length) return false; // طلب قديم بلا بنود مسجلة — لا نحجبه بأثر رجعي
+  if (items.some(i => i.price === null || i.price === undefined)) return true;
+  const pr = payload.pricing || {};
+  if (payload.fulfillment !== 'pickup' && (pr.fee === null || pr.fee === undefined)) return true;
+  return pr.grand === null || pr.grand === undefined;
+}
+export function validatePriceConfirmation(items, prices, fee, discount = 0) {
+  if (!Array.isArray(items) || !items.length) return { ok: false, error: 'لا منتجات في الطلب' };
+  const out = [];
+  for (let n = 0; n < items.length; n++) {
+    const price = parseAmount(prices?.[n]);
+    if (price === null || price < 0 || price > 1e7)
+      return { ok: false, error: `اكتب سعراً مؤكداً صحيحاً لمنتج «${items[n].name || n + 1}»` };
+    out.push({ id: items[n].id, name: items[n].name, sku: items[n].sku || '',
+      color: items[n].color || '', size: items[n].size || '',
+      qty: items[n].qty || 1, price: Math.round(price * 100) / 100 });
+  }
+  const f = parseAmount(fee);
+  if (f === null || f < 0 || f > 1e7) return { ok: false, error: 'اكتب رسم توصيل مؤكداً صحيحاً (صفر للاستلام من المجمع)' };
+  const itemsTotal = Math.round(out.reduce((a, i) => a + i.price * i.qty, 0) * 100) / 100;
+  const disc = Math.min(Math.max(0, parseAmount(discount) || 0), itemsTotal);
+  return { ok: true, value: { status: 'pending', items: out, itemsTotal,
+    fee: Math.round(f * 100) / 100, discount: disc,
+    grand: Math.round((itemsTotal - disc + f) * 100) / 100 } };
+}
+// رسالة محادثة تحمل التأكيد للزبون (نص مقروء + بيانات منظمة في آخر سطر)
+export function priceConfirmationMessage(ref, pc) {
+  const lines = [`تأكيد سعر طلبك ${ref} من منزلية حور العين:`,
+    ...pc.items.map((i, n) => `${n + 1}. ${i.name}${i.color ? ' — ' + i.color : ''}${i.size ? ' (' + i.size + ')' : ''} × ${i.qty} = ${fmtMoney(i.price * i.qty)}`),
+    `المنتجات: ${fmtMoney(pc.itemsTotal)}`,
+    ...(pc.discount ? [`خصم الكوبون: −${fmtMoney(pc.discount)}`] : []),
+    pc.fee ? `التوصيل: ${fmtMoney(pc.fee)}` : 'الاستلام من المجمع: بلا رسم توصيل',
+    `المجموع المؤكد: ${fmtMoney(pc.grand)}`,
+    'وافق أو ارفض من صفحة طلبك في المتجر — لن نجهّز الطلب قبل موافقتك.'];
+  return lines.join('\n') + `\n[MV2PC:${JSON.stringify({ at: pc.at, items: pc.items.map(i => i.price),
+    fee: pc.fee, itemsTotal: pc.itemsTotal, discount: pc.discount, grand: pc.grand })}]`;
+}
+export function parsePriceConfirmationMessage(body) {
+  const m = String(body || '').match(/\[MV2PC:(\{.*\})\]\s*$/s);
+  if (!m) return null;
+  try {
+    const j = JSON.parse(m[1]);
+    if (!j.at || !Array.isArray(j.items) || !Number.isFinite(j.grand)) return null;
+    return { at: String(j.at), prices: j.items.map(x => parseAmount(x)),
+      fee: parseAmount(j.fee), itemsTotal: parseAmount(j.itemsTotal),
+      discount: parseAmount(j.discount) || 0, grand: parseAmount(j.grand) };
+  } catch { return null; }
+}
+export const priceResponseMessage = (ref, pcAt, approved) =>
+  `${approved ? 'وافقت' : 'رفضت'} على السعر المؤكد لطلبي ${ref}.`
+  + `\n[MV2PC-${approved ? 'APPROVE' : 'REJECT'}:${pcAt}]`;
+export function parsePriceResponseMessage(body) {
+  const m = String(body || '').match(/\[MV2PC-(APPROVE|REJECT):([^\]]+)\]/);
+  return m ? { approved: m[1] === 'APPROVE', at: m[2] } : null;
 }
 
 // حارس انتقالات الإدارة — الوصل لا يثبت الدفع، ولا تجهيز قبل تأكيد المبلغ (تحويل)
@@ -406,6 +575,12 @@ export function transitionError(order, target) {
     return 'هذا الطلب مدفوع ومؤكد، فلا يعود إلى «جديد» أو «بانتظار تأكيد التحويل».';
   if (status === 'delivered' && target !== 'refunded')
     return 'الطلب سُلّم وانتهى. الحالة الوحيدة بعده «تم الإرجاع».';
+  if (['confirmed', 'delivered'].includes(target) && needsPriceConfirmation(payload))
+    return payload.priceConfirmation?.status === 'pending'
+      ? 'أرسلت تأكيد السعر للزبون ولم يوافق بعد — لا تجهيز قبل موافقته.'
+      : payload.priceConfirmation?.status === 'rejected'
+        ? 'رفض الزبون السعر المؤكد — أرسل سعراً جديداً أو ألغِ الطلب، لا تجهيز الآن.'
+        : 'سعر هذا الطلب غير مؤكد بعد — اكتب السعر المؤكد في بطاقة الطلب وأرسله للزبون، ولا تجهيز قبل موافقته.';
   if (!cod && ['confirmed', 'delivered'].includes(target) && !paid)
     return 'لا تجهيز ولا تسليم قبل تأكيد دخول المبلغ في حسابك — الوصل وحده لا يثبت الدفع.';
   if (cod && target === 'awaiting_transfer')
@@ -422,7 +597,7 @@ export const canCustomerReturn = status => status === 'delivered';
 
 // رمز الاستلام المشتق: نفس اشتقاق مجمع حور العين
 export function deliveryCode(ref, phone) {
-  const p = String(phone || '').replace(/\D/g, '').slice(-9);
+  const p = phoneKey(phone);
   const str = String(ref || '') + '|' + p; let h = 5381;
   for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
   return String(1000 + (h % 9000));
@@ -457,7 +632,10 @@ export function buildReports(orders, products, now = new Date(), lowThreshold = 
     byStatus[o.status] = (byStatus[o.status] || 0) + 1;
     const p = o.payload || {}, pr = p.pricing || {};
     const created = new Date(o.created_at || p.date || 0).getTime();
-    const { paid } = deriveStates(o.status, p);
+    // المُرجع/الملغي لا يُحسب إيراداً مؤكداً ولا كوبوناً مهما كان مدفوعاً قبلها
+    const dead = ['cancelled', 'refunded'].includes(o.status);
+    const { paid: paidRaw } = deriveStates(o.status, p);
+    const paid = paidRaw && !dead;
     const amount = pr.grand ?? pr.itemsTotal;
     if (created && t - created < day && new Date(created).toDateString() === now.toDateString()) today++;
     if (created && t - created < 7 * day) last7++;
@@ -473,7 +651,7 @@ export function buildReports(orders, products, now = new Date(), lowThreshold = 
       pieces += i.qty || 1;
       top[i.name] = (top[i.name] || 0) + (i.qty || 1);
     }
-    if (p.coupon?.code) couponUsage[p.coupon.code] = (couponUsage[p.coupon.code] || 0) + 1;
+    if (p.coupon?.code && !dead) couponUsage[p.coupon.code] = (couponUsage[p.coupon.code] || 0) + 1;
     const city = p.customer?.city || 'غير محددة';
     byCity[city] = byCity[city] || {orders:0,paid:0}; byCity[city].orders++;
     if (paid && amount != null) byCity[city].paid = Math.round((byCity[city].paid+amount)*100)/100;
@@ -504,23 +682,44 @@ export function esc(s) {
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// خصم/إرجاع مخزون عند قبول الطلب أو إلغائه — نقي وقابل للاختبار، لا ينزل تحت الصفر
+// خصم/إرجاع مخزون عند قبول الطلب أو إلغائه — نقي وقابل للاختبار، لا ينزل تحت الصفر.
+// الخصم الفعلي يُسجَّل في applied بمقداره الحقيقي (قد يكون أقل من المطلوب عند نقص المخزون)،
+// والإرجاع لا يتجاوز ما خُصم فعلاً (stockApplied في كل عنصر) فلا يخترع مخزوناً.
+// مطابقة المتغير بـSKU أولاً إن وجد — وإن لم يوجد SKU مطابق لا نخصم من متغير آخر باللون/المقاس.
 export function applyStockDelta(products, items, sign) {
   const next = JSON.parse(JSON.stringify(products || []));
-  let changed = false; const missing = [];
+  let changed = false; const missing = []; const applied = [];
   for (const i of items || []) {
     const p = next.find(x => x.id === i.id);
     if (!p) { missing.push(i.name || i.id); continue; }
-    const qty = Math.max(0, Math.floor(i.qty || 0)); if (!qty) continue;
-    const v = (p.variants || []).find(x => (i.sku && x.sku === i.sku) ||
-      ((x.color||'') === (i.color||'') && (x.size||'') === (i.size||'')));
+    let qty = Math.max(0, Math.floor(i.qty || 0)); if (!qty) continue;
+    if (sign > 0) {
+      // إرجاع: فقط بمقدار ما خُصم فعلاً لهذا العنصر؛ بلا سجل خصم لا نخترع مخزوناً
+      const cap = i.stockApplied === null || i.stockApplied === undefined
+        ? 0 : Math.max(0, Math.floor(i.stockApplied));
+      qty = Math.min(qty, cap);
+      if (!qty) continue;
+    }
+    const vars = p.variants || [];
+    const v = i.sku ? vars.find(x => x.sku && x.sku === i.sku)
+      : vars.find(x => (x.color || '') === (i.color || '') && (x.size || '') === (i.size || ''));
+    if (i.sku && vars.length && !v) { missing.push(i.name || i.id); continue; }
+    let actual = 0, target = '';
     if (v && v.stock !== null && v.stock !== undefined) {
-      v.stock = Math.max(0, v.stock + sign * qty); changed = true;
+      actual = sign < 0 ? Math.min(qty, Math.max(0, v.stock)) : qty;
+      v.stock = Math.max(0, v.stock + sign * actual); target = 'variant';
     } else if (p.stock !== null && p.stock !== undefined) {
-      p.stock = Math.max(0, p.stock + sign * qty); changed = true;
+      actual = sign < 0 ? Math.min(qty, Math.max(0, p.stock)) : qty;
+      p.stock = Math.max(0, p.stock + sign * actual); target = 'product';
+    }
+    if (actual > 0) {
+      changed = true;
+      applied.push({ id: i.id, name: i.name || p.name, sku: i.sku || v?.sku || '',
+        color: i.color || '', size: i.size || '', qty: actual, target });
     }
   }
-  return { products: next, changed, missing };
+  return { products: next, changed, missing, applied,
+    totalApplied: applied.reduce((a, x) => a + x.qty, 0) };
 }
 
 // ---------- تنبيه انخفاض مخزون (منتج ومتغير) بحد يحرره المالك ----------
@@ -624,11 +823,11 @@ export function appendAudit(log, entry, cap = 200) {
 // ---------- عناوين محفوظة ----------
 export function validateAddress(input) {
   const a = { label: cleanText(input?.label || '', 30), name: cleanText(input?.name || '', 60),
-    phone: cleanText(input?.phone || '', 20).replace(/[\s-]/g, ''),
+    phone: input?.phone ? normalizePhone(input.phone) : '',
     city: cleanText(input?.city || '', 40), address: cleanText(input?.address || '', 200) };
   if (a.name.length < 2) return { ok: false, error: 'اكتب الاسم' };
   if (a.city.length < 2) return { ok: false, error: 'اكتب المدينة' };
-  if (a.phone && !/^(\+?218|00218|0)?9[1-9]\d{7}$/.test(a.phone))
+  if (a.phone && !validLibyanPhone(a.phone))
     return { ok: false, error: 'رقم هاتف ليبي غير صحيح' };
   return { ok: true, value: a };
 }
@@ -639,9 +838,9 @@ export const addressKey = a => [a?.phone || '', a?.city || '', a?.address || '']
 export function validateQuestion(input) {
   const q = cleanText(input?.question || '', 400);
   const name = cleanText(input?.name || '', 60);
-  const phone = cleanText(input?.phone || '', 20).replace(/[\s-]/g, '');
+  const phone = input?.phone ? normalizePhone(input.phone) : '';
   if (q.length < 4) return { ok: false, error: 'اكتب سؤالك عن المنتج' };
-  if (phone && !/^(\+?218|00218|0)?9[1-9]\d{7}$/.test(phone))
+  if (phone && !validLibyanPhone(phone))
     return { ok: false, error: 'رقم هاتف ليبي غير صحيح' };
   return { ok: true, value: { question: q, name: name.split(' ')[0] || 'زبون', phone } };
 }
@@ -694,8 +893,9 @@ export function searchSuggestions(products, query, limit = 6) {
 export function deliveryCities(delivery) {
   if (!delivery || typeof delivery !== 'object') return [];
   return Object.entries(delivery)
-    .filter(([, d]) => d && (d.fee !== null && d.fee !== undefined && Number.isFinite(Number(d.fee)) || d.eta))
-    .map(([city, d]) => ({ city, fee: d.fee != null && Number.isFinite(Number(d.fee)) ? Number(d.fee) : null,
+    .filter(([, d]) => d && typeof d === 'object'
+      && ((parseAmount(d.fee) !== null && parseAmount(d.fee) >= 0) || d.eta))
+    .map(([city, d]) => ({ city, fee: parseAmount(d.fee) !== null && parseAmount(d.fee) >= 0 ? parseAmount(d.fee) : null,
       eta: cleanText(d.eta || '', 80) }))
     .sort((a, b) => a.city.localeCompare(b.city, 'ar'));
 }
@@ -726,7 +926,7 @@ export function duplicateProduct(p, newId) {
 
 // ---------- نص فاتورة طلب (طباعة/نسخ — أرقام الطلب نفسه فقط) ----------
 export function buildInvoiceText({ ref, date, customer = {}, items = [], pricing = {},
-  paymentMethod = '', bank = '', status = '' }) {
+  paymentMethod = '', bank = '', status = '', fulfillment = '' }) {
   const lines = ['منزلية حور العين — فاتورة طلب', `رقم الطلب: ${ref || ''}`];
   if (date) lines.push(`التاريخ: ${date}`);
   if (customer.name) lines.push(`الزبون: ${customer.name}`);
@@ -740,10 +940,136 @@ export function buildInvoiceText({ ref, date, customer = {}, items = [], pricing
   lines.push('————————————');
   lines.push(`المنتجات: ${pricing.itemsTotal != null ? fmtMoney(pricing.itemsTotal) : 'يُؤكد عند الطلب'}`);
   if (pricing.discount) lines.push(`خصم الكوبون: −${fmtMoney(pricing.discount)}`);
-  lines.push(`التوصيل: ${pricing.fee != null ? fmtMoney(pricing.fee) : 'يُؤكد عند الطلب'}`);
+  lines.push(fulfillment === 'pickup' ? 'الاستلام: من المجمع (بلا رسم توصيل)'
+    : `التوصيل: ${pricing.fee != null ? fmtMoney(pricing.fee) : 'يُؤكد عند الطلب'}`);
   lines.push(`المجموع: ${pricing.grand != null ? fmtMoney(pricing.grand) : 'يُؤكد عند الطلب'}`);
   lines.push(paymentMethod === 'cod' ? 'الدفع: عند الاستلام'
     : `الدفع: تحويل بنكي${bank ? ' — ' + bank : ''}`);
   if (status) lines.push(`الحالة: ${statusLabel(status)}`);
   return lines.join('\n');
+}
+
+// ---------- استلام من المجمع (يفعّله المالك بنص مكان/مواعيد منه) ----------
+export function normalizePickup(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw))
+    return { enabled: false, place: '', hours: '' };
+  const place = cleanText(raw.place || '', 200), hours = cleanText(raw.hours || '', 120);
+  return { enabled: !!raw.enabled && place.length >= 2, place, hours };
+}
+
+// ---------- شكل إعدادات الخادم: خطأ الشكل لا يصفّر شيئاً ----------
+export function parseSettingsRows(rows) {
+  if (!Array.isArray(rows)) return { ok: false, error: 'rows-not-array' };
+  if (!rows.length) return { ok: true, data: {}, empty: true };
+  const data = rows[0]?.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data))
+    return { ok: false, error: 'data-not-object' };
+  for (const k of ['homeGoodsV2', 'homeGoods']) {
+    const v = data[k];
+    if (v === undefined || v === null) continue;
+    if (typeof v !== 'object' || Array.isArray(v)) return { ok: false, error: k + '-not-object' };
+    if (v.products !== undefined && !Array.isArray(v.products))
+      return { ok: false, error: k + '.products-not-array' };
+    if (v.delivery !== undefined && (typeof v.delivery !== 'object' || Array.isArray(v.delivery)))
+      return { ok: false, error: k + '.delivery-not-object' };
+    if (v.coupons !== undefined && !Array.isArray(v.coupons))
+      return { ok: false, error: k + '.coupons-not-array' };
+    if (v.admins !== undefined && !Array.isArray(v.admins))
+      return { ok: false, error: k + '.admins-not-array' };
+  }
+  return { ok: true, data };
+}
+
+// ---------- سجل زبون تلقائي من طلباته السابقة بنفس الهاتف ----------
+export function customerHistory(orders, phone, excludeRef = '') {
+  const key = phoneKey(phone);
+  if (key.length < 9) return { count: 0, delivered: 0, cancelled: 0, refunded: 0,
+    paidSum: 0, lastAt: '', lastRef: '', lastStatus: '', items: [] };
+  const mine = (orders || []).filter(o => o.ref !== excludeRef
+    && phoneKey(o.payload?.customer?.phone) === key);
+  let delivered = 0, cancelled = 0, refunded = 0, paidSum = 0;
+  const itemCount = {};
+  for (const o of mine) {
+    if (o.status === 'delivered') delivered++;
+    if (o.status === 'cancelled') cancelled++;
+    if (o.status === 'refunded') refunded++;
+    const dead = ['cancelled', 'refunded'].includes(o.status);
+    const { paid } = deriveStates(o.status, o.payload || {});
+    const amount = o.payload?.pricing?.grand ?? o.payload?.pricing?.itemsTotal;
+    if (paid && !dead && amount != null) paidSum += amount;
+    if (!dead) for (const i of o.payload?.items || [])
+      itemCount[i.name] = (itemCount[i.name] || 0) + (i.qty || 1);
+  }
+  const sorted = [...mine].sort((a, b) =>
+    String(b.created_at || b.payload?.date || '').localeCompare(String(a.created_at || a.payload?.date || '')));
+  return { count: mine.length, delivered, cancelled, refunded,
+    paidSum: Math.round(paidSum * 100) / 100,
+    lastAt: sorted[0]?.created_at || sorted[0]?.payload?.date || '',
+    lastRef: sorted[0]?.ref || '', lastStatus: sorted[0]?.status || '',
+    items: Object.entries(itemCount).sort((a, b) => b[1] - a[1]).slice(0, 5)
+      .map(([name, qty]) => ({ name, qty })) };
+}
+
+// ---------- تصدير/استيراد نسخة إعدادات المتجر JSON بتحقق ----------
+export function buildSettingsExport(settings, now = new Date()) {
+  return { store: 'منزلية حور العين', kind: 'manzelia-v2-settings', version: 1,
+    exportedAt: now.toISOString(), settings };
+}
+export function validateSettingsImport(obj, currentOwnerEmail = '') {
+  const errors = [];
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj))
+    return { ok: false, errors: ['الملف ليس نسخة إعدادات صالحة'] };
+  if (obj.kind !== 'manzelia-v2-settings' || obj.store !== 'منزلية حور العين')
+    errors.push('هذا الملف ليس نسخة إعدادات منزلية حور العين');
+  const s = obj.settings;
+  if (!s || typeof s !== 'object' || Array.isArray(s))
+    return { ok: false, errors: [...errors, 'لا إعدادات داخل الملف'] };
+  if (!Array.isArray(s.products)) errors.push('قائمة المنتجات مفقودة أو فاسدة');
+  const products = [];
+  const ids = new Set();
+  for (const raw of (Array.isArray(s.products) ? s.products : [])) {
+    const p = normalizeProduct(raw);
+    const v = validateProduct(raw || {});
+    if (!p || !v.ok) { errors.push(`منتج فاسد: ${cleanText(String(raw?.name || 'بلا اسم'), 40)}`); continue; }
+    if (ids.has(p.id)) { errors.push(`معرّف منتج مكرر: ${p.id}`); continue; }
+    ids.add(p.id); products.push(p);
+  }
+  const delivery = {};
+  if (s.delivery !== undefined && (typeof s.delivery !== 'object' || Array.isArray(s.delivery)))
+    errors.push('بيانات التوصيل فاسدة');
+  for (const [city, d] of Object.entries(s.delivery || {})) {
+    const fee = d?.fee === null || d?.fee === undefined || d?.fee === '' ? null : parseAmount(d.fee);
+    if (fee !== null && fee < 0) { errors.push(`رسم توصيل سالب لمدينة ${city}`); continue; }
+    if (fee === null && d?.fee !== null && d?.fee !== undefined && d?.fee !== '')
+      { errors.push(`رسم توصيل غير صحيح لمدينة ${city}`); continue; }
+    delivery[cleanText(city, 40)] = { fee, eta: cleanText(d?.eta || '', 80) };
+  }
+  const coupons = (Array.isArray(s.coupons) ? s.coupons : [])
+    .map(normalizeCoupon).filter(c => c && c.value > 0);
+  if (s.coupons !== undefined && !Array.isArray(s.coupons)) errors.push('بيانات الكوبونات فاسدة');
+  const admins = (Array.isArray(s.admins) ? s.admins : [])
+    .map(a => ({ email: cleanText(String(a?.email || ''), 80).toLowerCase(), role: a?.role }))
+    .filter(a => a.email.includes('@') && ROLES[a.role]);
+  if (!admins.some(a => a.role === 'owner')) errors.push('لا مالك في قائمة الصلاحيات المستوردة');
+  if (currentOwnerEmail && !admins.some(a => a.role === 'owner'
+      && a.email === currentOwnerEmail.trim().toLowerCase()))
+    errors.push('النسخة لا تُبقيك مالكاً — رُفض الاستيراد حتى لا تُقفل اللوحة عليك');
+  const policies = {};
+  if (s.policies && typeof s.policies === 'object' && !Array.isArray(s.policies))
+    for (const k of ['delivery', 'payment', 'returns', 'cancel', 'privacy', 'terms'])
+      if (typeof s.policies[k] === 'string') policies[k] = cleanText(s.policies[k], 2000);
+  const reviews = (Array.isArray(s.reviews) ? s.reviews : []).map(normalizeReview).filter(Boolean);
+  const qa = (Array.isArray(s.qa) ? s.qa : []).map(normalizeQa).filter(Boolean);
+  const value = { products, delivery, eta: cleanText(s.eta || '', 80), coupons, admins,
+    policies, pickup: normalizePickup(s.pickup), reviews, qa,
+    reviewModeration: { approvedIds: Array.isArray(s.reviewModeration?.approvedIds) ? s.reviewModeration.approvedIds : [],
+      rejectedIds: Array.isArray(s.reviewModeration?.rejectedIds) ? s.reviewModeration.rejectedIds : [] },
+    qaModeration: { approvedIds: Array.isArray(s.qaModeration?.approvedIds) ? s.qaModeration.approvedIds : [],
+      rejectedIds: Array.isArray(s.qaModeration?.rejectedIds) ? s.qaModeration.rejectedIds : [] },
+    lowStockThreshold: Math.max(0, Math.min(1000,
+      Math.floor(parseAmount(s.lowStockThreshold) ?? 5))) };
+  return { ok: !errors.length, errors, value,
+    summary: { products: products.length, cities: Object.keys(delivery).length,
+      coupons: coupons.length, admins: admins.length, reviews: reviews.length, qa: qa.length,
+      pickup: value.pickup.enabled, exportedAt: cleanText(String(obj.exportedAt || ''), 40) } };
 }
