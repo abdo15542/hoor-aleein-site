@@ -44,13 +44,13 @@ nav.main{max-width:1100px;margin:auto;display:flex;gap:4px;padding:0 12px 10px;o
 nav.main a{padding:7px 14px;border-radius:6px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
 nav.main a.on{background:var(--ink);color:#fff}
 main{max-width:1100px;margin:auto;padding:18px 16px 110px;min-height:60vh}
-.hero{position:relative;background:#14110d;color:#fff;border-radius:6px;padding:56px 28px 0;overflow:hidden;min-height:calc(100svh - 150px);display:flex;flex-direction:column}
-.hero-fact{position:absolute;font-size:12.5px;font-weight:600;color:#b8b1a7;z-index:3}
+.hero{position:relative;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:22px 18px;display:flex;flex-direction:column;gap:8px}
+.hero-fact{display:none}
 .hero-fact.t1{top:20px;inset-inline-start:24px}.hero-fact.t2{top:20px;inset-inline-end:24px;text-align:end}
 .hero-fact.b1{bottom:96px;inset-inline-start:24px}.hero-fact.b2{bottom:96px;inset-inline-end:24px;text-align:end}
-.hero h1{font-size:clamp(36px,9.7vw,116px);line-height:1.15;font-weight:800;white-space:nowrap;letter-spacing:0;margin-top:9vh}
-.hero-sub{color:#cfc9c2;font-size:16px;max-width:34rem;margin:18px 0 0}
-.hero-product{position:relative;z-index:2;width:min(380px,72%);margin:-.32em auto 0;background:#f4f3f1;color:var(--ink);overflow:hidden;display:grid;place-items:center;text-align:center;box-shadow:0 24px 50px rgba(0,0,0,.45)}
+.hero h1{font-size:28px;line-height:1.3;font-weight:800}
+.hero-sub{color:var(--muted);font-size:16px;max-width:34rem;margin:18px 0 0}
+.hero-product{display:none}
 .hero-product .zoom{animation:heroZoom 14s ease-in-out infinite alternate;padding:22px;display:grid;place-items:center;gap:10px}
 .hero-product svg{width:min(190px,55%);height:auto}
 .hero-product img{width:100%;height:100%;object-fit:cover;display:block;animation:heroZoom 14s ease-in-out infinite alternate}
@@ -58,9 +58,9 @@ main{max-width:1100px;margin:auto;padding:18px 16px 110px;min-height:60vh}
 .hero-product span{color:var(--muted);font-weight:700;font-size:14px}
 @keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.hero-product .zoom,.hero-product img{animation:none}}
-.hero-bar{margin:auto -28px 0;margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;background:rgba(255,255,255,.07);border-top:1px solid rgba(255,255,255,.16)}
-.hero-bar .plain{color:#cfc9c2;font-weight:600;font-size:14.5px;text-decoration:underline;text-underline-offset:4px}
-.hero-spacer{flex:1;min-height:8vh}
+.hero-bar{display:flex;gap:14px;align-items:center}
+.hero-bar .plain{color:var(--clay);font-weight:600;font-size:14.5px;text-decoration:underline;text-underline-offset:4px}
+.hero-spacer{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--clay);color:#fff;font-weight:700;padding:13px 26px;border-radius:6px;font-size:15px;min-height:48px}
 .btn:hover{background:var(--clay-d)}
 .btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
@@ -170,9 +170,9 @@ table.admin{width:100%;border-collapse:collapse;background:var(--surface);border
 table.admin th,table.admin td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
 table.admin th{background:var(--sand);font-size:13px}
 .alert{background:#f2f1ef;border:1px solid #f0cdb6;border-radius:6px;padding:12px 14px;margin-bottom:12px;font-size:14px}
-footer{background:var(--ink);color:#cfc9c2;padding:38px 16px 120px}
+footer{background:#fff;color:var(--muted);border-top:1px solid var(--line);padding:20px 16px 100px}
 .fwrap{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:24px}
-footer h4{color:#fff;margin-bottom:10px}
+footer h4{color:var(--ink);margin-bottom:10px}
 footer a{display:block;padding:5px 0;font-size:14px}
 .bottom-nav{position:fixed;bottom:0;inset-inline:0;z-index:40;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:none}
 .bottom-nav .in{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}
@@ -220,9 +220,8 @@ details.policy div{color:var(--ink);margin-top:8px;white-space:pre-wrap;font-siz
  .buybar{display:flex;gap:10px;position:fixed;bottom:57px;inset-inline:0;z-index:39;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 14px;align-items:center}
  .buybar .bp{font-weight:800;color:var(--clay-d);white-space:nowrap}
  .buybar .btn{flex:1;min-height:48px}
- .hero{padding:44px 18px 0;min-height:calc(100svh - 132px)}
- .hero h1{margin-top:7vh}
- .hero-bar{margin-inline:-18px;padding:14px 16px}
+ .hero{padding:18px 14px}
+ .hero-bar{display:flex;gap:14px;align-items:center}
  .hero-fact.b1,.hero-fact.b2{bottom:88px}
  .pd,.layout2,.frow{grid-template-columns:1fr}
  .grid{grid-template-columns:repeat(2,1fr);gap:11px}
@@ -239,6 +238,7 @@ details.policy div{color:var(--ink);margin-top:8px;white-space:pre-wrap;font-siz
  table.admin{font-size:13px}
  table.admin th,table.admin td{padding:9px}
 }
+.card .cat-name,.card .spec,.card .stock{display:none}.card .bd{gap:6px}.card h3{font-size:15px;line-height:1.5}.card .price{font-size:15px}@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.cats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -256,14 +256,7 @@ details.policy div{color:var(--ink);margin-top:8px;white-space:pre-wrap;font-siz
  <nav class="main" id="mainNav"></nav>
 </header>
 <main id="app" tabindex="-1"></main>
-<footer>
- <div class="fwrap">
-  <div><h4>منزلية حور العين</h4><p style="font-size:14px">مواد وأدوات منزلية، توصيل لمدينتك ودفع عند الاستلام أو بالتحويل.</p></div>
-  <div><h4>المتجر</h4><a href="#/categories">الأقسام</a><a href="#/search">كل المنتجات</a><a href="#/search?sale=1">العروض</a><a href="#/compare">مقارنة المنتجات</a><a href="#/favorites">المفضلة</a></div>
-  <div><h4>حسابي</h4><a href="#/account">حسابي</a><a href="#/orders">طلباتي وتتبعها</a><a href="#/notifications">الإشعارات</a></div>
-  <div><h4>مساعدة</h4><a href="#/support">الدعم والأسئلة الشائعة</a><a href="#/delivery">رسوم التوصيل لمدينتك</a><a href="#/support">التوصيل والإرجاع</a><a href="#/admin">لوحة الإدارة</a></div>
- </div>
-</footer>
+<footer><div class="fwrap"><div><h4>منزلية حور العين</h4><p style="font-size:14px">مواد وأدوات منزلية — دفع عند الاستلام أو بالتحويل.</p></div><div><a href="#/search">المنتجات</a><a href="#/orders">طلباتي</a><a href="#/support">الدعم</a><a href="#/admin">لوحة الإدارة</a></div></div></footer>
 <nav class="bottom-nav" id="bottomNav"></nav>
 <div id="cmpBar"></div><div id="printArea" aria-hidden="true"></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"><span></span></div>
@@ -646,7 +639,7 @@ const visibleProducts = () => products.filter(p => p.active !== false);
 function imgHTML(p, cls) {
   if (p.img && /^(https:\/\/|data:image\/)/.test(p.img))
     return `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`;
-  return esc(p.name);
+  return `<svg viewBox="0 0 200 120" fill="none" stroke="#8a7f72" stroke-width="3" aria-hidden="true" style="width:60%;height:auto"><path d="M35 45h90l-8 45a14 14 0 0 1-14 11H57a14 14 0 0 1-14-11L35 45Z"/><path d="M125 55h12a16 16 0 0 1 0 32h-16"/><ellipse cx="80" cy="112" rx="58" ry="6"/></svg>`;
 }
 function stockHtml(p) {
   const s = productStock(p);
@@ -715,24 +708,18 @@ function vHome() {
    <div class="hero-spacer"></div>
    <div class="hero-bar"><a class="plain" href="#/categories">تصفح الأقسام</a><a class="btn" href="#/search">اطلب الآن</a></div>
   </section>
-  <div class="sec-head"><h2>الأقسام</h2><a href="#/categories">كل الأقسام ←</a></div>
-  <div class="cats">${CATEGORIES.map(c => `<a class="cat" href="#/search?cat=${c.id}"><b>${c.name}</b><small>${visibleProducts().filter(p => p.cat === c.id).length} منتج</small></a>`).join('')}</div>
   <div class="sec-head"><h2>منتجاتنا</h2><a href="#/search">عرض الكل ←</a></div>
   ${avail.length ? `<div class="grid">${avail.slice(0, 8).map(card).join('')}</div>`
     : '<div class="empty">لا منتجات معروضة بعد — تابعنا، الجديد قريب.</div>'}
+  ${(()=>{const cs=CATEGORIES.filter(c=>visibleProducts().some(p=>p.cat===c.id));return cs.length?`<div class="sec-head"><h2>الأقسام</h2></div><div class="cats">${cs.map(c=>`<a class="cat" href="#/search?cat=${c.id}"><b>${c.name}</b><small>${visibleProducts().filter(p=>p.cat===c.id).length} منتج</small></a>`).join('')}</div>` : ''})()}
   ${(()=>{const off=vis.filter(p=>discountPct(p)>0&&productStock(p)!==0);return off.length?`<div class="sec-head"><h2>عروض حقيقية</h2><a href="#/search?sale=1">كل العروض ←</a></div><div class="grid">${off.slice(0,8).map(card).join('')}</div>`:''})()}
   ${fresh.length ? `<div class="sec-head"><h2>وصل حديثاً</h2></div><div class="grid">${fresh.map(card).join('')}</div>` : ''}
   ${(()=>{const rv=recentViewed.map(prod).filter(p=>p&&p.active!==false).slice(0,8);return rv.length?`<div class="sec-head"><h2>شاهدت مؤخراً</h2></div><div class="grid">${rv.map(card).join('')}</div>`:''})()}
-  <div class="strip">
-   <div><b>توصيل لمدينتك</b><p>رسوم التوصيل تظهر حسب مدينتك قبل تأكيد الطلب. <a href="#/delivery" style="color:var(--clay);font-weight:700">اعرف رسم مدينتك</a></p></div>
-   <div><b>الدفع</b><p>عند الاستلام، أو تحويل بنكي يُجهَّز الطلب بعد تأكيد وصول المبلغ.</p></div>
-   <div><b>إلغاء وإرجاع</b><p>اطلب الإلغاء أو الإرجاع من صفحة طلبك مباشرة.</p></div>
-   <div><b>تتبع طلبك</b><p>حالة التنفيذ والدفع والشحنة واضحة في «طلباتي».</p></div>
-  </div>`;
+`;
 }
 function vCategories() {
   return `<h1 class="page">الأقسام</h1><p class="sub">اختر قسماً لتصفح منتجاته</p>
-  <div class="cats">${CATEGORIES.map(c => `<a class="cat" href="#/search?cat=${c.id}"><b>${c.name}</b><small>${visibleProducts().filter(p => p.cat === c.id).length} منتج</small></a>`).join('')}</div>`;
+  <div class="cats">${CATEGORIES.filter(c=>visibleProducts().some(p=>p.cat===c.id)).map(c => `<a class="cat" href="#/search?cat=${c.id}"><b>${c.name}</b><small>${visibleProducts().filter(p => p.cat === c.id).length} منتج</small></a>`).join('')}</div>`;
 }
 function vSearch(q) {
   const cat = q.get('cat') || '', sort = q.get('sort') || '', term = (q.get('q') || '').trim();
