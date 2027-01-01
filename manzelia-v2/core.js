@@ -100,8 +100,14 @@ export function validateProduct(input) {
   const cat = CATEGORIES.some(c => c.id === catRaw) ? catRaw : (CAT_ALIAS[catRaw] || null);
   const price = numOrNull(input?.price), stock = numOrNull(input?.stock);
   const oldPrice = numOrNull(input?.oldPrice);
-  const imgRaw = String(input?.img || '').trim();
-  const img = imgRaw.startsWith('data:image/') ? imgRaw.slice(0, 400000) : cleanText(imgRaw, 600);
+  const cleanImg = raw => { const r = String(raw || '').trim();
+    return r.startsWith('data:image/') ? r.slice(0, 400000) : cleanText(r, 600); };
+  const imgOk = x => !x || (/^(https:\/\/|data:image\/(jpeg|png|webp);base64,|\.\/[A-Za-z0-9._\-\/]+$)/.test(x)
+    && !x.includes('..'));
+  const img = cleanImg(input?.img);
+  // معرض صور المنتج: حتى 6 صور حقيقية، الأولى هي الرئيسية (img) دائماً
+  const imgs = [...new Set([img, ...(Array.isArray(input?.imgs) ? input.imgs.map(cleanImg) : [])]
+    .filter(Boolean))].slice(0, 6);
   const variants = (Array.isArray(input?.variants) ? input.variants : [])
     .map(validateVariant).filter(Boolean).slice(0, 60);
   if (name.length < 2) errors.name = 'اسم المنتج قصير';
@@ -109,8 +115,7 @@ export function validateProduct(input) {
   if (price !== null && (price < 0 || price > 1e7)) errors.price = 'سعر غير صحيح';
   if (stock !== null && (!Number.isInteger(stock) || stock < 0 || stock > 1e6)) errors.stock = 'مخزون غير صحيح';
   if (oldPrice !== null && (oldPrice < 0 || (price !== null && oldPrice <= price))) errors.oldPrice = 'السعر قبل الخصم يجب أن يكون أكبر من السعر';
-  if (img && !/^(https:\/\/|data:image\/(jpeg|png|webp);base64,|\.\/[A-Za-z0-9._\-\/]+$)/.test(img)
-    || img.includes('..')) errors.img = 'رابط صورة غير صحيح';
+  if (!imgs.every(imgOk)) errors.img = 'رابط صورة غير صحيح';
   const skus = variants.map(v => v.sku).filter(Boolean);
   if (new Set(skus).size !== skus.length) errors.variants = 'رمز SKU مكرر بين المتغيرات';
   return { ok: !Object.keys(errors).length, errors, value: {
@@ -121,7 +126,7 @@ export function validateProduct(input) {
     bg: /^#[0-9a-fA-F]{6}$/.test(input?.bg || '') ? input.bg : '#f0e6d8',
     isNew: !!input?.isNew, active: input?.active !== false,
     colors: cleanList(input?.colors), sizes: cleanList(input?.sizes),
-    variants, ...(img ? { img } : {}) } };
+    variants, ...(imgs.length ? { img: imgs[0], imgs } : {}) } };
 }
 
 // توحيد شكل منتج قادم من الإعدادات (v1 أو v2) إلى شكل v2
@@ -605,9 +610,9 @@ export function deliveryCode(ref, phone) {
 
 // ---------- صلاحيات الإدارة ----------
 export const ROLES = {
-  owner: { label: 'المالك', can: ['orders', 'status', 'chat', 'products', 'coupons', 'delivery', 'policies', 'admins', 'reports', 'couriers', 'reviews', 'questions', 'audit'] },
-  manager: { label: 'مدير متجر', can: ['orders', 'status', 'chat', 'products', 'coupons', 'delivery', 'reports', 'couriers', 'reviews', 'questions'] },
-  support: { label: 'دعم', can: ['orders', 'chat'] },
+  owner: { label: 'المالك', can: ['orders', 'status', 'chat', 'support', 'products', 'coupons', 'delivery', 'policies', 'admins', 'reports', 'couriers', 'reviews', 'questions', 'audit'] },
+  manager: { label: 'مدير متجر', can: ['orders', 'status', 'chat', 'support', 'products', 'coupons', 'delivery', 'reports', 'couriers', 'reviews', 'questions'] },
+  support: { label: 'دعم', can: ['orders', 'chat', 'support'] },
 };
 export function resolveRole(email, admins) {
   const e = String(email || '').trim().toLowerCase();
@@ -912,6 +917,57 @@ export function filterAdminOrders(orders, query = '', status = '') {
     return (q && hay.includes(q))
       || (digits.length >= 4 && String(c.phone || '').replace(/\D/g, '').includes(digits));
   });
+}
+
+// صور المنتج كلها (الرئيسية أولاً) — متوافق مع منتجات بصورة واحدة قديمة
+export function productImages(p) {
+  const list = [...(Array.isArray(p?.imgs) ? p.imgs : []), p?.img || '']
+    .filter(x => typeof x === 'string' && /^(https:\/\/|data:image\/|\.\/)/.test(x));
+  return [...new Set(list)].slice(0, 6);
+}
+// جاهزية الكتالوج للبيع: ما ينقص المالك فعلاً (بلا أرقام مخترعة)
+export function catalogReadiness(products) {
+  const list = products || [];
+  const priced = p => effectivePrice(p) !== null;
+  const stocked = p => productStock(p) !== null && productStock(p) !== undefined;
+  return { total: list.length,
+    visible: list.filter(p => p.active !== false).length,
+    hidden: list.filter(p => p.active === false).length,
+    noPrice: list.filter(p => !priced(p)).length,
+    noPhoto: list.filter(p => !productImages(p).length).length,
+    noStock: list.filter(p => !stocked(p)).length,
+    out: list.filter(p => productStock(p) === 0).length,
+    ready: list.filter(p => p.active !== false && priced(p)
+      && productImages(p).length && stocked(p) && productStock(p) > 0).length };
+}
+// بحث/فلترة منتجات لوحة الإدارة (الكل يشمل المخفي — عكس بحث الزبائن)
+export function filterAdminProducts(products, query = '', filter = '', lowThreshold = 5) {
+  const q = normalizeAr(cleanText(query, 80));
+  return (products || []).filter(p => {
+    if (filter === 'visible' && p.active === false) return false;
+    if (filter === 'hidden' && p.active !== false) return false;
+    if (filter === 'no-price' && effectivePrice(p) !== null) return false;
+    if (filter === 'no-photo' && productImages(p).length) return false;
+    if (filter === 'no-stock' && productStock(p) != null) return false;
+    if (filter === 'out' && productStock(p) !== 0) return false;
+    if (filter === 'low') { const st = productStock(p);
+      if (st == null || st <= 0 || st > lowThreshold) return false; }
+    if (!q) return true;
+    const hay = normalizeAr(`${p.name} ${p.sku || ''} ${catName(p.cat)} `
+      + (p.variants || []).map(v => `${v.color || ''} ${v.size || ''} ${v.sku || ''}`).join(' '));
+    return q.split(/\s+/).every(t => hay.includes(t));
+  });
+}
+// رسالة دعم عامة بلا طلب — تصل لوحة الإدارة كاستفسار
+export function validateSupport(input) {
+  const errors = {};
+  const name = cleanText(input?.name, 60);
+  const phone = normalizePhone(input?.phone);
+  const message = cleanText(input?.message, 1000);
+  if (name.length < 2) errors.name = 'اكتب اسمك';
+  if (!validLibyanPhone(phone)) errors.phone = 'رقم هاتف ليبي غير صحيح';
+  if (message.length < 5) errors.message = 'اكتب رسالتك للمجمع';
+  return { ok: !Object.keys(errors).length, errors, value: { name, phone, message } };
 }
 
 // ---------- نسخ منتج (مخفي وبلا SKU حتى لا يتكرر ولا يُنشر بالخطأ) ----------
