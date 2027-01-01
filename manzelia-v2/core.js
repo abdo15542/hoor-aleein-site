@@ -75,7 +75,8 @@ export function validateProduct(input) {
   if (price !== null && (price < 0 || price > 1e7)) errors.price = 'سعر غير صحيح';
   if (stock !== null && (!Number.isInteger(stock) || stock < 0 || stock > 1e6)) errors.stock = 'مخزون غير صحيح';
   if (oldPrice !== null && (oldPrice < 0 || (price !== null && oldPrice <= price))) errors.oldPrice = 'السعر قبل الخصم يجب أن يكون أكبر من السعر';
-  if (img && !/^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(img)) errors.img = 'رابط صورة غير صحيح';
+  if (img && !/^(https:\/\/|data:image\/(jpeg|png|webp);base64,|\.\/[A-Za-z0-9._\-\/]+$)/.test(img)
+    || img.includes('..')) errors.img = 'رابط صورة غير صحيح';
   const skus = variants.map(v => v.sku).filter(Boolean);
   if (new Set(skus).size !== skus.length) errors.variants = 'رمز SKU مكرر بين المتغيرات';
   return { ok: !Object.keys(errors).length, errors, value: {
@@ -105,6 +106,11 @@ export function normalizeProduct(raw) {
   }
   return p;
 }
+export function firstAvailableVariant(p) {
+  const vs = p?.variants || [];
+  return vs.find(v => { const s = variantStock(p, v); return s === null || s === undefined || s > 0; })
+    || vs[0] || null;
+}
 export const variantPrice = (p, v) => (v && v.price !== null && v.price !== undefined) ? v.price : p.price;
 export const variantStock = (p, v) => (v && v.stock !== null && v.stock !== undefined) ? v.stock : p.stock;
 export function productStock(p) {
@@ -112,8 +118,18 @@ export function productStock(p) {
     return p.variants.reduce((a, v) => a + (v.stock ?? p.stock ?? 0), 0);
   return p.stock;
 }
-export const priceLabel = p => (p.price === null || p.price === undefined)
-  ? 'السعر يُؤكد عند الطلب' : `${fmtMoney(p.price)}`;
+export function priceLabel(p) {
+  const avail = (p.variants || []).filter(v => { const st = variantStock(p, v);
+    return st === null || st === undefined || st > 0; });
+  const vp = (avail.length ? avail : (p.variants || []))
+    .map(v => v.price).filter(x => x !== null && x !== undefined);
+  if (vp.length) {
+    const min = Math.min(...vp), max = Math.max(...vp);
+    return min === max && min === p.price ? fmtMoney(min) : 'ابتداءً من ' + fmtMoney(min);
+  }
+  return (p.price === null || p.price === undefined)
+    ? 'السعر يُؤكد عند الطلب' : fmtMoney(p.price);
+}
 export function stockLabel(p) {
   const s = productStock(p);
   if (s === null || s === undefined) return 'التوفر يُؤكد عند الطلب';
@@ -156,7 +172,9 @@ export class Cart {
   constructor(items = []) { this.items = new Map(); for (const i of items) this.items.set(i.key, i); }
   add(product, variant, qty = 1) {
     if (!product?.id || !Number.isInteger(qty) || qty < 1 || qty > 99) return { ok: false, error: 'كمية غير صحيحة' };
-    const v = variant || product.variants?.[0] || { sku: product.sku || '', color: '', size: '', price: null, stock: null };
+    // بلا متغير محدد (زر البطاقة): أول متغير متوفر، لا أول متغير ولو نافداً
+    const v = variant || firstAvailableVariant(product)
+      || { sku: product.sku || '', color: '', size: '', price: null, stock: null };
     const stock = variantStock(product, v);
     if (stock !== null && stock !== undefined && stock <= 0) return { ok: false, error: 'نفد من المخزون' };
     const key = variantKey(product.id, v);
@@ -290,6 +308,7 @@ export function deriveStates(status, payload = {}, courierStage = '') {
     out_of_stock: 'قطعة نافدة — بانتظار اتفاق', delivered: 'اكتمل',
     refunded: 'أُرجع المبلغ', cancelled: 'ملغي' }[status] || statusLabel(status);
   const payment = status === 'refunded' ? 'تم الإرجاع'
+    : status === 'cancelled' && paid ? 'مدفوع — بانتظار رد المبلغ'
     : pay === 'cod' ? (status === 'delivered' ? 'مدفوع عند الاستلام' : 'الدفع عند الاستلام')
     : paid ? 'مدفوع ومؤكد'
     : status === 'cancelled' ? 'لم يُدفع'
@@ -382,8 +401,8 @@ export function deliveryCode(ref, phone) {
 
 // ---------- صلاحيات الإدارة ----------
 export const ROLES = {
-  owner: { label: 'المالك', can: ['orders', 'status', 'chat', 'products', 'coupons', 'delivery', 'policies', 'admins', 'reports', 'couriers'] },
-  manager: { label: 'مدير متجر', can: ['orders', 'status', 'chat', 'products', 'coupons', 'delivery', 'reports', 'couriers'] },
+  owner: { label: 'المالك', can: ['orders', 'status', 'chat', 'products', 'coupons', 'delivery', 'policies', 'admins', 'reports', 'couriers', 'reviews', 'audit'] },
+  manager: { label: 'مدير متجر', can: ['orders', 'status', 'chat', 'products', 'coupons', 'delivery', 'reports', 'couriers', 'reviews'] },
   support: { label: 'دعم', can: ['orders', 'chat'] },
 };
 export function resolveRole(email, admins) {
@@ -395,11 +414,13 @@ export function resolveRole(email, admins) {
 export const canDo = (role, action) => !!ROLES[role]?.can.includes(action);
 
 // ---------- تقارير حقيقية من الطلبات الواصلة فقط ----------
-export function buildReports(orders, products, now = new Date()) {
+export function buildReports(orders, products, now = new Date(), lowThreshold = 5) {
   const day = 864e5, t = now.getTime();
   const byStatus = {}, top = {}, couponUsage = {}, byCity = {}, revenue = {}, phones = {};
+  const localDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
+    + '-' + String(d.getDate()).padStart(2, '0');
   const daily = Array.from({length:14},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()-(13-i));
-    return {date:d.toISOString().slice(0,10),orders:0,paid:0};});
+    return {date:localDay(d),orders:0,paid:0};});
   const dailyMap = Object.fromEntries(daily.map(d=>[d.date,d]));
   let pieces = 0, paidSum = 0, paidCount = 0, today = 0, last7 = 0, last30 = 0,
     todayPaid = 0, cod = 0, transfer = 0, cancelled = 0, refunded = 0;
@@ -419,7 +440,7 @@ export function buildReports(orders, products, now = new Date()) {
       paidSum += amount; paidCount++;
       if (created && new Date(created).toDateString() === now.toDateString()) todayPaid += amount;
     }
-    for (const i of p.items || []) {
+    if (!['cancelled', 'refunded'].includes(o.status)) for (const i of p.items || []) {
       pieces += i.qty || 1;
       top[i.name] = (top[i.name] || 0) + (i.qty || 1);
     }
@@ -428,13 +449,12 @@ export function buildReports(orders, products, now = new Date()) {
     byCity[city] = byCity[city] || {orders:0,paid:0}; byCity[city].orders++;
     if (paid && amount != null) byCity[city].paid = Math.round((byCity[city].paid+amount)*100)/100;
     const ph = p.customer?.phone; if (ph) phones[ph]=(phones[ph]||0)+1;
-    const dk = created ? new Date(created).toISOString().slice(0,10) : '';
+    const dk = created ? localDay(new Date(created)) : '';
     if (dailyMap[dk]) { dailyMap[dk].orders++; if (paid && amount != null) dailyMap[dk].paid=Math.round((dailyMap[dk].paid+amount)*100)/100; }
     for (const i of p.items || []) if (paid && i.price != null)
       revenue[i.name]=Math.round(((revenue[i.name]||0)+i.price*(i.qty||1))*100)/100;
   }
-  const lowStock = (products || []).filter(p => { const s = productStock(p); return s !== null && s !== undefined && s <= 5; })
-    .map(p => ({ name: p.name, stock: productStock(p) }));
+  const lowStock = lowStockList(products, lowThreshold);
   return { total: (orders || []).length, today, last7, last30, byStatus, pieces,
     paidSum: Math.round(paidSum * 100) / 100, paidCount,
     todayPaid: Math.round(todayPaid * 100) / 100, cod, transfer, cancelled, refunded,
@@ -473,3 +493,114 @@ export function applyStockDelta(products, items, sign) {
   }
   return { products: next, changed, missing };
 }
+
+// ---------- تنبيه انخفاض مخزون (منتج ومتغير) بحد يحرره المالك ----------
+export function lowStockList(products, threshold = 5) {
+  const t = Number.isFinite(Number(threshold)) ? Math.max(0, Math.floor(Number(threshold))) : 5;
+  const out = [];
+  for (const p of products || []) {
+    if (p.active === false) continue;
+    const vars = (p.variants || []).filter(v => v.stock !== null && v.stock !== undefined);
+    if (vars.length) {
+      for (const v of vars) if (v.stock <= t)
+        out.push({ id: p.id, name: p.name + ([v.color, v.size].filter(Boolean).length
+          ? ' — ' + [v.color, v.size].filter(Boolean).join(' · ') : ''), stock: v.stock });
+    } else {
+      const s = productStock(p);
+      if (s !== null && s !== undefined && s <= t) out.push({ id: p.id, name: p.name, stock: s });
+    }
+  }
+  return out.sort((a, b) => a.stock - b.stock);
+}
+
+// ---------- تصدير CSV آمن من حقن الصيغ ----------
+export function csvCell(x) {
+  let v = String(x ?? '');
+  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+  return '"' + v.replace(/"/g, '""') + '"';
+}
+export function ordersCsv(orders) {
+  const head = ['المرجع', 'التاريخ', 'الزبون', 'الهاتف', 'المدينة', 'الحالة', 'الدفع',
+    'المنتجات', 'المجموع', 'الكوبون'];
+  const rows = (orders || []).map(o => { const p = o.payload || {}, c = p.customer || {};
+    return [o.ref, o.created_at, c.name || '', c.phone || '', c.city || '', statusLabel(o.status),
+      p.paymentMethod === 'cod' ? 'عند الاستلام' : 'تحويل',
+      (p.items || []).map(i => `${i.name} × ${i.qty}`).join('، '),
+      p.pricing?.grand ?? '', p.coupon?.code || ''].map(csvCell).join(','); });
+  return [head.map(csvCell).join(','), ...rows].join('\n');
+}
+export function reportsCsv(r) {
+  const lines = [['تقرير منزلية حور العين', new Date().toISOString().slice(0, 10)],
+    ['طلبات واصلة', r.total], ['طلبات اليوم', r.today], ['آخر 7 أيام', r.last7],
+    ['آخر 30 يوماً', r.last30], ['مبالغ مؤكد دخولها', r.paidSum],
+    ['متوسط الطلب المؤكد', r.avgPaid], ['نسبة الإلغاء ٪', r.cancelRate],
+    ['زبائن', r.customers], ['زبائن كرروا الطلب', r.repeatCustomers], [],
+    ['اليوم', 'طلبات', 'محصّل مؤكد'],
+    ...r.daily.map(d => [d.date, d.orders, d.paid]), [],
+    ['المدينة', 'طلبات', 'محصّل مؤكد'],
+    ...r.byCity.map(x => [x.city, x.orders, x.paid]), [],
+    ['الحالة', 'عدد'],
+    ...Object.entries(r.byStatus).map(([s, n]) => [statusLabel(s), n]), [],
+    ['الأكثر طلباً', 'قطع'],
+    ...r.topProducts.map(x => [x.name, x.qty]), [],
+    ['الأعلى إيراداً مؤكداً', 'د.ل'],
+    ...r.topRevenue.map(x => [x.name, x.amount])];
+  return lines.map(row => row.map(csvCell).join(',')).join('\n');
+}
+
+// ---------- تقييمات مشترين مؤهلين فقط (طلب مسلّم فيه المنتج) ----------
+export function validateReview(input) {
+  const rating = Number(input?.rating);
+  const text = cleanText(input?.text || '', 500);
+  const name = cleanText(input?.name || '', 60);
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5)
+    return { ok: false, error: 'اختر تقييمك من نجمة إلى خمس' };
+  if (text.length < 3) return { ok: false, error: 'اكتب كلمة عن تجربتك' };
+  return { ok: true, value: { rating, text, name: name.split(' ')[0] || 'زبون' } };
+}
+export function normalizeReview(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const v = validateReview(raw);
+  if (!v.ok || !cleanText(String(raw.productId || ''), 60)) return null;
+  return { id: cleanText(String(raw.id || raw.inquiryRef || ''), 60),
+    productId: cleanText(String(raw.productId), 60), rating: v.value.rating,
+    text: v.value.text, name: v.value.name,
+    orderRef: cleanText(String(raw.orderRef || ''), 30),
+    verified: !!raw.verified, at: cleanText(String(raw.at || ''), 40) };
+}
+export function reviewSummary(reviews, productId) {
+  const list = (reviews || []).filter(r => r.productId === productId);
+  if (!list.length) return { count: 0, avg: 0, list: [] };
+  const avg = Math.round(list.reduce((a, r) => a + r.rating, 0) / list.length * 10) / 10;
+  return { count: list.length, avg, list };
+}
+export function eligibleReviewOrder(myOrders, productId, reviewedKeys = [], approved = []) {
+  const done = new Set([...reviewedKeys,
+    ...(approved || []).filter(r => r.productId === productId).map(r => r.orderRef + '|' + productId)]);
+  return (myOrders || []).find(o => o.status === 'delivered'
+    && (o.items || []).some(i => i.id === productId)
+    && !done.has(o.code + '|' + productId)) || null;
+}
+
+// ---------- سجل عمليات الإدارة ----------
+export function auditEntry(actor, role, action, detail = '', now = new Date()) {
+  return { at: now.toISOString(), actor: cleanText(String(actor || ''), 80),
+    role: cleanText(String(role || ''), 20), action: cleanText(String(action || ''), 80),
+    detail: cleanText(String(detail || ''), 200) };
+}
+export function appendAudit(log, entry, cap = 200) {
+  return [...(Array.isArray(log) ? log : []), entry].slice(-cap);
+}
+
+// ---------- عناوين محفوظة ----------
+export function validateAddress(input) {
+  const a = { label: cleanText(input?.label || '', 30), name: cleanText(input?.name || '', 60),
+    phone: cleanText(input?.phone || '', 20).replace(/[\s-]/g, ''),
+    city: cleanText(input?.city || '', 40), address: cleanText(input?.address || '', 200) };
+  if (a.name.length < 2) return { ok: false, error: 'اكتب الاسم' };
+  if (a.city.length < 2) return { ok: false, error: 'اكتب المدينة' };
+  if (a.phone && !/^(\+?218|0)?9[1-9]\d{7}$/.test(a.phone))
+    return { ok: false, error: 'رقم هاتف ليبي غير صحيح' };
+  return { ok: true, value: a };
+}
+export const addressKey = a => [a?.phone || '', a?.city || '', a?.address || ''].join('|');
