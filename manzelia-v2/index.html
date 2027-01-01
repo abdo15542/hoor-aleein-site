@@ -166,9 +166,6 @@ main{max-width:1100px;margin:auto;padding:18px 16px 110px;min-height:60vh}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
 .stat b{font-size:25px;display:block}
 .stat span{color:var(--muted);font-size:13px}
-table.admin{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px}
-table.admin th,table.admin td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
-table.admin th{background:var(--sand);font-size:13px}
 .alert{background:#f2f1ef;border:1px solid #f0cdb6;border-radius:6px;padding:12px 14px;margin-bottom:12px;font-size:14px}
 footer{background:#fff;color:var(--muted);border-top:1px solid var(--line);padding:20px 16px 100px}
 .fwrap{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:24px}
@@ -235,9 +232,7 @@ details.policy div{color:var(--ink);margin-top:8px;white-space:pre-wrap;font-siz
  .bottom-nav{display:block}
  main{padding-bottom:96px}
  .pd .gallery .main-ph{font-size:26px}
- table.admin{font-size:13px}
- table.admin th,table.admin td{padding:9px}
-}
+  }
 .card .cat-name,.card .spec,.card .stock{display:none}.card .bd{gap:6px}.card h3{font-size:15px;line-height:1.5}.card .price{font-size:15px}@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.cats{grid-template-columns:repeat(2,1fr)}}
 
 /* تصميم 2027 */
@@ -316,32 +311,29 @@ footer{background:#fff}
 <div class="netbar" id="netBar" hidden></div>
 <main id="app" tabindex="-1"></main>
 <div id="modalRoot"></div><div id="lightboxRoot"></div>
-<footer><div class="fwrap"><div><h4>منزلية حور العين</h4><p style="font-size:14px">مواد وأدوات منزلية — دفع عند الاستلام أو بالتحويل.</p></div><div><a href="#/search">المنتجات</a><a href="#/orders">طلباتي</a><a href="#/support">الدعم</a><a href="#/admin">لوحة الإدارة</a></div></div></footer>
+<footer><div class="fwrap"><div><h4>منزلية حور العين</h4><p style="font-size:14px">مواد وأدوات منزلية — دفع عند الاستلام أو بالتحويل.</p></div><div><a href="#/search">المنتجات</a><a href="#/orders">طلباتي</a><a href="#/support">الدعم</a></div></div></footer>
 <nav class="bottom-nav" id="bottomNav"></nav>
 <div id="cmpBar"></div><div id="printArea" aria-hidden="true"></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"><span></span></div>
 <script type="module">
-import { CATEGORIES, SEED_PRODUCTS, Cart, esc, cleanText, validateCheckout, validateProduct,
-  normalizeProduct, normalizeCoupon, validateCoupon, filterProducts, totalsFor, deliveryFor,
-  buildOrder, deriveStates, transitionError, canCustomerCancel, canCustomerReturn,
+import { CATEGORIES, SEED_PRODUCTS, Cart, esc, cleanText, validateCheckout, normalizeProduct, normalizeCoupon, validateCoupon, filterProducts, totalsFor, deliveryFor,
+  buildOrder, deriveStates, canCustomerCancel, canCustomerReturn,
   makeOrderRef, makeIdempotencyKey, IdempotencyGuard, ORDER_STATUS, statusLabel,
   deliveryCode, productStock, variantPrice, variantStock, variantKey, priceLabel,
-  stockLabel, fmtMoney, catName, ROLES, resolveRole, canDo, buildReports, applyStockDelta,
-  firstAvailableVariant, lowStockList, ordersCsv, reportsCsv, validateReview, normalizeReview,
-  reviewSummary, eligibleReviewOrder, auditEntry, appendAudit, validateAddress, addressKey,
-  effectivePrice, discountPct, validateQuestion, normalizeQa, compareRows, searchSuggestions,
-  deliveryCities, filterAdminOrders, duplicateProduct, buildInvoiceText,
+  fmtMoney, catName, firstAvailableVariant, validateReview, normalizeReview,
+  reviewSummary, eligibleReviewOrder, validateAddress, addressKey,
+  discountPct, validateQuestion, normalizeQa, compareRows, searchSuggestions,
+  deliveryCities, buildInvoiceText,
   normalizeDigits, parseAmount, normalizePhone, validLibyanPhone, checkoutSignature,
-  checkoutChanges, needsPriceConfirmation, validatePriceConfirmation,
-  priceConfirmationMessage, parsePriceConfirmationMessage, priceResponseMessage,
-  parsePriceResponseMessage, normalizePickup, parseSettingsRows, customerHistory,
-  buildSettingsExport, validateSettingsImport, productImages, catalogReadiness,
-  filterAdminProducts, validateSupport }
+  checkoutChanges, parsePriceConfirmationMessage, priceResponseMessage,
+  parsePriceResponseMessage, normalizePickup, parseSettingsRows, productImages, validateSupport }
   from './core.js';
 
 const SB = 'https://xodyghjchhkhiqevtpad.supabase.co';
 const SB_KEY = 'sb_publishable_T8Colqtg7zE2EnUhNlXslA_ttTRkG-Z';
 const STORE = 'منزلية حور العين';
+// true داخل تطبيق الأدمن المستقل فقط — build.py يقلبها عند توليد التطبيق
+const ADMIN_APP = false;
 // حسابات التحويل الخمسة نفسها في مجمع حور العين (مصدر واحد، تحقق آيبان عند البناء)
 const BANKS = [
  {
@@ -394,14 +386,13 @@ const store = {
 const objArr = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
 const strArr = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : []);
 let products = SEED_PRODUCTS.map(normalizeProduct);
-let delivery = {}, coupons = [], policies = {}, admins = [], generalEta = '';
+let delivery = {}, coupons = [], policies = {}, generalEta = '';
 let pickup = { enabled: false, place: '', hours: '' };
 let reviews = [], reviewModeration = { approvedIds: [], rejectedIds: [] };
 let qaList = [], qaModeration = { approvedIds: [], rejectedIds: [] };
 let compareIds = strArr(store.get('compare', []));
 let installPrompt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
-let auditLog = [], lowStockThreshold = 5;
 let settingsLoaded = false, settingsFromCache = false, settingsCacheAt = '';
 const cart = new Cart(objArr(store.get('cart', []))
   .filter(i => typeof i.key === 'string' && typeof i.id === 'string'
@@ -416,7 +407,7 @@ let customer = { name: '', phone: '', city: '', address: '', bank: '',
 let notifications = objArr(store.get('notifications', []));
 let couponState = store.get('coupon', null); // {code} يُعاد التحقق منه دائماً
 let SESSION = null;
-try { SESSION = JSON.parse(sessionStorage.getItem('mv2_session') || 'null'); } catch {}
+try { SESSION = JSON.parse((ADMIN_APP ? localStorage : sessionStorage).getItem('mv2_session') || 'null'); } catch {}
 const guard = new IdempotencyGuard(store.get('idem', {}));
 let attempts = [];
 const $ = s => document.querySelector(s);
@@ -426,7 +417,11 @@ function fmtDate(iso) { if (!iso) return ''; const d = new Date(iso); if (isNaN(
 let toastTimer = null;
 function toast(msg) { const t = $('#toast'); t.querySelector('span').textContent = msg; t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3400); }
-async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('نُسخ ✓'); } catch { toast(t); } }
+async function copyText(t) {
+  if (ADMIN_APP && window.Native?.copyText) {
+    try { if (Native.copyText(t)) { toast('نُسخ ✓'); return; } } catch {}
+  }
+  try { await navigator.clipboard.writeText(t); toast('نُسخ ✓'); } catch { toast(t); } }
 // نافذة المتجر نفسه بدل نوافذ المتصفح الأصلية (تأكيد/سبب)
 function askModal({ title, body = '', input = false, okText = 'تأكيد', danger = false }) {
   return new Promise(resolve => {
@@ -460,6 +455,7 @@ function notify(title, body, ref) {
   notifications = [{ id: Date.now() + Math.random(), title, body, ref: ref || '',
     at: new Date().toISOString(), read: false }, ...notifications].slice(0, 100);
   store.set('notifications', notifications); updateBadges();
+  if (ADMIN_APP && window.Native?.notify) { try { Native.notify(title, body); } catch {} return; }
   // إشعار متصفح واحد فقط والموقع في الخلفية — لا تكرار
   try { if (window.Notification && Notification.permission === 'granted'
       && document.visibilityState !== 'visible' && navigator.serviceWorker)
@@ -584,7 +580,6 @@ function applySettings(data, fromCache) {
   generalEta = (v2 && v2.eta) || (v1 && v1.eta) || '';
   coupons = ((v2 && v2.coupons) || []).map(normalizeCoupon).filter(Boolean);
   policies = (v2 && v2.policies && typeof v2.policies === 'object') ? v2.policies : {};
-  admins = (v2 && Array.isArray(v2.admins)) ? v2.admins : [];
   pickup = normalizePickup(v2?.pickup);
   reviews = ((v2 && Array.isArray(v2.reviews)) ? v2.reviews : []).map(normalizeReview).filter(Boolean);
   reviewModeration = { approvedIds: Array.isArray(v2?.reviewModeration?.approvedIds)
@@ -596,9 +591,6 @@ function applySettings(data, fromCache) {
       ? v2.qaModeration.approvedIds : [],
     rejectedIds: Array.isArray(v2?.qaModeration?.rejectedIds)
       ? v2.qaModeration.rejectedIds : [] };
-  auditLog = (v2 && Array.isArray(v2.auditLog)) ? v2.auditLog : [];
-  lowStockThreshold = parseAmount(v2?.lowStockThreshold) !== null
-    ? Math.max(0, Math.min(1000, Math.floor(parseAmount(v2.lowStockThreshold)))) : 5;
   settingsLoaded = true; settingsFromCache = !!fromCache;
   if (!fromCache) settingsCacheAt = '';
   // مزامنة أسعار/مخزون السلة مع الكتالوج الحالي — منتج حُذف/أُخفي يخرج من السلة،
@@ -638,8 +630,9 @@ function applySettings(data, fromCache) {
 
 // ---------- حسابات الزبائن (Supabase Auth على المشروع الحي نفسه) ----------
 function saveSession() {
-  try { SESSION ? sessionStorage.setItem('mv2_session', JSON.stringify(SESSION))
-    : sessionStorage.removeItem('mv2_session'); } catch {}
+  const st = ADMIN_APP ? localStorage : sessionStorage;
+  try { SESSION ? st.setItem('mv2_session', JSON.stringify(SESSION))
+    : st.removeItem('mv2_session'); } catch {}
 }
 async function authFetch(path, body, method = 'POST') {
   const r = await fetch(SB + '/auth/v1/' + path, { method,
@@ -680,7 +673,6 @@ async function sbAuth(path, opts = {}) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return j;
 }
-const myRole = () => SESSION ? resolveRole(SESSION.email, admins) : null;
 // عزل الحسابات: بيانات زبون محلية لا تورث بين حسابين على نفس الجهاز
 function clearCustomerLocal() {
   customer = { name: '', phone: '', city: '', address: '', bank: '' };
@@ -691,23 +683,18 @@ function clearCustomerLocal() {
   sessionStorage.removeItem('mv2_last_order');
   updateBadges();
 }
-function resetAdminState() {
-  A.orders = []; A.proofs = []; A.requests = []; A.messages = []; A.couriers = [];
-  A.assignments = []; A.pendingReviews = []; A.pendingQuestions = []; A.support = []; A.pq = ''; A.pfilter = '';
-  A.chatOpen = new Set(); A.oq = ''; A.ostatus = ''; A.loaded = false; A.canRead = false;
-}
 async function doLogout() {
   try { await authFetch('logout', {}); } catch {}
   SESSION = null; saveSession();
   store.remove('accountEmail');
-  clearCustomerLocal(); resetAdminState();
+  clearCustomerLocal();
   toast('سُجّل خروجك'); route();
 }
 // دخول بحساب مختلف عن آخر حساب على الجهاز (بلا خروج سابق) يمسح بيانات الحساب السابق
 function noteAccount(email) {
   const prev = store.get('accountEmail', '');
   const cur = String(email || '').trim().toLowerCase();
-  if (prev && cur && prev !== cur) { clearCustomerLocal(); resetAdminState(); }
+  if (prev && cur && prev !== cur) { clearCustomerLocal(); }
   if (cur) store.set('accountEmail', cur);
 }
 // رابط استعادة كلمة المرور يعود إلى المتجر: #access_token=...&type=recovery
@@ -2080,13 +2067,12 @@ function vAccount() {
     <button id="acReset" style="color:var(--clay);font-weight:700">نسيت كلمة المرور؟</button></p>
   </div></div>
   <div style="margin-top:16px">${addressesHTML()}</div>`;
-  return `<h1 class="page">حسابي</h1><p class="sub">مرحباً ${esc(SESSION.meta?.name || '')} · <span dir="ltr">${esc(SESSION.email)}</span>${myRole() ? ' · ' + esc(ROLES[myRole()].label) : ''}</p>
+  return `<h1 class="page">حسابي</h1><p class="sub">مرحباً ${esc(SESSION.meta?.name || '')} · <span dir="ltr">${esc(SESSION.email)}</span></p>
   <div class="layout2"><div>
    <div class="menu-list" style="margin-bottom:16px">
     <a href="#/orders"><span>طلباتي وتتبعها (${myOrders.length})</span><span>←</span></a>
     <a href="#/favorites"><span>المفضلة (${favs.length})</span><span>←</span></a>
     <a href="#/notifications"><span>الإشعارات</span><span>←</span></a>
-    ${myRole() ? '<a href="#/admin"><span>لوحة الإدارة</span><span>←</span></a>' : ''}
     <a href="#/support"><span>الدعم والمساعدة</span><span>←</span></a>
     <a href="#/delivery"><span>رسوم التوصيل لمدينتك</span><span>←</span></a>
     <a href="#/compare"><span>مقارنة المنتجات (${compareIds.length})</span><span>←</span></a>
@@ -2183,7 +2169,7 @@ function vNotifications() {
    <p class="note">الإشعارات تصلك داخل الموقع وعند فتحه. إشعار فوري والموقع مغلق تماماً غير متاح حالياً — لن ندّعيه.</p>
   </div>`;
 }
-// سياسات افتراضية محافظة بلا وعود مخترعة — يحررها المالك من لوحة الإدارة
+// سياسات افتراضية محافظة بلا وعود مخترعة — يحررها المالك من تطبيق الأدمن
 const DEFAULT_POLICIES = {
   delivery: 'رسوم التوصيل ومدته تظهران حسب مدينتك قبل تأكيد الطلب، أو يُؤكدان معك عند الطلب إن لم تكن مدينتك مسعّرة بعد. سنتواصل معك على رقم هاتفك قبل التوصيل.',
   payment: 'الدفع عند الاستلام نقداً، أو تحويل بنكي إلى أحد حسابات المجمع الخمسة. في التحويل يُجهَّز الطلب بعد تأكيد وصول المبلغ فعلياً في حساب المجمع؛ صورة الواصل وحدها لا تثبت الدفع.',
@@ -2214,7 +2200,7 @@ function vSupport() {
     <a class="btn block" href="#/orders" style="margin-top:12px">طلباتي ومحادثاتها</a>
    </div>
    <div class="panel" style="margin-bottom:16px"><h2>أرسل رسالة للمجمع</h2>
-    <p style="color:var(--muted);font-size:14px">سؤال عام بلا طلب؟ اكتبه هنا ويصل لوحة المجمع، ونرد عليك على هاتفك.</p>
+    <p style="color:var(--muted);font-size:14px">سؤال عام بلا طلب؟ اكتبه هنا ويصل المجمع، ونرد عليك على هاتفك.</p>
     <div class="field" style="margin-top:12px"><label for="supName">اسمك</label>
      <input id="supName" maxlength="60" autocomplete="name" value="${esc(customer.name)}"></div>
     <div class="field"><label for="supPhone">رقم هاتفك</label>
@@ -2252,1245 +2238,14 @@ function bindSupport() {
   };
 }
 
-// ---------- لوحة الإدارة بصلاحيات ----------
-const A = { orders: [], proofs: [], requests: [], messages: [], couriers: [],
-  assignments: [], pendingReviews: [], pendingQuestions: [], support: [], tab: 'orders', chatOpen: new Set(), oq: '', ostatus: '', pq: '', pfilter: '',
-  loaded: false, canRead: false, err: '' };
-// سجل عمليات: يُلحق بكل حفظ إعدادات، أو يُحفظ وحده بعد عمليات الطلبات/المندوبين
-function withAudit(partial, action, detail) {
-  auditLog = appendAudit(auditLog,
-    auditEntry(SESSION?.email, effectiveRole(), action, detail));
-  return { ...partial, auditLog };
-}
-async function persistAudit(action, detail) {
-  try { await saveSettings(withAudit({}, action, detail)); } catch {}
-}
-function effectiveRole() {
-  return myRole() || (SESSION && !admins.length && A.canRead ? 'owner' : null);
-}
-async function loadAdminData() {
-  const [orders, inquiries, messages] = await Promise.all([
-    sbAuth('hoor_orders?select=id,ref,status,payload,created_at,updated_at&order=created_at.desc&limit=500'),
-    sbAuth('hoor_inquiries?select=id,ref,status,payload,created_at&order=created_at.desc&limit=500').catch(() => []),
-    sbAuth('hoor_messages?select=*&order=created_at.asc&limit=5000').catch(() => []),
-  ]);
-  A.canRead = Array.isArray(orders);
-  A.orders = (orders || []).filter(x => x.payload && x.payload.store === STORE);
-  const refs = new Set(A.orders.map(x => x.ref));
-  A.proofs = (inquiries || []).filter(x => x.payload?.type === 'proof' &&
-    (x.payload.store === STORE || refs.has(x.payload.orderRef)));
-  A.requests = (inquiries || []).filter(x => x.payload?.store === STORE &&
-    ['cancel_request', 'return_request', 'price_confirmation_response'].includes(x.payload.type));
-  A.pendingReviews = (inquiries || []).filter(x => x.payload?.type === 'review'
-    && x.payload?.store === STORE
-    && !reviewModeration.approvedIds.includes(x.ref)
-    && !reviewModeration.rejectedIds.includes(x.ref)
-    && !reviews.some(r => r.id === x.ref));
-  A.pendingQuestions = (inquiries || []).filter(x => x.payload?.type === 'product_question'
-    && x.payload?.store === STORE
-    && !qaModeration.approvedIds.includes(x.ref)
-    && !qaModeration.rejectedIds.includes(x.ref)
-    && !qaList.some(q => q.id === x.ref));
-  A.support = (inquiries || []).filter(x => x.payload?.type === 'support'
-    && x.payload?.store === STORE);
-  A.messages = (messages || []).filter(m => refs.has(m.ref));
-  A.loaded = true;
-  try {
-    const [cs, as] = await Promise.all([
-      sbAuth('hoor_couriers?select=id,name,phone,active,permissions,created_at&order=created_at.asc'),
-      sbAuth('hoor_courier_assignments?select=*&order=assigned_at.desc&limit=1000')]);
-    A.couriers = Array.isArray(cs) ? cs : []; A.assignments = Array.isArray(as) ? as : [];
-  } catch { A.couriers = []; A.assignments = []; }
-}
-function withHistory(o, status, note) {
-  const payload = { ...(o.payload || {}) };
-  const hist = Array.isArray(payload.history) ? payload.history : [];
-  const once = ['new', 'awaiting_transfer', 'transferred', 'confirmed', 'delivered', 'refunded'];
-  if (!(once.includes(status) && hist.some(x => x.status === status)))
-    payload.history = [...hist, { status, at: new Date().toISOString(), note: note || '' }];
-  payload.mv2 = deriveStates(status, payload);
-  return payload;
-}
-function autoMsgBody(o, st) {
-  const bank = o.payload?.bank || '';
-  const M = {
-    new: 'أهلاً بك ✓ طلبك مسجل عندنا، وسنتابعه معك هنا خطوة بخطوة.',
-    awaiting_transfer: 'قبلنا طلبك ✓ ' + (bank ? 'حوّل المبلغ إلى ' + bank + ' ثم اضغط «إرسال الواصل» وأرفق صورة الواصل.' : 'بعد التحويل اضغط «إرسال الواصل» وأرفق صورة الواصل.'),
-    transferred: 'شكراً لك ✓ تأكدنا من دخول مبلغ طلبك في حسابنا، وسنجهّزه ونخبرك هنا.',
-    confirmed: o.payload?.paymentMethod === 'cod'
-      ? 'طلبك قيد التجهيز الآن، والدفع عند الاستلام. سنخبرك هنا عند خروجه للتوصيل.'
-      : 'طلبك قيد التجهيز الآن، وسنخبرك هنا عند التسليم.',
-    out_of_stock: 'عذراً، نفدت قطعة من طلبك. راسلنا هنا لنتفق على بديل أو انتظار التوفر أو إرجاع المبلغ.',
-    phone_no_answer: 'حاولنا الاتصال بك ولم نصل إليك — راسلنا هنا.',
-    delivered: `تم تسليم طلبك ✓ شكراً لثقتك بـ${STORE}، مرحباً بك دائماً.`,
-    refunded: 'رُدّ مبلغ طلبك كاملاً بنفس التحويل. عذراً، ومرحباً بك في أي وقت.',
-    cancelled: deriveStates(o.status, o.payload).paid
-      ? 'أُلغي طلبك. مبلغك المؤكد عندنا حقك محفوظ، وسنردّه بنفس التحويل ونؤكد لك هنا.'
-      : 'أُلغي طلبك. مرحباً بك في أي وقت.' };
-  return M[st] || '';
-}
-async function postOwnerMessage(ref, body) {
-  const rows = await sbAuth('hoor_messages', { method: 'POST',
-    body: { thread_type: 'order', ref, sender: 'owner', body } });
-  if (!Array.isArray(rows) || !rows.length) throw new Error('not-admin');
-  A.messages.push(rows[0]); return rows[0];
-}
-async function sendAutoMsg(o, st, customBody) {
-  const body = customBody || autoMsgBody(o, st); if (!body) return true;
-  const exists = A.messages.some(m => m.thread_type === 'order' && m.ref === o.ref &&
-    m.sender === 'owner' && (m.body === body || String(m.body || '').slice(0, 18) === body.slice(0, 18)));
-  if (exists) return true;
-  try { await postOwnerMessage(o.ref, body); return true; } catch { return false; }
-}
-async function patchOrder(o, payload, status) {
-  const q = 'hoor_orders?id=eq.' + encodeURIComponent(o.id) +
-    (o.updated_at ? '&updated_at=eq.' + encodeURIComponent(o.updated_at) : '');
-  const rows = await sbAuth(q, { method: 'PATCH', body: { payload, status: status || o.status } });
-  if (!Array.isArray(rows) || !rows.length) throw new Error('conflict');
-  return rows[0];
-}
-async function changeOrderStatus(o, st, customBody, note) {
-  const err = transitionError(o, st);
-  if (err === 'same') { await sendAutoMsg(o, st, customBody); return true; }
-  if (err) { toast(err); return false; }
-  try {
-    // خصم المخزون خادمياً (إعدادات المتجر) عند القبول، وإرجاعه عند الإلغاء/الرفض/النفاد — مرة واحدة لكل طلب
-    const ACCEPT = ['awaiting_transfer', 'transferred', 'confirmed', 'delivered'];
-    const RELEASE = ['cancelled', 'refunded', 'out_of_stock'];
-    let stockSign = 0;
-    if (ACCEPT.includes(st) && !o.payload?.stockDeducted) stockSign = -1;
-    if (RELEASE.includes(st) && o.payload?.stockDeducted) stockSign = 1;
-    let prevProducts = null, stockChanged = false, stockApplied = null;
-    if (stockSign) {
-      // أحدث كتالوج قبل الخصم حتى لا نكتب فوق تعديل جهاز آخر — وإن تعذّر جلبه لا نخصم من كتالوج قديم
-      if (!await loadSettings()) {
-        toast('تعذّر جلب أحدث المخزون — لم تتغيّر حالة الطلب، حاول مرة أخرى');
-        return false;
-      }
-      let deltaItems = o.payload?.items || [];
-      if (stockSign > 0) {
-        // الإرجاع بمقدار ما خُصم فعلاً لهذا الطلب فقط — بلا سجل خصم لا اختراع مخزون
-        const applied = Array.isArray(o.payload?.stockApplied) ? o.payload.stockApplied : [];
-        deltaItems = deltaItems.map(i => {
-          const a = applied.find(x => x.id === i.id
-            && (x.sku || '') === (i.sku || '')
-            && (x.color || '') === (i.color || '') && (x.size || '') === (i.size || ''));
-          return { ...i, stockApplied: a ? a.qty : 0 };
-        });
-      }
-      const res = applyStockDelta(products, deltaItems, stockSign);
-      stockApplied = res.applied;
-      if (res.changed) { prevProducts = products; products = res.products; stockChanged = true;
-        await saveSettings({ products }); }
-      if (res.missing.length)
-        toast('تنبيه مخزون: لم يُوجد في الكتالوج: ' + res.missing.join('، '));
-    }
-    const payload = withHistory(o, st, note || '');
-    // العلم والمقدار الفعلي فقط إن خُصم/أُرجع فعلياً — وإلا إرجاع لاحق يخترع مخزوناً لم يُخصم
-    if (stockSign < 0) {
-      payload.stockApplied = stockApplied || [];
-      payload.stockDeducted = (stockApplied || []).length > 0;
-    } else if (stockSign > 0) {
-      const prior = Array.isArray(o.payload?.stockApplied) ? o.payload.stockApplied : [];
-      const returned = stockApplied || [];
-      const remaining = prior.map(a => {
-        const r = returned.find(x => x.id === a.id && (x.sku || '') === (a.sku || '')
-          && (x.color || '') === (a.color || '') && (x.size || '') === (a.size || ''));
-        return { ...a, qty: Math.max(0, a.qty - (r ? r.qty : 0)) };
-      }).filter(a => a.qty > 0);
-      payload.stockApplied = remaining;
-      payload.stockDeducted = remaining.length > 0;
-    }
-    let row;
-    try { row = await patchOrder(o, payload, st); }
-    catch (e) { if (prevProducts) { products = prevProducts;
-      await saveSettings({ products }).catch(() => {}); } throw e; }
-    const i = A.orders.findIndex(x => x.id === o.id); if (i >= 0) A.orders[i] = row;
-    await persistAudit('تغيير حالة طلب', o.ref + ' ← ' + statusLabel(st));
-    const okMsg = await sendAutoMsg(row, st, customBody);
-    toast(okMsg ? 'تم: ' + statusLabel(st) + ' ✓'
-      : 'تغيّرت الحالة، لكن رسالة الزبون لم تصل — أعد الضغط على نفس الحالة لإرسالها');
-    return true;
-  } catch (e) {
-    toast(e.message === 'conflict'
-      ? 'تغيّر الطلب من جهاز آخر — حدّث القائمة ثم أعد المحاولة'
-      : 'تعذّر تغيير الحالة — تأكد من النت وصلاحيتك');
-    await loadAdminData().catch(() => {}); route();
-    return false;
-  }
-}
-function adminPriceConfirmHTML(o, role, msgs) {
-  const p = o.payload || {}, pc = p.priceConfirmation;
-  if (!canDo(role, 'status')) return '';
-  if (pc?.status === 'approved')
-    return `<div class="bank-card"><b>السعر المؤكد معتمد من الزبون ✓</b> — المجموع ${money(pc.grand)}</div>`;
-  const response = pc ? [...msgs].reverse()
-    .map(m => parsePriceResponseMessage(m.body)).find(r => r && r.at === pc.at) : null;
-  const need = needsPriceConfirmation(p);
-  if (!need && !pc) return '';
-  const prices = pc?.items?.map(i => i.price) || [];
-  return `<div class="bank-card" style="border:2px solid var(--clay)">
-   <b>تأكيد سعر منظّم</b>
-   ${pc?.status === 'pending' && !response
-     ? `<div style="font-size:13.5px;margin:6px 0">أُرسل للزبون مجموع مؤكد <b>${money(pc.grand)}</b> — بانتظار موافقته، لا تجهيز قبلها. يمكنك إرسال سعر معدّل:</div>`
-     : pc?.status === 'rejected' || (response && !response.approved)
-     ? `<div class="alert" style="margin:6px 0">رفض الزبون السعر المؤكد ${money(pc.grand)} — أرسل سعراً جديداً أو ألغِ الطلب.</div>`
-     : `<div style="font-size:13.5px;margin:6px 0">سعر هذا الطلب غير مؤكد — اكتب السعر المؤكد لكل منتج ورسم التوصيل، وسيصل للزبون ليوافق أو يرفض قبل أي تجهيز.</div>`}
-   ${response?.approved
-     ? `<div class="okmsg">وافق الزبون على السعر المؤكد ${money(pc.grand)} ✓</div>
-        <button class="btn green block" data-opcfix="${esc(o.id)}" type="button" style="margin:8px 0">تثبيت موافقة الزبون والسعر في الطلب</button>`
-     : ''}
-   ${(p.items || []).map((i, n) => `<div class="field" style="margin:8px 0">
-     <label>سعر «${esc(i.name)}${i.color ? ' — ' + esc(i.color) : ''}${i.size ? ' (' + esc(i.size) + ')' : ''}» × ${i.qty} (د.ل للقطعة)</label>
-     <input data-opcprice="${esc(o.id)}:${n}" inputmode="decimal"
-       value="${prices[n] ?? i.price ?? ''}" placeholder="السعر المؤكد"></div>`).join('')}
-   <div class="field" style="margin:8px 0"><label>${p.fulfillment === 'pickup'
-     ? 'رسم الاستلام من المجمع (صفر)' : 'رسم التوصيل المؤكد (د.ل)'}</label>
-    <input data-opcfee="${esc(o.id)}" inputmode="decimal"
-      value="${pc?.fee ?? p.pricing?.fee ?? (p.fulfillment === 'pickup' ? 0 : '')}"
-      placeholder="رسم التوصيل المؤكد"></div>
-   <button class="btn block" data-opcsend="${esc(o.id)}" type="button">إرسال تأكيد السعر للزبون</button>
-  </div>`;
-}
-function adminOrderHTML(o, role) {
-  const p = o.payload || {}, c = p.customer || {}, pr = p.pricing || {};
-  const st = deriveStates(o.status, p);
-  const proofs = A.proofs.filter(x => x.payload.orderRef === o.ref);
-  const reqs = A.requests.filter(x => x.payload.orderRef === o.ref);
-  const msgs = A.messages.filter(m => m.thread_type === 'order' && m.ref === o.ref);
-  const assign = A.assignments.find(a => a.order_ref === o.ref);
-  const courier = assign ? A.couriers.find(x => x.id === assign.courier_id) : null;
-  const NEXT = p.paymentMethod === 'cod'
-    ? { new: ['confirmed', '✓ قبول وبدء التجهيز (عند الاستلام)'], confirmed: ['delivered', '✓ تم التسليم'] }[o.status]
-    : { new: ['awaiting_transfer', '✓ قبول الطلب'], awaiting_transfer: ['transferred', '✓ تم تأكيد دخول المبلغ'],
-        transferred: ['confirmed', 'بدء التجهيز'], confirmed: ['delivered', '✓ تم التسليم'] }[o.status];
-  const canStatus = canDo(role, 'status');
-  return `<div class="order-card">
-   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-    <b dir="ltr">${esc(o.ref)}</b><span style="color:var(--muted);font-size:13px">${esc(fmtDate(o.created_at))}</span></div>
-   <div style="color:var(--muted);font-size:14px">${esc(c.name || '')} — <span dir="ltr">${esc(c.phone || '')}</span>${p.fulfillment === 'pickup' ? ' — استلام من المجمع' : ' — ' + esc(c.city || '')}
-    ${c.secondContact ? '<br>هاتف بديل: <span dir="ltr">' + esc(c.secondContact) + '</span>' : ''}
-    ${p.fulfillment === 'pickup' && p.pickup?.place ? '<br>مكان الاستلام: ' + esc(p.pickup.place) + (p.pickup.hours ? ' — ' + esc(p.pickup.hours) : '') : ''}
-    ${c.address ? '<br>' + esc(c.address) : ''}${c.notes ? '<br>ملاحظة: ' + esc(c.notes) : ''}
-    ${c.preferredTime ? '<br>الوقت المفضّل: ' + esc(c.preferredTime) : ''}
-    ${c.geo ? `<br><a href="https://www.google.com/maps?q=${c.geo.lat},${c.geo.lng}" target="_blank" rel="noopener" style="color:var(--clay);font-weight:700">📍 موقع الزبون GPS على الخريطة</a>` : ''}
-    ${c.email ? '<br>حساب الزبون: <span dir="ltr">' + esc(c.email) + '</span>' : ''}</div>
-   ${(() => { const h = customerHistory(A.orders, c.phone, o.ref);
-     return h.count ? `<div class="bank-card"><b>سجل الزبون (نفس الهاتف):</b>
-       ${h.count} طلب سابق — سُلّم ${h.delivered}، أُلغي ${h.cancelled}، أُرجع ${h.refunded}
-       ${h.paidSum ? ' — محصّل مؤكد سابق ' + money(h.paidSum) : ''}
-       ${h.lastRef ? `<br>آخر طلب: <span dir="ltr">${esc(h.lastRef)}</span> (${esc(statusLabel(h.lastStatus))}) ${esc(fmtDate(h.lastAt))}` : ''}
-       ${h.items.length ? '<br>طلب من قبل: ' + h.items.map(i => esc(i.name) + ' × ' + i.qty).join('، ') : ''}
-      </div>` : '<div style="font-size:13px;color:var(--muted)">زبون جديد — لا طلبات سابقة بنفس الهاتف.</div>'; })()}
-   ${(p.items || []).map(i => `<div class="line-item" style="padding:8px 0"><div class="grow">
-     ${esc(i.name)}${i.color ? ' — ' + esc(i.color) : ''}${i.size ? ' (' + esc(i.size) + ')' : ''}${i.sku ? ` <span dir="ltr">[${esc(i.sku)}]</span>` : ''} × ${i.qty}</div>
-     <b>${i.price !== null && i.price !== undefined ? money(i.price * i.qty) : 'السعر يُؤكد عند الطلب'}</b></div>`).join('')}
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
-    <span class="pill">التنفيذ: ${esc(st.fulfillment)}</span>
-    <span class="pill pay">الدفع: ${esc(st.payment)}</span>
-    <span class="pill ship">الشحنة: ${esc(st.shipment)}</span></div>
-   <p style="font-size:14px">المنتجات: ${pr.allPriced && pr.itemsTotal != null ? money(pr.itemsTotal) : 'يُؤكد عند الطلب'}
-    ${pr.discount ? ` — خصم كوبون ${esc(p.coupon?.code || '')}: −${money(pr.discount)}` : ''}
-    — التوصيل: ${pr.fee != null ? money(pr.fee) : 'يُؤكد عند الطلب'}
-    ${pr.grand != null ? ' — <b>المجموع: ' + money(pr.grand) + '</b>' : ''}
-    <br>${p.paymentMethod === 'cod' ? 'الدفع عند الاستلام' : 'مصرف التحويل: ' + esc(p.bank || '—')}
-    ${c.phone ? `<br>رمز استلام الزبون: <b dir="ltr" style="font-size:19px">${deliveryCode(o.ref, c.phone)}</b>` : ''}</p>
-   ${reqs.map(x => `<div class="alert"><b>${x.payload.type === 'cancel_request' ? 'طلب إلغاء من الزبون'
-     : x.payload.type === 'price_confirmation_response'
-       ? (x.payload.approved ? 'وافق الزبون على السعر المؤكد ✓' : 'رفض الزبون السعر المؤكد')
-       : 'طلب إرجاع/استبدال من الزبون'}</b>
-     — ${esc(x.payload.reason || '')} <small>(${esc(fmtDate(x.created_at))})</small></div>`).join('')}
-   ${proofs.map(x => { const q = x.payload; return `<div class="bank-card">
-     <b>واصل تحويل</b> — ${esc(q.bank || '')}${q.amount ? ' — ' + money(q.amount) : ''} — من ${esc(q.sender || q.name || '')}
-     ${q.transferDate ? ' — ' + esc(q.transferDate) : ''}${q.txn ? ' — عملية ' + esc(q.txn) : ''}
-     ${q.receiptImage && /^data:image\//.test(q.receiptImage) ? `<img class="proofimg" src="${esc(q.receiptImage)}" alt="واصل التحويل">` : ''}
-     <div style="font-size:13px;color:var(--muted)">صورة الواصل وحدها لا تثبت الدفع — لا تجهيز قبل رؤية المبلغ في حسابك.</div></div>`; }).join('')}
-   ${adminPriceConfirmHTML(o, role, msgs)}
-   ${canStatus ? `<div class="bank-card"><b>ملاحظة داخلية (لا تصل للزبون)</b>
-     <textarea id="onote-${esc(o.id)}" rows="2" maxlength="500" placeholder="ملاحظة للفريق عن هذا الطلب/الزبون"
-       style="width:100%;margin-top:8px;border:1.5px solid var(--line);border-radius:6px;padding:10px;background:#fff">${esc(p.internalNote || '')}</textarea>
-     <button class="btn ghost" data-onotesave="${esc(o.id)}" type="button" style="margin-top:8px">حفظ الملاحظة الداخلية</button></div>` : ''}
-   ${canStatus && NEXT && !transitionError(o, NEXT[0])
-     ? `<button class="btn green block" data-ost="${NEXT[0]}" data-oid="${esc(o.id)}" style="margin:10px 0">${NEXT[1]}</button>` : ''}
-   ${canStatus && ['new', 'awaiting_transfer'].includes(o.status) && !st.paid
-     ? `<button class="btn red block" data-oreject="${esc(o.id)}">✕ رفض الطلب</button>` : ''}
-   ${canStatus ? `<div class="filters">${Object.keys(ORDER_STATUS).filter(s => s !== 'pending_send')
-     .map(s => `<button class="chip ${o.status === s ? 'on' : ''}" data-ost="${s}" data-oid="${esc(o.id)}"
-       ${transitionError(o, s) && o.status !== s ? 'disabled style="opacity:.45"' : ''}>${esc(ORDER_STATUS[s])}</button>`).join('')}</div>` : ''}
-   ${canStatus && o.status === 'confirmed' ? `<div style="display:flex;gap:8px;margin:10px 0">
-     <input id="code-${esc(o.id)}" inputmode="numeric" maxlength="4" placeholder="رمز الاستلام من الزبون"
-       style="flex:1;border:1.5px solid var(--line);border-radius:6px;padding:11px;background:var(--bg)">
-     <button class="btn green" data-ocode="${esc(o.id)}">تأكيد التسليم بالرمز</button></div>` : ''}
-   ${canDo(role, 'couriers') && p.fulfillment !== 'pickup' && !['cancelled', 'refunded', 'delivered'].includes(o.status) ? `<div class="bank-card">
-     <b>المندوب</b>${courier ? ' — ' + esc(courier.name) + ' (' + esc(assign.stage) + ')' : ''}
-     ${A.couriers.filter(x => x.active).length
-       ? `<div style="display:flex;gap:8px;margin-top:8px"><select id="assign-${esc(o.id)}" style="flex:1;border:1.5px solid var(--line);border-radius:6px;padding:11px;background:#fff">
-          ${A.couriers.filter(x => x.active).map(x => `<option value="${esc(x.id)}" ${courier && courier.id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
-          <button class="btn ghost" data-oassign="${esc(o.id)}">${courier ? 'إعادة تعيين' : 'تعيين للمندوب'}</button></div>`
-       : '<div style="font-size:13px;color:var(--muted)">لا مندوبين مفعّلين — أضف مندوباً من تبويب «المندوبون».</div>'}
-    </div>` : ''}
-   <button class="chip" data-ochat="${esc(o.id)}">محادثة الزبون (${msgs.length})</button>
-   <button class="chip" data-oinvoice="${esc(o.id)}" type="button">فاتورة (طباعة)</button>
-   ${A.chatOpen.has(o.id) ? `<div class="chatbox">${msgs.length ? msgs.map(m =>
-     `<div class="msg ${m.sender === 'owner' ? 'me' : 'them'}">${esc(m.body)}<small>${m.sender === 'owner' ? 'أنت' : 'الزبون'} · ${esc(fmtDate(m.created_at))}</small></div>`).join('')
-     : '<p style="color:var(--muted)">لا رسائل بعد.</p>'}</div>
-    ${canDo(role, 'chat') ? `<div class="chatrow"><textarea id="oreply-${esc(o.id)}" rows="2" maxlength="2000" placeholder="اكتب ردك للزبون…"></textarea>
-    <button class="btn" data-oreply="${esc(o.id)}">إرسال</button></div>` : ''}` : ''}
-   ${(p.history || []).length ? `<div style="font-size:13px;color:var(--muted);margin-top:10px">${p.history.map(h =>
-     `${esc(statusLabel(h.status))} — ${esc(fmtDate(h.at))}${h.note ? ' — ' + esc(h.note) : ''}`).join('<br>')}</div>` : ''}
-  </div>`;
-}
-function adminReportsHTML() {
-  const r = buildReports(A.orders, products, new Date(), lowStockThreshold);
-  const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
-  return `<div class="stats">
-   ${stat(r.total, 'طلب واصل')}${stat(r.today, 'طلب اليوم')}${stat(r.last7, 'طلب آخر 7 أيام')}
-   ${stat(r.last30, 'طلب آخر 30 يوماً')}${stat(money(r.paidSum), 'مبالغ مؤكد دخولها (' + r.paidCount + ' طلب مسعّر)')}
-   ${stat(money(r.todayPaid), 'محصّل اليوم المؤكد')}${stat(r.pieces, 'قطعة مطلوبة')}
-   ${stat(r.cod, 'دفع عند الاستلام')}${stat(r.transfer, 'تحويل بنكي')}
-   ${stat(r.cancelled, 'ملغي')}${stat(r.refunded, 'مُرجع')}${stat(A.proofs.length, 'واصل تحويل واصل')}
-   ${stat(A.requests.length, 'طلب إلغاء/إرجاع')}${stat(products.length, 'منتج معروض')}
-  </div>
-  <p class="note">أرقام حقيقية من الطلبات الواصلة فقط. الطلبات بلا سعر مؤكد لا تدخل مبالغ التحصيل، ولا زيارات/مشاهدات مخترعة.</p>
-  <div class="layout2"><div class="panel"><h2>الطلبات حسب الحالة</h2>
-   ${Object.entries(r.byStatus).map(([s, n]) => `<div class="totals"><div><span>${esc(statusLabel(s))}</span><b>${n}</b></div></div>`).join('') || '<p>لا طلبات بعد</p>'}
-   <h3>استخدام الكوبونات</h3>
-   ${Object.entries(r.couponUsage).map(([c, n]) => `<div class="totals"><div><span dir="ltr">${esc(c)}</span><b>${n}</b></div></div>`).join('') || '<p style="color:var(--muted)">لا كوبونات مستخدمة بعد</p>'}
-  </div><div class="panel"><h2>الأكثر طلباً</h2>
-   ${r.topProducts.map(x => `<div class="totals"><div><span>${esc(x.name)}</span><b>${x.qty}</b></div></div>`).join('') || '<p>لا بيانات بعد</p>'}
-   <h3>تنبيه مخزون منخفض (الحد ${lowStockThreshold})</h3>
-   ${r.lowStock.map(x => `<div class="alert">${esc(x.name)} — بقي ${x.stock}</div>`).join('') || '<p style="color:var(--muted)">لا تنبيهات</p>'}
-  </div></div>
-  <div class="stats" style="margin-top:14px">
-   ${stat(money(r.avgPaid), 'متوسط الطلب المؤكد')}${stat(r.cancelRate + '٪', 'نسبة الإلغاء')}
-   ${stat(r.customers, 'زبون برقم هاتف')}${stat(r.repeatCustomers, 'زبون كرر الطلب')}</div>
-  <div class="layout2"><div class="panel"><h2>آخر 14 يوماً</h2>
-   ${r.daily.map(d => `<div class="totals"><div><span dir="ltr">${d.date}</span><b>${d.orders} طلب · ${money(d.paid)}</b></div></div>`).join('')}
-  </div><div class="panel"><h2>الطلبات حسب المدينة</h2>
-   ${r.byCity.map(x => `<div class="totals"><div><span>${esc(x.city)}</span><b>${x.orders} طلب · ${money(x.paid)}</b></div></div>`).join('') || '<p>لا بيانات بعد</p>'}
-   <h3>الأعلى إيراداً مؤكداً</h3>
-   ${r.topRevenue.map(x => `<div class="totals"><div><span>${esc(x.name)}</span><b>${money(x.amount)}</b></div></div>`).join('') || '<p style="color:var(--muted)">لا مبيعات مؤكدة مسعّرة بعد</p>'}
-  </div></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
-   <button class="btn" id="exportCsv">تصدير الطلبات CSV</button>
-   <button class="btn ghost" id="exportReports">تصدير التقرير CSV</button>
-   ${coupons.length ? '<button class="btn ghost" id="couponSync">مزامنة عدّاد استخدام الكوبونات من الطلبات</button>' : ''}
-  </div>
-  <p class="note">عدّاد استخدام الكوبون يُحسب من الطلبات الواصلة عند المزامنة، فيعمل حد الاستخدام الكلي بصدق.</p>`;
-}
-function adminProductsHTML() {
-  const shown = filterAdminProducts(products, A.pq, A.pfilter, lowStockThreshold);
-  const rows = shown.map(p => { const i = products.indexOf(p);
-    return `<div class="editrow" data-prow="${i}">
-   <div class="editgrid">
-    <input data-f="name" value="${esc(p.name)}" placeholder="اسم المنتج *" maxlength="80">
-    <select data-f="cat">${CATEGORIES.map(c => `<option value="${c.id}" ${c.id === p.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-    <input data-f="price" inputmode="decimal" value="${p.price ?? ''}" placeholder="السعر د.ل — فارغ = يُؤكد عند الطلب">
-    <input data-f="oldPrice" inputmode="decimal" value="${p.oldPrice ?? ''}" placeholder="السعر قبل الخصم (اختياري)">
-    <input data-f="stock" inputmode="numeric" value="${p.stock ?? ''}" placeholder="المخزون — فارغ = يُؤكد عند الطلب">
-    <input data-f="sku" value="${esc(p.sku || '')}" placeholder="SKU المنتج">
-    <input data-f="unit" value="${esc(p.unit || 'قطعة')}" placeholder="وحدة البيع">
-    <input data-f="icon" value="${esc(p.icon || '')}" placeholder="رمز بصري" maxlength="8">
-    <input data-f="spec" value="${esc(p.spec || '')}" placeholder="مواصفات قصيرة" maxlength="160">
-    <input data-f="material" value="${esc(p.material || '')}" placeholder="الخامة" maxlength="80">
-    <input data-f="img" value="${esc(p.img && !p.img.startsWith('data:') ? p.img : '')}" data-imgdata="${p.img && p.img.startsWith('data:') ? '1' : ''}" placeholder="رابط الصورة الرئيسية (اختياري)">
-    <label style="display:flex;align-items:center;gap:8px">صور من هاتفك (حتى 6)<input type="file" accept="image/*" multiple data-pphoto="${i}" style="width:auto"></label>
-    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-f="isNew" ${p.isNew ? 'checked' : ''} style="width:auto"> جديد</label>
-    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-f="active" ${p.active !== false ? 'checked' : ''} style="width:auto"> معروض</label>
-    <button class="btn ghost" data-pdup="${i}" type="button">نسخ المنتج</button>
-    <button class="btn ghost" data-pdel="${i}">حذف المنتج</button>
-   </div>
-   ${productImages(p).length ? `<div class="pgal" aria-label="صور المنتج">${productImages(p).map((src, n) =>
-     `<figure><img src="${esc(src)}" alt=""><button type="button" data-pimgdel="${i}:${n}" aria-label="حذف الصورة ${n + 1}">×</button></figure>`).join('')}</div>` : ''}
-   <textarea data-f="imgs" rows="2" placeholder="روابط صور إضافية — رابط في كل سطر (حتى 6 صور مع الرئيسية)"
-     style="width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:6px;padding:10px;background:#fff">${esc(productImages(p).slice(1).filter(x => x.startsWith('https://')).join('\n'))}</textarea>
-   <textarea data-f="desc" rows="2" maxlength="500" placeholder="وصف دقيق للمنتج" style="width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:6px;padding:10px;background:#fff">${esc(p.desc || '')}</textarea>
-   <h3>المتغيرات (لون / مقاس / SKU / سعر / مخزون) — سطر لكل متغير: اللون | المقاس | SKU | السعر | المخزون</h3>
-   <textarea data-f="variants" rows="3" placeholder="مثال: أبيض | كبير | MV2-001-W | 50 | 10 — اترك السعر/المخزون فارغاً ليُؤكدا عند الطلب"
-     style="width:100%;border:1.5px solid var(--line);border-radius:6px;padding:10px;background:#fff">${esc((p.variants || [])
-       .filter(v => v.color || v.size || v.sku || v.price != null || v.stock != null)
-       .map(v => [v.color, v.size, v.sku, v.price ?? '', v.stock ?? ''].join(' | ')).join('\n'))}</textarea>
-  </div>`; }).join('');
-  const cities = Object.keys(delivery); while (cities.length < 4) cities.push('');
-  const drows = cities.map(c => { const d = delivery[c] || {}; return `<div class="editgrid" data-drow style="margin-bottom:8px">
-    <input data-df="city" value="${esc(c)}" placeholder="المدينة (مثال: زليتن)">
-    <input data-df="fee" inputmode="decimal" value="${d.fee ?? ''}" placeholder="رسم التوصيل د.ل">
-    <input data-df="eta" value="${esc(d.eta || '')}" placeholder="وقت التوصيل (مثال: نفس اليوم)">
-   </div>`; }).join('');
-  const crows = (coupons.length ? coupons : [null]).map(c => `<div class="editgrid" data-crow style="margin-bottom:8px">
-    <input data-cf="code" value="${esc(c?.code || '')}" placeholder="رمز الكوبون" dir="ltr" style="text-align:left">
-    <select data-cf="type"><option value="percent" ${c?.type !== 'fixed' ? 'selected' : ''}>نسبة ٪</option>
-     <option value="fixed" ${c?.type === 'fixed' ? 'selected' : ''}>مبلغ ثابت د.ل</option></select>
-    <input data-cf="value" inputmode="decimal" value="${c?.value ?? ''}" placeholder="القيمة">
-    <input data-cf="minSubtotal" inputmode="decimal" value="${c?.minSubtotal ?? ''}" placeholder="حد أدنى للطلب">
-    <input data-cf="maxDiscount" inputmode="decimal" value="${c?.maxDiscount ?? ''}" placeholder="سقف الخصم">
-    <input data-cf="usageLimit" inputmode="numeric" value="${c?.usageLimit ?? ''}" placeholder="حد الاستخدام الكلي">
-    <input data-cf="perCustomerLimit" inputmode="numeric" value="${c?.perCustomerLimit ?? ''}" placeholder="حد لكل زبون">
-    <input data-cf="endsAt" type="date" value="${esc((c?.endsAt || '').slice(0, 10))}" aria-label="تاريخ الانتهاء">
-    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-cf="active" ${c?.active !== false ? 'checked' : ''} style="width:auto"> مفعّل</label>
-   </div>`).join('');
-  const ready = catalogReadiness(products);
-  return `<h2>المنتجات والمتغيرات والمخزون</h2>
-   <div class="ready" aria-label="جاهزية الكتالوج">
-    <div><b>${ready.total}</b><span>منتج</span></div>
-    <div><b>${ready.ready}</b><span>جاهز للبيع بسعر وصورة ومخزون</span></div>
-    <div><b>${ready.noPrice}</b><span>بلا سعر</span></div>
-    <div><b>${ready.noPhoto}</b><span>بلا صورة</span></div>
-    <div><b>${ready.noStock}</b><span>بلا مخزون</span></div>
-    <div><b>${ready.out}</b><span>نافد</span></div>
-    <div><b>${ready.hidden}</b><span>مخفي</span></div>
-   </div>
-   <div class="toolbar">
-    <input id="pSearch" type="search" value="${esc(A.pq)}" placeholder="ابحث باسم المنتج أو SKU أو القسم"
-     aria-label="بحث في منتجات الإدارة" style="flex:1;min-width:190px;border:1px solid var(--line);border-radius:999px;padding:11px 16px;min-height:48px;background:#fff">
-    <select id="pFilter" aria-label="فلترة المنتجات">
-     ${[['', 'كل المنتجات'], ['visible', 'المعروضة'], ['hidden', 'المخفية'],
-       ['no-price', 'بلا سعر'], ['no-photo', 'بلا صورة'], ['no-stock', 'بلا مخزون'],
-       ['low', 'مخزون منخفض'], ['out', 'النافدة']]
-       .map(([v, l]) => `<option value="${v}" ${A.pfilter === v ? 'selected' : ''}>${l}</option>`).join('')}
-    </select>
-    <button class="btn ghost" id="pSearchBtn" type="button">بحث</button>
-   </div>
-   <p class="sub">يظهر ${shown.length} من ${products.length} منتج — التعديلات على غير الظاهر محفوظة كما هي.</p>
-   <div class="field" style="max-width:340px"><label for="lowStockThreshold">تنبيه المخزون المنخفض عند (قطعة أو أقل)</label>
-    <input id="lowStockThreshold" inputmode="numeric" value="${lowStockThreshold}"></div>
-   <div id="pRows">${rows || '<div class="empty">لا منتجات مطابقة لبحثك/فلترك.</div>'}</div>
-   <button class="btn ghost" id="pAdd">+ إضافة منتج</button>
-   <h2 style="margin-top:26px">الاستلام من المجمع</h2>
-   <label style="display:flex;gap:8px;align-items:center;font-weight:600">
-    <input type="checkbox" id="pickupEnabled" ${pickup.enabled ? 'checked' : ''}
-     style="width:19px;height:19px;accent-color:var(--clay)">
-    تفعيل خيار «استلام من المجمع» للزبائن (بلا رسم توصيل وبلا مدينة إلزامية)</label>
-   <div class="editgrid" style="margin-top:10px">
-    <input id="pickupPlace" value="${esc(pickup.place)}" maxlength="200" placeholder="مكان الاستلام (مثال: مجمع حور العين — زليتن)">
-    <input id="pickupHours" value="${esc(pickup.hours)}" maxlength="120" placeholder="مواعيد الاستلام (مثال: السبت–الخميس 9 صباحاً–9 مساءً)">
-   </div>
-   <h2 style="margin-top:26px">التوصيل حسب المدينة</h2><div id="dRows">${drows}</div>
-   <button class="btn ghost" id="dAdd">+ إضافة مدينة</button>
-   <div class="field" style="margin-top:12px"><label for="etaGeneral">وقت توصيل عام (اختياري)</label>
-    <input id="etaGeneral" value="${esc(generalEta)}" placeholder="مثال: من يوم إلى يومين"></div>
-   <h2 style="margin-top:26px">الكوبونات بحدودها</h2><div id="cRows">${crows}</div>
-   <button class="btn ghost" id="cAdd">+ إضافة كوبون</button>
-   <div class="err" id="pErr"></div><div class="okmsg" id="pMsg"></div>
-   <button class="btn block" id="pSave" style="margin-top:12px">حفظ ونشر للزبائن</button>`;
-}
-function adminSettingsHTML(role) {
-  const pol = { ...DEFAULT_POLICIES, ...policies };
-  return `${canDo(role, 'policies') ? `<h2>سياسات المتجر (تظهر للزبائن في الدعم)</h2>
-   ${[['delivery', 'التوصيل'], ['payment', 'الدفع'], ['returns', 'الإرجاع والاستبدال'],
-      ['cancel', 'الإلغاء'], ['privacy', 'الخصوصية'], ['terms', 'الشروط والأحكام']]
-     .map(([k, l]) => `<div class="field"><label for="pol-${k}">${l}</label>
-       <textarea id="pol-${k}" rows="3" maxlength="2000">${esc(pol[k] || '')}</textarea></div>`).join('')}` : ''}
-  ${canDo(role, 'admins') ? `<h2 style="margin-top:24px">صلاحيات فريق الإدارة</h2>
-   <p class="note">أضف بريد كل عضو ودوره. المالك: كل شيء. مدير متجر: طلبات ومنتجات وكوبونات وتوصيل وتقارير ومندوبون. دعم: عرض الطلبات والمحادثة فقط. العضو يدخل بحسابه (إنشاء حساب بنفس البريد) ثم يفتح لوحة الإدارة.</p>
-   <div id="adminRows">${(admins.length ? admins : [{ email: SESSION?.email || '', role: 'owner' }])
-     .map(a => `<div class="editgrid" data-arow style="margin-bottom:8px">
-       <input data-af="email" value="${esc(a.email || '')}" placeholder="بريد العضو" dir="ltr" style="text-align:left">
-       <select data-af="role">${Object.entries(ROLES).map(([k, v]) =>
-         `<option value="${k}" ${a.role === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>
-      </div>`).join('')}</div>
-   <button class="btn ghost" id="aAdd">+ إضافة عضو</button>` : ''}
-  ${canDo(role, 'admins') ? `<h2 style="margin-top:24px">نسخة إعدادات المتجر (JSON)</h2>
-   <p class="note">تصدير نسخة كاملة من إعدادات المتجر (منتجات/توصيل/كوبونات/سياسات/صلاحيات/استلام)،
-   واستيراد نسخة سابقة بمعاينة وتحقق — وقبل أي استيراد تُصدَّر نسخة احتياطية من الإعدادات الحالية تلقائياً.</p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <button class="btn ghost" id="settingsExport" type="button">تصدير نسخة الإعدادات JSON</button>
-    <label class="btn ghost" style="cursor:pointer">استيراد نسخة إعدادات
-     <input type="file" id="settingsImportFile" accept="application/json,.json" hidden></label>
-   </div>
-   <div id="settingsImportPreview"></div>` : ''}
-  <div class="err" id="sErr"></div><div class="okmsg" id="sMsg"></div>
-  <button class="btn block" id="sSave" style="margin-top:12px">حفظ الإعدادات</button>`;
-}
-function adminCouriersHTML() {
-  return `<h2>المندوبون</h2>
-  ${A.couriers.length ? A.couriers.map(c => {
-    const mine = A.assignments.filter(a => a.courier_id === c.id);
-    const open = mine.filter(a => ['assigned', 'picked_up', 'on_way'].includes(a.stage));
-    return `<div class="order-card"><b>${esc(c.name)}</b>${c.phone ? ' — <span dir="ltr">' + esc(c.phone) + '</span>' : ''}
-     — ${c.active ? '<b style="color:var(--ok)">مفعّل</b>' : '<b style="color:var(--danger)">موقوف</b>'}
-     <div style="color:var(--muted);font-size:14px">طلبياته المفتوحة: ${open.length} من ${mine.length}</div>
-     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-      <button class="chip" data-ctoggle="${esc(c.id)}">${c.active ? 'إيقاف فوراً' : 'تفعيل'}</button>
-      <button class="chip" data-crenew="${esc(c.id)}">رمز دخول جديد</button>
-      <button class="chip" data-cdel="${esc(c.id)}">حذف</button></div></div>`;
-  }).join('') : '<p style="color:var(--muted)">لا مندوبين بعد — أضف أول مندوب بالأسفل.</p>'}
-  <h3>إضافة مندوب</h3>
-  <div class="frow">
-   <div class="field"><label for="courierName">اسم المندوب</label><input id="courierName" maxlength="80"></div>
-   <div class="field"><label for="courierPhone">هاتف المندوب</label><input id="courierPhone" inputmode="tel" maxlength="20"></div>
-  </div>
-  <label style="display:block"><input type="checkbox" id="permPhone" checked> يرى هاتف الزبون</label>
-  <label style="display:block"><input type="checkbox" id="permLoc" checked> يشارك موقعه GPS</label>
-  <label style="display:block;margin-bottom:12px"><input type="checkbox" id="permFail" checked> يقدر يقول تعذر التسليم</label>
-  <div class="err" id="courierMsg"></div><div class="okmsg" id="courierCode"></div>
-  <button class="btn" id="courierAdd">إضافة المندوب وإنشاء رمز دخوله</button>`;
-}
-function reviewVerified(x) {
-  const o = A.orders.find(y => y.ref === x.payload.orderRef);
-  return !!(o && o.status === 'delivered'
-    && (o.payload?.items || []).some(i => i.id === x.payload.productId));
-}
-function adminReviewsHTML() {
-  const stars = n => '★'.repeat(Math.max(0, Math.min(5, n || 0)));
-  return `<h2>تقييمات بانتظار المراجعة (${A.pendingReviews.length})</h2>
-  <p class="note">لا يظهر أي تقييم للزبائن قبل اعتمادك. «مشترٍ مؤكد» يعني أن رقم الطلب مطابق لطلب مسلّم فعلاً فيه هذا المنتج.</p>
-  ${A.pendingReviews.length ? A.pendingReviews.map(x => { const q = x.payload;
-    const verified = reviewVerified(x);
-    return `<div class="order-card">
-     <b>${esc(q.productName || q.productId || '')}</b> <span>${stars(q.rating)}</span>
-     ${verified ? '<span class="pill">مشترٍ مؤكد ✓</span>'
-       : '<span class="pill bad">غير مؤكد — تحقق قبل الاعتماد</span>'}
-     <p style="margin:8px 0">${esc(q.text || '')}</p>
-     <div style="color:var(--muted);font-size:13px">${esc(q.name || '')} · طلب
-      <span dir="ltr">${esc(q.orderRef || '')}</span> · ${esc(fmtDate(x.created_at))}</div>
-     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-      <button class="btn green" data-rvapprove="${esc(x.ref)}">اعتماد ونشر</button>
-      <button class="btn red" data-rvreject="${esc(x.ref)}">رفض</button>
-     </div></div>`; }).join('')
-   : '<div class="empty">لا تقييمات معلّقة.</div>'}
-  <h2 style="margin-top:24px">تقييمات منشورة (${reviews.length})</h2>
-  ${reviews.length ? reviews.map(r => `<div class="order-card">
-     <b>${esc(prod(r.productId)?.name || r.productId)}</b> <span>${stars(r.rating)}</span>
-     ${r.verified ? '<span class="pill">مشترٍ مؤكد ✓</span>' : ''}
-     <p style="margin:8px 0">${esc(r.text)}</p>
-     <div style="color:var(--muted);font-size:13px">${esc(r.name)} · ${esc(fmtDate(r.at))}</div>
-     <button class="chip" data-rvremove="${esc(r.id)}" style="margin-top:10px">حذف من النشر</button>
-    </div>`).join('') : '<p style="color:var(--muted)">لا تقييمات منشورة بعد.</p>'}`;
-}
-function adminQuestionsHTML() {
-  return `<h2>أسئلة منتجات بانتظار جوابك (${A.pendingQuestions.length})</h2>
-  <p class="note">اكتب الجواب وانشره — يظهر السؤال والجواب في صفحة المنتج للزبائن. لا يُنشر شيء قبل جوابك.</p>
-  ${A.pendingQuestions.length ? A.pendingQuestions.map(x => { const q = x.payload;
-    return `<div class="order-card">
-     <b>${esc(q.productName || q.productId || '')}</b>
-     <p style="margin:8px 0">${esc(q.question || '')}</p>
-     <div style="color:var(--muted);font-size:13px">${esc(q.name || '')}${q.phone ? ' · <span dir="ltr">' + esc(q.phone) + '</span>' : ''} · ${esc(fmtDate(x.created_at))}</div>
-     <div class="field" style="margin-top:10px"><label for="qa-ans-${esc(x.ref)}">جواب المجمع</label>
-      <textarea id="qa-ans-${esc(x.ref)}" rows="2" maxlength="600" placeholder="اكتب الجواب كما سيظهر للزبائن"></textarea></div>
-     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn green" data-qaapprove="${esc(x.ref)}">نشر السؤال والجواب</button>
-      <button class="btn red" data-qareject="${esc(x.ref)}">رفض السؤال</button>
-     </div></div>`; }).join('')
-   : '<div class="empty">لا أسئلة معلّقة.</div>'}
-  <h2 style="margin-top:24px">أسئلة منشورة (${qaList.length})</h2>
-  ${qaList.length ? qaList.map(q => `<div class="order-card">
-     <b>${esc(prod(q.productId)?.name || q.productId)}</b>
-     <p style="margin:8px 0">${esc(q.name)}: ${esc(q.question)}<br><b style="color:var(--clay-d)">المجمع:</b> ${esc(q.answer)}</p>
-     <button class="chip" data-qaremove="${esc(q.id)}">حذف من النشر</button></div>`).join('')
-   : '<p style="color:var(--muted)">لا أسئلة منشورة بعد.</p>'}`;
-}
-function adminAuditHTML() {
-  const rows = [...auditLog].reverse();
-  return `<h2>سجل عمليات الإدارة</h2>
-  <p class="note">آخر ${rows.length} عملية مسجلة من لوحة الإدارة (حالات طلبات، حفظ منتجات وسياسات، تقييمات، مندوبون).</p>
-  ${rows.length ? rows.map(e => `<div class="notif-item"><div style="flex:1">
-     <b>${esc(e.action)}</b>${e.detail ? ' — ' + esc(e.detail) : ''}
-     <div style="color:var(--muted);font-size:13px"><span dir="ltr">${esc(e.actor)}</span>
-      ${e.role ? ' · ' + esc(ROLES[e.role]?.label || e.role) : ''} · ${esc(fmtDate(e.at))}</div>
-    </div></div>`).join('')
-   : '<div class="empty">لا عمليات مسجلة بعد.</div>'}`;
-}
-function adminSupportHTML() {
-  if (!A.support.length) return `<h2>رسائل الدعم</h2>
-   <div class="empty">لا رسائل دعم واصلة بعد — رسائل الزبائن من صفحة الدعم تظهر هنا.</div>`;
-  return `<h2>رسائل الدعم (${A.support.length})</h2>` + A.support.map(x => {
-    const done = x.status === 'handled';
-    return `<div class="order-card" style="${done ? 'opacity:.65' : ''}">
-     <b>${esc(x.payload.name || '')}</b> — <span dir="ltr">${esc(x.payload.phone || '')}</span>
-     <span class="pill ${done ? '' : 'pay'}">${done ? 'تم الرد ✓' : 'بانتظار الرد'}</span>
-     <div style="margin:8px 0;white-space:pre-wrap">${esc(x.payload.message || '')}</div>
-     <small style="color:var(--muted)">${esc(fmtDate(x.created_at || x.payload.at || ''))}</small>
-     ${done ? '' : `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-       <button class="chip" data-supcopy="${esc(x.payload.phone || '')}" type="button">نسخ رقم الهاتف</button>
-       <button class="btn" data-supdone="${esc(x.id)}" type="button">تم الرد على الزبون</button></div>`}
-    </div>`; }).join('');
-}
-function vAdmin() {
-  if (!SESSION) return `<h1 class="page">لوحة الإدارة</h1><p class="sub">للمالك وفريقه فقط</p>
-   <div class="panel" style="max-width:480px"><h2>دخول الإدارة</h2>
-    <div class="field"><label for="oEmail">البريد</label><input id="oEmail" type="email" autocomplete="username" dir="ltr" style="text-align:left"></div>
-    <div class="field"><label for="oPass">كلمة المرور</label><input id="oPass" type="password" autocomplete="current-password"></div>
-    <div class="err" id="oErr"></div>
-    <button class="btn block" id="oLogin">تسجيل الدخول</button>
-    <p class="note">حساب الزبون العادي لا يفتح الإدارة — الصلاحية ببريدك في قائمة فريق الإدارة.</p>
-   </div>`;
-  const role = effectiveRole();
-  if (!A.loaded) return `<h1 class="page">لوحة الإدارة</h1><p class="sub">جارٍ جلب طلبات منزلية حور العين الحقيقية…</p>`;
-  if (!role) return `<h1 class="page">لوحة الإدارة</h1>
-   <div class="panel"><p>حسابك <b dir="ltr">${esc(SESSION.email)}</b> ليس في قائمة فريق الإدارة، فلا صلاحية لك هنا.</p>
-   <p style="color:var(--muted);margin-top:8px">إن كنت المالك، ادخل ببريد المالك نفسه الذي تدير به مجمع حور العين.</p>
-   <button class="btn ghost" id="oLogout" style="margin-top:14px">تسجيل الخروج</button></div>`;
-  const tabs = [['orders', 'الطلبات'], ['reviews', 'التقييمات' + (A.pendingReviews.length ? ` (${A.pendingReviews.length})` : '')],
-    ['questions', 'أسئلة المنتجات' + (A.pendingQuestions.length ? ` (${A.pendingQuestions.length})` : '')],
-    ['support', 'رسائل الدعم' + (A.support.some(x => x.status !== 'handled')
-      ? ` (${A.support.filter(x => x.status !== 'handled').length})` : '')],
-    ['products', 'المنتجات والتوصيل والكوبونات'], ['couriers', 'المندوبون'],
-    ['reports', 'التقارير'], ['settings', 'السياسات والصلاحيات'], ['audit', 'سجل العمليات']]
-    .filter(([id]) => id === 'orders'
-      || (id === 'reviews' && canDo(role, 'reviews'))
-      || (id === 'questions' && canDo(role, 'questions'))
-      || (id === 'support' && canDo(role, 'support'))
-      || (id === 'reports' && canDo(role, 'reports'))
-      || (id === 'products' && canDo(role, 'products'))
-      || (id === 'couriers' && canDo(role, 'couriers'))
-      || (id === 'audit' && canDo(role, 'audit'))
-      || (id === 'settings' && (canDo(role, 'policies') || canDo(role, 'admins'))));
-  if (!tabs.some(([id]) => id === A.tab)) A.tab = 'orders';
-  let body = '';
-  if (A.tab === 'orders') {
-    const low = lowStockList(products, lowStockThreshold);
-    body = (low.length ? `<div class="alert"><b>تنبيه مخزون منخفض:</b> ${
-        low.map(x => esc(x.name) + ' — بقي ' + x.stock).join('، ')}</div>` : '')
-      + (A.pendingReviews.length && canDo(role, 'reviews')
-        ? `<div class="alert"><b>${A.pendingReviews.length} تقييم بانتظار مراجعتك</b> في تبويب التقييمات.</div>` : '')
-      + (A.requests.length
-        ? `<div class="alert"><b>${A.requests.length} طلب إلغاء/إرجاع</b> من الزبائن — تفاصيلها داخل كل طلب.</div>` : '')
-      + (A.support.some(x => x.status !== 'handled') && canDo(role, 'support')
-        ? `<div class="alert"><b>${A.support.filter(x => x.status !== 'handled').length} رسالة دعم بانتظار الرد</b> في تبويب رسائل الدعم.</div>` : '')
-      + (A.pendingQuestions.length && canDo(role, 'questions')
-        ? `<div class="alert"><b>${A.pendingQuestions.length} سؤال منتج بانتظار جوابك</b> في تبويب أسئلة المنتجات.</div>` : '')
-      + `<div class="toolbar"><input id="oSearch" type="search" value="${esc(A.oq)}"
-          placeholder="ابحث برقم الطلب أو الاسم أو الهاتف أو المدينة أو المنتج" aria-label="بحث في الطلبات"
-          style="flex:1;min-width:200px;border:1px solid var(--line);border-radius:6px;padding:11px 14px;min-height:48px">
-         <select id="oStatusFilter" aria-label="فلتر الحالة">
-          <option value="">كل الحالات</option>
-          ${Object.entries(ORDER_STATUS).filter(([k]) => k !== 'pending_send')
-            .map(([k, v]) => `<option value="${k}" ${A.ostatus === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}
-         </select>
-         <button class="btn ghost" id="oSearchBtn" type="button">بحث</button></div>`
-      + (() => { const list = filterAdminOrders(A.orders, A.oq, A.ostatus);
-          return list.length ? `<p class="sub">${list.length} طلب</p>` + list.map(o => adminOrderHTML(o, role)).join('')
-            : '<div class="empty">لا طلبات مطابقة لبحثك/فلترك.</div>'; })();
-  }
-  else if (A.tab === 'support') body = adminSupportHTML();
-  else if (A.tab === 'reviews') body = adminReviewsHTML();
-  else if (A.tab === 'questions') body = adminQuestionsHTML();
-  else if (A.tab === 'audit') body = adminAuditHTML();
-  else if (A.tab === 'products') body = adminProductsHTML();
-  else if (A.tab === 'couriers') body = adminCouriersHTML();
-  else if (A.tab === 'reports') body = adminReportsHTML();
-  else body = adminSettingsHTML(role);
-  return `<h1 class="page">لوحة إدارة منزلية حور العين</h1>
-  <p class="sub">${esc(ROLES[role].label)} · <span dir="ltr">${esc(SESSION.email)}</span>
-   ${!admins.length ? ' · قائمة الصلاحيات فارغة بعد — احفظها من «السياسات والصلاحيات» لتثبيت دخولك' : ''}</p>
-  <div class="tabs">${tabs.map(([id, l]) =>
-    `<button class="chip ${A.tab === id ? 'on' : ''}" data-otab="${id}">${l}</button>`).join('')}
-   <button class="chip" id="oRefresh">تحديث</button>
-   <button class="chip" id="oLogout">تسجيل الخروج</button></div>
-  ${body}`;
-}
-async function saveSettings(partial) {
-  const rows = await sbAuth('hoor_shop_settings?id=eq.1&select=data');
-  if (!Array.isArray(rows)) throw new Error('settings-read');
-  const data = (rows[0]?.data && typeof rows[0].data === 'object') ? rows[0].data : {};
-  const v2 = { ...(data.homeGoodsV2 || {}), ...partial };
-  data.homeGoodsV2 = v2;
-  // مزامنة نسخة المنزلية الأولى بنفس الكتالوج والتوصيل — دون لمس إعدادات الملابس
-  if (partial.products || partial.delivery || partial.eta !== undefined) {
-    data.homeGoods = {
-      products: (v2.products || []).map(p => ({ id: p.id, name: p.name,
-        category: p.cat === 'decor' ? 'lighting' : p.cat, price: p.price, stock: p.stock,
-        desc: p.desc || '', colors: [...new Set((p.variants || []).map(v => v.color).filter(Boolean))],
-        sizes: [...new Set((p.variants || []).map(v => v.size).filter(Boolean))],
-        ...(p.img ? { img: p.img } : {}) })),
-      delivery: v2.delivery || {}, eta: v2.eta || '' };
-  }
-  let res = await sbAuth('hoor_shop_settings?id=eq.1', { method: 'PATCH', body: { data } });
-  if (!Array.isArray(res) || !res.length)
-    res = await sbAuth('hoor_shop_settings', { method: 'POST', body: { id: 1, data } });
-  return v2;
-}
-function collectProductsDraft() {
-  const rows = document.querySelectorAll('[data-prow]');
-  if (rows.length) {
-    const next = [...products];
-    rows.forEach(row => {
-      const i = Number(row.dataset.prow);
-      const get = f => row.querySelector(`[data-f="${f}"]`);
-      const variants = (get('variants')?.value || '').split('\n').map(l => l.trim()).filter(Boolean)
-        .map(l => { const [color = '', size = '', sku = '', price = '', stock = ''] =
-          l.split('|').map(x => x.trim());
-          return { color, size, sku, price: price === '' ? null : parseAmount(price),
-            stock: stock === '' ? null : parseAmount(stock) }; });
-      const raw = { name: get('name')?.value, cat: get('cat')?.value,
-        price: get('price')?.value, oldPrice: get('oldPrice')?.value, stock: get('stock')?.value,
-        sku: get('sku')?.value, unit: get('unit')?.value, icon: get('icon')?.value,
-        spec: get('spec')?.value, material: get('material')?.value,
-        img: get('img')?.value || (get('img')?.dataset.imgdata ? (products[i]?.img || '') : ''),
-        imgs: (() => { const main = get('img')?.value
-            || (get('img')?.dataset.imgdata ? (products[i]?.img || '') : '');
-          const extra = (get('imgs')?.value || '').split('\n').map(x => x.trim()).filter(Boolean);
-          const uploaded = productImages(products[i] || {})
-            .filter(x => x.startsWith('data:') && x !== main);
-          return [...new Set([main, ...extra, ...uploaded].filter(Boolean))].slice(0, 6); })(),
-        desc: get('desc')?.value, isNew: get('isNew')?.checked, active: get('active')?.checked,
-        variants };
-      const v = validateProduct(raw);
-      const old = products[i] || {};
-      next[i] = normalizeProduct({ id: old.id || ('p-' + Date.now().toString(36) + i),
-        bg: old.bg, ...(v.ok ? v.value : raw) });
-    });
-    products = next.filter(Boolean);
-  }
-  const drows = document.querySelectorAll('[data-drow]');
-  if (drows.length) {
-    const nd = {};
-    drows.forEach(row => {
-      const city = (row.querySelector('[data-df="city"]')?.value || '').trim(); if (!city) return;
-      const feeRaw = row.querySelector('[data-df="fee"]')?.value || '';
-      const fee = feeRaw.trim() === '' ? null : parseAmount(feeRaw);
-      const eta = (row.querySelector('[data-df="eta"]')?.value || '').trim();
-      if (fee !== null || eta || feeRaw.trim() !== '')
-        nd[city] = { fee, eta };
-    });
-    delivery = nd;
-  }
-  const crows = document.querySelectorAll('[data-crow]');
-  if (crows.length) {
-    coupons = [...crows].map(row => {
-      const get = f => row.querySelector(`[data-cf="${f}"]`);
-      const old = coupons.find(c => c.code === (get('code')?.value || '').trim().toUpperCase());
-      return normalizeCoupon({ code: get('code')?.value, type: get('type')?.value,
-        value: get('value')?.value, minSubtotal: get('minSubtotal')?.value,
-        maxDiscount: get('maxDiscount')?.value, usageLimit: get('usageLimit')?.value,
-        perCustomerLimit: get('perCustomerLimit')?.value,
-        endsAt: get('endsAt')?.value ? get('endsAt').value + 'T23:59:59' : '',
-        startsAt: old?.startsAt || '',
-        active: get('active')?.checked, usedCount: old?.usedCount || 0 });
-    }).filter(c => c && c.value > 0);
-  }
-  const eg = $('#etaGeneral'); if (eg) generalEta = eg.value.trim();
-  const lt = $('#lowStockThreshold');
-  if (lt) { const n = Math.floor(parseAmount(lt.value) ?? NaN);
-    lowStockThreshold = Number.isFinite(n) ? Math.max(0, Math.min(1000, n)) : 5; }
-  const pe = $('#pickupEnabled');
-  if (pe) pickup = normalizePickup({ enabled: pe.checked,
-    place: $('#pickupPlace')?.value || '', hours: $('#pickupHours')?.value || '' });
-}
-async function sha256Hex(s) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-function newCourierCode() {
-  const A2 = '23456789ABCDEFGHJKMNPQRSTVWXYZ'; let out = '';
-  const buf = new Uint8Array(16); crypto.getRandomValues(buf);
-  for (let i = 0; i < 16; i++) { out += A2[buf[i] % 30]; if (i % 4 === 3 && i < 15) out += '-'; }
-  return out;
-}
-function bindAdmin() {
-  const login = $('#oLogin');
-  if (login) {
-    login.onclick = async () => {
-      login.disabled = true; login.textContent = 'جارٍ الدخول…';
-      const email = $('#oEmail').value.trim();
-      const { ok, j } = await authFetch('token?grant_type=password',
-        { email, password: $('#oPass').value });
-      if (!ok || !j?.access_token) {
-        $('#oErr').textContent = 'بيانات دخول غير صحيحة';
-        login.disabled = false; login.textContent = 'تسجيل الدخول'; return;
-      }
-      setSession(j); if (!SESSION.email) SESSION.email = email; saveSession(); noteAccount(email);
-      await loadSettings();
-      A.loaded = false; route();
-      try { await loadAdminData(); } catch { A.loaded = true; }
-      route();
-    };
-    return;
-  }
-  const logout = $('#oLogout');
-  if (logout) logout.onclick = doLogout;
-  if (!SESSION) return;
-  if (!A.loaded) {
-    loadAdminData().then(() => route()).catch(() => { A.loaded = true; route(); });
-    return;
-  }
-  const role = effectiveRole(); if (!role) return;
-  document.querySelectorAll('[data-otab]').forEach(b => b.onclick = () => { A.tab = b.dataset.otab; route(); });
-  document.querySelectorAll('[data-supcopy]').forEach(b =>
-    b.onclick = () => copyText(b.dataset.supcopy));
-  document.querySelectorAll('[data-supdone]').forEach(b => b.onclick = async () => {
-    b.disabled = true;
-    try {
-      const rows = await sbAuth('hoor_inquiries?id=eq.' + encodeURIComponent(b.dataset.supdone),
-        { method: 'PATCH', body: { status: 'handled' } });
-      if (!Array.isArray(rows) || !rows.length) throw new Error('no-row');
-      await persistAudit('الرد على رسالة دعم', '');
-      await loadAdminData(); route(); toast('عُلّمت الرسالة كتم الرد ✓');
-    } catch { b.disabled = false; toast('تعذر حفظ حالة الرسالة — تأكد من النت وصلاحيتك'); }
-  });
-  const refresh = $('#oRefresh');
-  if (refresh) refresh.onclick = async () => {
-    await loadAdminData().catch(() => {}); await loadSettings(); route(); toast('حُدّثت البيانات ✓');
-  };
-  const oSearchBtn = $('#oSearchBtn');
-  if (oSearchBtn) {
-    const go = () => { A.oq = $('#oSearch').value.trim(); A.ostatus = $('#oStatusFilter').value; route(); };
-    oSearchBtn.onclick = go;
-    $('#oSearch').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-    $('#oStatusFilter').addEventListener('change', go);
-  }
-  document.querySelectorAll('[data-oinvoice]').forEach(b => b.onclick = () => {
-    const o = A.orders.find(x => x.id === b.dataset.oinvoice); if (!o) return;
-    const p = o.payload || {}, c = p.customer || {};
-    printInvoice(buildInvoiceText({ ref: o.ref, date: fmtDate(o.created_at),
-      customer: c, items: p.items || [], pricing: p.pricing || {},
-      paymentMethod: p.paymentMethod, bank: p.bank, status: o.status,
-      fulfillment: p.fulfillment || '' }));
-  });
-  document.querySelectorAll('[data-pdup]').forEach(b => b.onclick = () => {
-    collectProductsDraft();
-    const src = products[Number(b.dataset.pdup)]; if (!src) return;
-    const copy = duplicateProduct(src, 'p-' + Date.now().toString(36));
-    A.pq = ''; A.pfilter = '';
-    products = [copy, ...products]; route();
-    toast('نُسخ المنتج مخفياً — عدّله ثم فعّل «معروض» واحفظ');
-  });
-  const saveQa = async action => {
-    await saveSettings(withAudit({ qa: qaList, qaModeration }, action, ''));
-    await loadAdminData(); route();
-  };
-  document.querySelectorAll('[data-qaapprove]').forEach(b => b.onclick = async () => {
-    const x = A.pendingQuestions.find(y => y.ref === b.dataset.qaapprove); if (!x) return;
-    const answer = cleanText($('#qa-ans-' + x.ref)?.value || '', 600);
-    if (answer.length < 2) { toast('اكتب جواب المجمع أولاً'); return; }
-    const entry = normalizeQa({ id: x.ref, productId: x.payload.productId,
-      question: x.payload.question, answer, name: x.payload.name, at: new Date().toISOString() });
-    if (!entry) { toast('هذا السؤال ناقص البيانات — ارفضه'); return; }
-    b.disabled = true;
-    qaList = [entry, ...qaList.filter(q => q.id !== entry.id)];
-    qaModeration = { ...qaModeration,
-      approvedIds: [...new Set([...qaModeration.approvedIds, x.ref])] };
-    try { await saveQa('نشر جواب سؤال منتج'); toast('نُشر السؤال والجواب في صفحة المنتج ✓'); }
-    catch { b.disabled = false; toast('تعذر النشر — تأكد من النت وصلاحيتك'); }
-  });
-  document.querySelectorAll('[data-qareject]').forEach(b => b.onclick = async () => {
-    b.disabled = true;
-    qaModeration = { ...qaModeration,
-      rejectedIds: [...new Set([...qaModeration.rejectedIds, b.dataset.qareject])] };
-    try { await saveQa('رفض سؤال منتج'); toast('رُفض السؤال ولن يظهر'); }
-    catch { b.disabled = false; toast('تعذر الرفض'); }
-  });
-  document.querySelectorAll('[data-qaremove]').forEach(b => b.onclick = async () => {
-    if (!await askConfirm('حذف هذا السؤال والجواب من النشر؟', '', 'حذف')) return;
-    b.disabled = true;
-    qaList = qaList.filter(q => q.id !== b.dataset.qaremove);
-    qaModeration = { approvedIds: qaModeration.approvedIds.filter(id => id !== b.dataset.qaremove),
-      rejectedIds: [...new Set([...qaModeration.rejectedIds, b.dataset.qaremove])] };
-    try { await saveQa('حذف سؤال منشور'); toast('حُذف من النشر'); }
-    catch { b.disabled = false; toast('تعذر الحذف'); }
-  });
-  document.querySelectorAll('[data-ost]').forEach(b => b.onclick = async () => {
-    const o = A.orders.find(x => x.id === b.dataset.oid); if (!o) return;
-    b.disabled = true;
-    if (await changeOrderStatus(o, b.dataset.ost)) route(); else b.disabled = false;
-  });
-  document.querySelectorAll('[data-opcsend]').forEach(b => b.onclick = async () => {
-    const o = A.orders.find(x => x.id === b.dataset.opcsend); if (!o) return;
-    const items = o.payload?.items || [];
-    const prices = items.map((_, n) =>
-      document.querySelector(`[data-opcprice="${o.id}:${n}"]`)?.value ?? '');
-    const fee = document.querySelector(`[data-opcfee="${o.id}"]`)?.value ?? '';
-    const v = validatePriceConfirmation(items, prices, fee,
-      o.payload?.pricing?.discount || 0);
-    if (!v.ok) { toast(v.error); return; }
-    b.disabled = true;
-    try {
-      const pc = { ...v.value, at: new Date().toISOString(), by: SESSION.email };
-      const payload = { ...(o.payload || {}), priceConfirmation: pc };
-      const row = await patchOrder(o, payload, o.status);
-      const i = A.orders.findIndex(x => x.id === o.id); if (i >= 0) A.orders[i] = row;
-      await postOwnerMessage(o.ref, priceConfirmationMessage(o.ref, pc));
-      await persistAudit('إرسال تأكيد سعر', o.ref + ' — ' + money(pc.grand));
-      toast('وصل تأكيد السعر للزبون ✓ بانتظار موافقته — لا تجهيز قبلها');
-      route();
-    } catch { b.disabled = false;
-      toast('تعذر إرسال تأكيد السعر — تأكد من النت وصلاحيتك'); }
-  });
-  document.querySelectorAll('[data-opcfix]').forEach(b => b.onclick = async () => {
-    const o = A.orders.find(x => x.id === b.dataset.opcfix); if (!o) return;
-    const pc = o.payload?.priceConfirmation; if (!pc) return;
-    b.disabled = true;
-    try {
-      const payload = { ...(o.payload || {}),
-        priceConfirmation: { ...pc, status: 'approved',
-          respondedAt: new Date().toISOString() },
-        items: pc.items,
-        pricing: { ...(o.payload?.pricing || {}), itemsTotal: pc.itemsTotal,
-          fee: pc.fee, discount: pc.discount || 0, grand: pc.grand, allPriced: true } };
-      payload.mv2 = deriveStates(o.status, payload);
-      const row = await patchOrder(o, payload, o.status);
-      const i = A.orders.findIndex(x => x.id === o.id); if (i >= 0) A.orders[i] = row;
-      await postOwnerMessage(o.ref,
-        'شكراً لموافقتك على السعر المؤكد ' + money(pc.grand) + ' ✓ سنجهّز طلبك ونخبرك هنا.')
-        .catch(() => null);
-      await persistAudit('تثبيت موافقة سعر الزبون', o.ref + ' — ' + money(pc.grand));
-      toast('ثُبّت السعر المعتمد في الطلب ✓ يمكنك التجهيز الآن');
-      route();
-    } catch { b.disabled = false; toast('تعذر تثبيت الموافقة — تأكد من النت وصلاحيتك'); }
-  });
-  document.querySelectorAll('[data-onotesave]').forEach(b => b.onclick = async () => {
-    const o = A.orders.find(x => x.id === b.dataset.onotesave); if (!o) return;
-    b.disabled = true;
-    try {
-      const payload = { ...(o.payload || {}),
-        internalNote: cleanText($('#onote-' + o.id)?.value || '', 500) };
-      const row = await patchOrder(o, payload, o.status);
-      const i = A.orders.findIndex(x => x.id === o.id); if (i >= 0) A.orders[i] = row;
-      await persistAudit('ملاحظة داخلية على طلب', o.ref);
-      toast('حُفظت الملاحظة الداخلية ✓ لا تصل للزبون');
-    } catch { toast('تعذر حفظ الملاحظة — تأكد من النت وصلاحيتك'); }
-    b.disabled = false;
-  });
-  document.querySelectorAll('[data-oreject]').forEach(b => b.onclick = async () => {
-    const o = A.orders.find(x => x.id === b.dataset.oreject); if (!o) return;
-    const reason = await askModal({ title: 'رفض الطلب',
-      body: 'اكتب سبب الرفض — سيصل للزبون في محادثة طلبه:', input: true, okText: 'رفض الطلب', danger: true });
-    if (reason === null) return;
-    if (cleanText(reason, 300).length < 3) { toast('اكتب سبب الرفض أولاً'); return; }
-    if (await changeOrderStatus(o, 'cancelled', 'أُلغي طلبك. ' + cleanText(reason, 300),
-      cleanText(reason, 300))) route();
-  });
-  document.querySelectorAll('[data-ocode]').forEach(b => b.onclick = async () => {
-    const o = A.orders.find(x => x.id === b.dataset.ocode); if (!o) return;
-    const entered = normalizeDigits($('#code-' + o.id)?.value || '').trim();
-    const want = deliveryCode(o.ref, o.payload?.customer?.phone || '');
-    if (entered !== want) { toast('رمز الاستلام غير صحيح — اطلبه من الزبون كما يظهر في طلبه'); return; }
-    if (await changeOrderStatus(o, 'delivered', null, 'أكّد المجمع التسليم برمز الاستلام')) route();
-  });
-  document.querySelectorAll('[data-ochat]').forEach(b => b.onclick = () => {
-    A.chatOpen.has(b.dataset.ochat) ? A.chatOpen.delete(b.dataset.ochat) : A.chatOpen.add(b.dataset.ochat);
-    route();
-  });
-  document.querySelectorAll('[data-oreply]').forEach(b => b.onclick = async () => {
-    const o = A.orders.find(x => x.id === b.dataset.oreply); if (!o) return;
-    const ta = $('#oreply-' + o.id), body = (ta?.value || '').trim(); if (!body) return;
-    b.disabled = true;
-    try { await postOwnerMessage(o.ref, body); route(); toast('وصل ردك للزبون ✓'); }
-    catch { b.disabled = false; toast('تعذر إرسال الرد — تأكد من النت وصلاحيتك'); }
-  });
-  document.querySelectorAll('[data-oassign]').forEach(b => b.onclick = async () => {
-    const o = A.orders.find(x => x.id === b.dataset.oassign); if (!o) return;
-    const cid = $('#assign-' + o.id)?.value;
-    const c = A.couriers.find(x => x.id === cid);
-    if (!c) { toast('اختر مندوباً مفعّلاً أولاً'); return; }
-    b.disabled = true;
-    try {
-      const prev = A.assignments.find(a => a.order_ref === o.ref);
-      const body = { order_ref: o.ref, courier_id: cid, stage: 'assigned', fail_reason: '',
-        last_lat: null, last_lng: null, last_accuracy: null, loc_at: null,
-        assigned_at: new Date().toISOString(), updated_at: new Date().toISOString() };
-      if (prev) await sbAuth('hoor_courier_assignments?order_ref=eq.' + encodeURIComponent(o.ref),
-        { method: 'PATCH', body });
-      else await sbAuth('hoor_courier_assignments', { method: 'POST', body });
-      const payload = withHistory(o, o.status, 'عيّن المجمع المندوب ' + c.name + ' لتوصيل طلبك');
-      payload.courier = { name: c.name, stage: 'assigned', at: new Date().toISOString() };
-      const row = await patchOrder(o, payload, o.status);
-      const i = A.orders.findIndex(x => x.id === o.id); if (i >= 0) A.orders[i] = row;
-      await postOwnerMessage(o.ref, 'مندوبك ' + c.name + ' سيوصل طلبك — يظهر اسمه في تتبع طلبك.').catch(() => null);
-      await loadAdminData(); route();
-      toast('وصل الطلب للمندوب ' + c.name + ' ✓');
-    } catch { b.disabled = false; toast('تعذر تعيين المندوب — تأكد من النت وصلاحيتك'); }
-  });
-  const pSearchBtn = $('#pSearchBtn');
-  if (pSearchBtn) {
-    const goP = () => { collectProductsDraft();
-      A.pq = $('#pSearch').value.trim(); A.pfilter = $('#pFilter').value; route(); };
-    pSearchBtn.onclick = goP;
-    $('#pSearch').addEventListener('keydown', e => { if (e.key === 'Enter') goP(); });
-    $('#pFilter').addEventListener('change', goP);
-  }
-  document.querySelectorAll('[data-pimgdel]').forEach(b => b.onclick = () => {
-    collectProductsDraft();
-    const [pi, ni] = b.dataset.pimgdel.split(':').map(Number);
-    const pr = products[pi]; if (!pr) return;
-    const imgs = productImages(pr).filter((_, n) => n !== ni);
-    pr.imgs = imgs; pr.img = imgs[0] || '';
-    route(); toast('حُذفت الصورة — اضغط حفظ ونشر لتثبيت الحذف');
-  });
-  const pAdd = $('#pAdd');
-  if (pAdd) pAdd.onclick = () => {
-    collectProductsDraft(); A.pq = ''; A.pfilter = '';
-    products = [normalizeProduct({ id: 'p-' + Date.now().toString(36), name: 'منتج جديد',
-      cat: 'kitchen', price: null, stock: null }), ...products];
-    route();
-  };
-  document.querySelectorAll('[data-pphoto]').forEach(inp => inp.onchange = async () => {
-    const files = [...(inp.files || [])]; if (!files.length) return;
-    try { collectProductsDraft();
-      const pr = products[Number(inp.dataset.pphoto)];
-      const imgs = productImages(pr);
-      let added = 0;
-      for (const f of files) {
-        if (imgs.length >= 6) break;
-        imgs.push(await compressReceipt(f)); added++;
-      }
-      pr.imgs = [...new Set(imgs)].slice(0, 6); pr.img = pr.imgs[0] || '';
-      route();
-      toast(added ? `أُضيفت ${added} صورة — اضغط حفظ ونشر لتثبيتها ✓`
-        : 'المنتج عنده 6 صور — احذف صورة أولاً');
-    } catch { toast('تعذّرت قراءة صورة — اختر صوراً أوضح'); }
-  });
-  document.querySelectorAll('[data-pdel]').forEach(b => b.onclick = async () => {
-    collectProductsDraft();
-    const pr = products[Number(b.dataset.pdel)]; if (!pr) return;
-    if (!await askConfirm('حذف منتج «' + pr.name + '»؟',
-      'يختفي من المتجر بعد الحفظ والنشر. إن أردت إخفاءه مؤقتاً فقط، أزل علامة «معروض».', 'حذف المنتج')) return;
-    products.splice(Number(b.dataset.pdel), 1); route();
-    toast('حُذف المنتج من القائمة — اضغط حفظ ونشر لتثبيت الحذف');
-  });
-  const dAdd = $('#dAdd');
-  if (dAdd) dAdd.onclick = () => {
-    const div = document.createElement('div');
-    div.className = 'editgrid'; div.dataset.drow = ''; div.style.marginBottom = '8px';
-    div.innerHTML = '<input data-df="city" placeholder="المدينة"><input data-df="fee" inputmode="decimal" placeholder="رسم التوصيل د.ل"><input data-df="eta" placeholder="وقت التوصيل">';
-    $('#dRows').appendChild(div);
-  };
-  const cAdd = $('#cAdd');
-  if (cAdd) cAdd.onclick = () => {
-    collectProductsDraft();
-    coupons = [...coupons, normalizeCoupon({ code: 'جديد', value: 0 })];
-    route();
-  };
-  const pSave = $('#pSave');
-  if (pSave) pSave.onclick = async () => {
-    collectProductsDraft();
-    for (const p of products) {
-      const v = validateProduct(p);
-      if (!v.ok) { $('#pErr').textContent = 'منتج «' + (p.name || 'بلا اسم') + '»: ' +
-        Object.values(v.errors).join('، '); return; }
-    }
-    for (const [city, d] of Object.entries(delivery))
-      if (d.fee !== null && d.fee !== undefined && !(d.fee >= 0)) {
-        $('#pErr').textContent = 'رسم توصيل مدينة «' + city + '» غير صحيح — اكتب رقماً صفراً أو أكثر، أو اتركه فارغاً ليُؤكد عند الطلب.';
-        return; }
-    if ($('#pickupEnabled')?.checked && !pickup.enabled) {
-      $('#pErr').textContent = 'اكتب مكان الاستلام من المجمع حتى يظهر الخيار للزبائن.'; return; }
-    pSave.disabled = true; pSave.textContent = 'جارٍ الحفظ والنشر…';
-    try {
-      await saveSettings(withAudit({ products, delivery, eta: generalEta, coupons,
-        pickup, lowStockThreshold }, 'حفظ المنتجات والتوصيل والكوبونات',
-        products.length + ' منتج'));
-      $('#pMsg').textContent = 'حُفظ ونُشر ✓ يراه الزبائن في الموقع فوراً.';
-      toast('حُفظت المنتجات والتوصيل والكوبونات ونُشرت ✓');
-    } catch {
-      $('#pErr').textContent = 'تعذر الحفظ — تأكد من النت وصلاحيتك، ثم أعد الحفظ.';
-    } finally { pSave.disabled = false; pSave.textContent = 'حفظ ونشر للزبائن'; }
-  };
-  const aAdd = $('#aAdd');
-  if (aAdd) aAdd.onclick = () => {
-    const div = document.createElement('div');
-    div.className = 'editgrid'; div.dataset.arow = ''; div.style.marginBottom = '8px';
-    div.innerHTML = '<input data-af="email" placeholder="بريد العضو" dir="ltr" style="text-align:left">' +
-      '<select data-af="role">' + Object.entries(ROLES)
-        .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('') + '</select>';
-    $('#adminRows').appendChild(div);
-  };
-  const sSave = $('#sSave');
-  if (sSave) sSave.onclick = async () => {
-    const partial = {};
-    if (canDo(role, 'policies')) {
-      partial.policies = {};
-      for (const k of ['delivery', 'payment', 'returns', 'cancel', 'privacy', 'terms'])
-        partial.policies[k] = cleanText($('#pol-' + k)?.value || '', 2000);
-      policies = partial.policies;
-    }
-    if (canDo(role, 'admins')) {
-      partial.admins = [...document.querySelectorAll('[data-arow]')].map(row => ({
-        email: (row.querySelector('[data-af="email"]')?.value || '').trim().toLowerCase(),
-        role: row.querySelector('[data-af="role"]')?.value || 'support' }))
-        .filter(a => a.email.includes('@') && ROLES[a.role]);
-      if (!partial.admins.some(a => a.role === 'owner')) {
-        $('#sErr').textContent = 'لازم مالك واحد على الأقل في القائمة حتى لا تقفل على نفسك.';
-        return;
-      }
-      admins = partial.admins;
-    }
-    sSave.disabled = true;
-    try {
-      await saveSettings(withAudit(partial, 'حفظ السياسات والصلاحيات', ''));
-      $('#sMsg').textContent = 'حُفظت الإعدادات ✓';
-      toast('حُفظت السياسات والصلاحيات ✓');
-    } catch { $('#sErr').textContent = 'تعذر الحفظ — تأكد من النت وصلاحيتك.'; }
-    finally { sSave.disabled = false; }
-  };
-  const currentSettings = () => ({ products, delivery, eta: generalEta, coupons,
-    admins, policies, pickup, reviews, reviewModeration, qa: qaList, qaModeration,
-    lowStockThreshold });
-  const downloadJson = (name, obj) => {
-    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name; a.click();
-    URL.revokeObjectURL(a.href);
-  };
-  const settingsExport = $('#settingsExport');
-  if (settingsExport) settingsExport.onclick = () => {
-    downloadJson('manzelia-settings-' + new Date().toISOString().slice(0, 10) + '.json',
-      buildSettingsExport(currentSettings()));
-    toast('صُدّرت نسخة إعدادات المتجر ✓');
-  };
-  const importFile = $('#settingsImportFile');
-  if (importFile) importFile.onchange = async () => {
-    const f = importFile.files?.[0]; if (!f) return;
-    const box = $('#settingsImportPreview');
-    let obj = null;
-    try { obj = JSON.parse(await f.text()); } catch {}
-    if (!obj) { box.innerHTML = '<p class="err">الملف ليس JSON صالحاً — لم يتغيّر شيء.</p>'; return; }
-    const v = validateSettingsImport(obj, SESSION.email);
-    if (!v.ok) {
-      box.innerHTML = '<div class="alert"><b>رُفض الاستيراد — لم يتغيّر شيء:</b><br>'
-        + v.errors.map(esc).join('<br>') + '</div>';
-      return;
-    }
-    // تصدير نسخة احتياطية من الحالية قبل أي استيراد
-    downloadJson('manzelia-settings-backup-before-import-'
-      + new Date().toISOString().slice(0, 10) + '.json',
-      buildSettingsExport(currentSettings()));
-    const sm = v.summary;
-    box.innerHTML = `<div class="bank-card"><b>معاينة النسخة المستوردة</b>
-      ${sm.exportedAt ? ' — صُدّرت ' + esc(fmtDate(sm.exportedAt)) : ''}
-      <br>${sm.products} منتج · ${sm.cities} مدينة توصيل · ${sm.coupons} كوبون ·
-      ${sm.admins} عضو إدارة · ${sm.reviews} تقييم · ${sm.qa} سؤال مجاب ·
-      استلام من المجمع: ${sm.pickup ? 'مفعّل' : 'غير مفعّل'}
-      <br>صُدّرت الآن نسخة احتياطية من إعداداتك الحالية قبل الاستيراد.
-      <br><b>الاستيراد يستبدل إعدادات المتجر الحالية بهذه النسخة.</b>
-      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-       <button class="btn" id="settingsImportConfirm" type="button">تأكيد الاستيراد</button>
-       <button class="btn ghost" id="settingsImportCancel" type="button">إلغاء</button>
-      </div></div>`;
-    $('#settingsImportCancel').onclick = () => { box.innerHTML = ''; importFile.value = ''; };
-    $('#settingsImportConfirm').onclick = async ev => {
-      ev.target.disabled = true; ev.target.textContent = 'جارٍ الاستيراد…';
-      try {
-        await saveSettings(withAudit(v.value, 'استيراد نسخة إعدادات',
-          sm.products + ' منتج'));
-        await loadSettings();
-        toast('استُوردت نسخة الإعدادات ونُشرت ✓');
-        route();
-      } catch {
-        ev.target.disabled = false; ev.target.textContent = 'تأكيد الاستيراد';
-        box.insertAdjacentHTML('beforeend',
-          '<p class="err">تعذر الاستيراد — تأكد من النت وصلاحيتك. إعداداتك الحالية لم تتغيّر.</p>');
-      }
-    };
-  };
-  const downloadCsv = (name, text) => {
-    const blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name; a.click();
-    URL.revokeObjectURL(a.href);
-  };
-  const exportBtn = $('#exportCsv');
-  if (exportBtn) exportBtn.onclick = () => downloadCsv('manzelia-orders.csv', ordersCsv(A.orders));
-  const exportRep = $('#exportReports');
-  if (exportRep) exportRep.onclick = () => downloadCsv('manzelia-report.csv',
-    reportsCsv(buildReports(A.orders, products, new Date(), lowStockThreshold)));
-  const couponSync = $('#couponSync');
-  if (couponSync) couponSync.onclick = async () => {
-    couponSync.disabled = true;
-    coupons = coupons.map(c => ({ ...c,
-      usedCount: A.orders.filter(o => o.payload?.coupon?.code === c.code
-        && !['cancelled', 'refunded'].includes(o.status)).length }));
-    try {
-      await saveSettings(withAudit({ coupons }, 'مزامنة عدّاد الكوبونات',
-        coupons.map(c => c.code + '=' + c.usedCount).join('، ')));
-      toast('زُومِن عدّاد استخدام الكوبونات من الطلبات ✓'); route();
-    } catch { couponSync.disabled = false; toast('تعذرت المزامنة — تأكد من النت وصلاحيتك'); }
-  };
-  const saveReviews = async action => {
-    await saveSettings(withAudit({ reviews, reviewModeration }, action, ''));
-    await loadAdminData(); route();
-  };
-  document.querySelectorAll('[data-rvapprove]').forEach(b => b.onclick = async () => {
-    const x = A.pendingReviews.find(y => y.ref === b.dataset.rvapprove); if (!x) return;
-    const r = normalizeReview({ ...x.payload, id: x.ref, at: x.created_at,
-      verified: reviewVerified(x) });
-    if (!r) { toast('هذا التقييم ناقص البيانات — ارفضه'); return; }
-    b.disabled = true;
-    reviews = [r, ...reviews.filter(y => y.id !== r.id)];
-    reviewModeration = { ...reviewModeration,
-      approvedIds: [...new Set([...reviewModeration.approvedIds, x.ref])] };
-    try { await saveReviews('اعتماد تقييم'); toast('نُشر التقييم ✓'); }
-    catch { b.disabled = false; toast('تعذر نشر التقييم — تأكد من النت وصلاحيتك'); }
-  });
-  document.querySelectorAll('[data-rvreject]').forEach(b => b.onclick = async () => {
-    b.disabled = true;
-    reviewModeration = { ...reviewModeration,
-      rejectedIds: [...new Set([...reviewModeration.rejectedIds, b.dataset.rvreject])] };
-    try { await saveReviews('رفض تقييم'); toast('رُفض التقييم ولن يظهر'); }
-    catch { b.disabled = false; toast('تعذر رفض التقييم'); }
-  });
-  document.querySelectorAll('[data-rvremove]').forEach(b => b.onclick = async () => {
-    if (!await askConfirm('حذف هذا التقييم من النشر؟', '', 'حذف')) return;
-    b.disabled = true;
-    reviews = reviews.filter(r => r.id !== b.dataset.rvremove);
-    reviewModeration = { approvedIds: reviewModeration.approvedIds.filter(id => id !== b.dataset.rvremove),
-      rejectedIds: [...new Set([...reviewModeration.rejectedIds, b.dataset.rvremove])] };
-    try { await saveReviews('حذف تقييم منشور'); toast('حُذف التقييم من النشر'); }
-    catch { b.disabled = false; toast('تعذر حذف التقييم'); }
-  });
-  const cAddBtn = $('#courierAdd');
-  if (cAddBtn) cAddBtn.onclick = async () => {
-    const name = $('#courierName').value.trim(), phone = normalizePhone($('#courierPhone').value);
-    if (name.length < 2) { $('#courierMsg').textContent = 'اكتب اسم المندوب أولاً.'; return; }
-    cAddBtn.disabled = true;
-    try {
-      const code = newCourierCode();
-      await sbAuth('hoor_couriers', { method: 'POST', body: { name, phone, active: true,
-        token_hash: await sha256Hex(code),
-        permissions: { see_phone: $('#permPhone').checked, share_location: $('#permLoc').checked,
-          can_fail: $('#permFail').checked } } });
-      await persistAudit('إضافة مندوب', name);
-      await loadAdminData(); route();
-      const el = $('#courierCode');
-      if (el) el.innerHTML = 'رمز دخول المندوب ' + esc(name) +
-        ' (يظهر مرة واحدة — انسخه الآن): <b dir="ltr" style="font-size:20px">' + esc(code) + '</b>';
-    } catch { $('#courierMsg').textContent = 'تعذر إضافة المندوب — تأكد من النت وصلاحيتك.';
-      cAddBtn.disabled = false; }
-  };
-  document.querySelectorAll('[data-ctoggle]').forEach(b => b.onclick = async () => {
-    const c = A.couriers.find(x => x.id === b.dataset.ctoggle); if (!c) return;
-    if (c.active && !await askConfirm('إيقاف المندوب ' + c.name + ' فوراً؟', 'لن يقدر على دخول حسابه حتى تفعّله من جديد.', 'إيقاف')) return;
-    try {
-      await sbAuth('hoor_couriers?id=eq.' + encodeURIComponent(c.id),
-        { method: 'PATCH', body: { active: !c.active, updated_at: new Date().toISOString() } });
-      await persistAudit(c.active ? 'إيقاف مندوب' : 'تفعيل مندوب', c.name);
-      await loadAdminData(); route();
-    } catch { toast('تعذر تغيير حالة المندوب'); }
-  });
-  document.querySelectorAll('[data-crenew]').forEach(b => b.onclick = async () => {
-    const c = A.couriers.find(x => x.id === b.dataset.crenew); if (!c) return;
-    if (!await askConfirm('رمز دخول جديد للمندوب ' + c.name + '؟', 'الرمز القديم يقف فوراً.', 'إنشاء رمز جديد')) return;
-    try {
-      const code = newCourierCode();
-      await sbAuth('hoor_couriers?id=eq.' + encodeURIComponent(c.id),
-        { method: 'PATCH', body: { token_hash: await sha256Hex(code), active: true,
-          updated_at: new Date().toISOString() } });
-      await loadAdminData(); route();
-      const el = $('#courierCode');
-      if (el) el.innerHTML = 'رمز دخول المندوب ' + esc(c.name) +
-        ' الجديد (يظهر مرة واحدة): <b dir="ltr" style="font-size:20px">' + esc(code) + '</b>';
-    } catch { toast('تعذر تجديد الرمز'); }
-  });
-  document.querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => {
-    const c = A.couriers.find(x => x.id === b.dataset.cdel); if (!c) return;
-    if (!await askConfirm('حذف المندوب ' + c.name + ' نهائياً؟', '', 'حذف')) return;
-    try {
-      await sbAuth('hoor_couriers?id=eq.' + encodeURIComponent(c.id), { method: 'DELETE' });
-      await persistAudit('حذف مندوب', c.name);
-      await loadAdminData(); route();
-    } catch { toast('تعذر حذف المندوب'); }
-  });
-}
-
 // ---------- التوجيه ----------
 const NAV = [['#/', 'الرئيسية', ''], ['#/categories', 'الأقسام', ''], ['#/search', 'المنتجات', ''],
   ['#/cart', 'السلة', ''], ['#/account', 'حسابي', '']];
 function renderNav(path) {
+  if (ADMIN_APP) { $('#mainNav').innerHTML = ''; $('#bottomNav').innerHTML = ''; return; }
   const on = n => (path === n[0].slice(2) || (path === '' && n[0] === '#/')) ? 'on' : '';
   $('#mainNav').innerHTML = NAV.map(n => `<a href="${n[0]}" class="${on(n)}">${n[1]}</a>`).join('')
-    + `<a href="#/orders" class="${path === 'orders' ? 'on' : ''}">طلباتي</a>`
-    + `<a href="#/admin" class="${path === 'admin' ? 'on' : ''}">لوحة الإدارة</a>`;
+    + `<a href="#/orders" class="${path === 'orders' ? 'on' : ''}">طلباتي</a>`;
   $('#bottomNav').innerHTML = `<div class="in">${NAV.map(n =>
     `<a href="${n[0]}" class="${on(n)}"><span class="ic">${n[2]}</span>${n[1]}${n[0] === '#/cart' && cart.count ? `<span class="badge">${cart.count}</span>` : ''}</a>`).join('')}</div>`;
 }
@@ -3507,12 +2262,15 @@ function renderCmpBar() {
 }
 function printInvoice(text) {
   const el = $('#printArea'); el.textContent = text;
+  if (ADMIN_APP && window.Native?.printPage) {
+    try { Native.printPage('فاتورة منزلية حور العين'); return; } catch {}
+  }
   setTimeout(() => window.print(), 50);
 }
 function route(keepScroll) {
   clearInterval(chatTimer);
   const h = location.hash.slice(2) || '';
-  const [path, qs] = h.split('?');
+  let [path, qs] = h.split('?');
   const q = new URLSearchParams(qs || '');
   const app = $('#app'); let html = '';
   if (path === '' || path === '/') html = vHome();
@@ -3530,7 +2288,6 @@ function route(keepScroll) {
   else if (path.startsWith('receipt/')) html = vReceipt(safeDecode(path.slice(8)));
   else if (path === 'favorites') html = vFavorites();
   else if (path === 'notifications') html = vNotifications();
-  else if (path === 'admin') html = vAdmin();
   else if (path === 'support') html = vSupport();
   else if (path === 'compare') html = vCompare();
   else if (path === 'delivery') html = vDelivery();
@@ -3654,7 +2411,6 @@ function bind(path) {
     };
     refreshAllStatuses(true);
   }
-  if (path === 'admin') bindAdmin();
   if (path === 'favorites') {
     const addAll = $('#favAddAll');
     if (addAll) addAll.onclick = () => {
@@ -3764,22 +2520,11 @@ handleRecoveryHash();
 route();
 loadSettings().then(() => route());
 retryQueues().then(() => refreshAllStatuses(true));
-setInterval(async () => {
+setInterval(() => {
   if (document.visibilityState === 'visible') refreshAllStatuses(true);
-  if (A.loaded && SESSION && !document.hidden) {
-    const before = new Set(A.orders.map(o => o.ref));
-    try { await loadAdminData();
-      const fresh = A.orders.filter(o => !before.has(o.ref));
-      if (fresh.length) { notify('طلب جديد في منزلية حور العين',
-        fresh.map(o => o.ref).join('، '), fresh[0].ref);
-        toast('وصل طلب جديد: ' + fresh[0].ref);
-        const typing = document.activeElement
-          && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
-        if (location.hash.includes('admin') && A.tab === 'orders' && !typing) route(); }
-    } catch {}
-  }
 }, 45000);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (!ADMIN_APP && 'serviceWorker' in navigator)
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
 </body>
 </html>
