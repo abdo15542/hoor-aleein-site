@@ -206,6 +206,16 @@ details.policy{border-bottom:1px solid var(--line);padding:14px 0}
 details.policy summary{font-weight:800;cursor:pointer;font-size:16px}
 details.policy div{color:var(--ink);margin-top:8px;white-space:pre-wrap;font-size:14.5px}
 .buybar{display:none}
+.cmpbar{position:fixed;bottom:66px;inset-inline:12px;z-index:41;background:var(--ink);color:#fff;border-radius:6px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.cmpbar a{background:var(--clay);color:#fff;font-weight:700;padding:9px 18px;border-radius:6px}
+.cmp-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.cmp-wrap table{border-collapse:collapse;width:100%;min-width:520px}
+.cmp-wrap th,.cmp-wrap td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;font-size:14px}
+.cmp-wrap th:first-child,.cmp-wrap td:first-child{color:var(--muted);font-weight:700;width:24%}
+#printArea{display:none}
+@media print{body>*{display:none!important}#printArea{display:block!important;font-family:Tahoma,Arial,sans-serif;white-space:pre-wrap;line-height:1.9;padding:24px;font-size:15px}}
+.voice-btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;min-width:48px;min-height:48px;font-weight:700;padding:0 14px}
+.voice-btn.listening{background:var(--clay);color:#fff}
 @media(max-width:760px){
  .buybar{display:flex;gap:10px;position:fixed;bottom:57px;inset-inline:0;z-index:39;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 14px;align-items:center}
  .buybar .bp{font-weight:800;color:var(--clay-d);white-space:nowrap}
@@ -249,12 +259,13 @@ details.policy div{color:var(--ink);margin-top:8px;white-space:pre-wrap;font-siz
 <footer>
  <div class="fwrap">
   <div><h4>منزلية حور العين</h4><p style="font-size:14px">مواد وأدوات منزلية، توصيل لمدينتك ودفع عند الاستلام أو بالتحويل.</p></div>
-  <div><h4>المتجر</h4><a href="#/categories">الأقسام</a><a href="#/search">كل المنتجات</a><a href="#/favorites">المفضلة</a></div>
+  <div><h4>المتجر</h4><a href="#/categories">الأقسام</a><a href="#/search">كل المنتجات</a><a href="#/search?sale=1">العروض</a><a href="#/compare">مقارنة المنتجات</a><a href="#/favorites">المفضلة</a></div>
   <div><h4>حسابي</h4><a href="#/account">حسابي</a><a href="#/orders">طلباتي وتتبعها</a><a href="#/notifications">الإشعارات</a></div>
-  <div><h4>مساعدة</h4><a href="#/support">الدعم والأسئلة الشائعة</a><a href="#/support">التوصيل والإرجاع</a><a href="#/admin">لوحة الإدارة</a></div>
+  <div><h4>مساعدة</h4><a href="#/support">الدعم والأسئلة الشائعة</a><a href="#/delivery">رسوم التوصيل لمدينتك</a><a href="#/support">التوصيل والإرجاع</a><a href="#/admin">لوحة الإدارة</a></div>
  </div>
 </footer>
 <nav class="bottom-nav" id="bottomNav"></nav>
+<div id="cmpBar"></div><div id="printArea" aria-hidden="true"></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"><span></span></div>
 <script type="module">
 import { CATEGORIES, SEED_PRODUCTS, Cart, esc, cleanText, validateCheckout, validateProduct,
@@ -264,7 +275,9 @@ import { CATEGORIES, SEED_PRODUCTS, Cart, esc, cleanText, validateCheckout, vali
   deliveryCode, productStock, variantPrice, variantStock, variantKey, priceLabel,
   stockLabel, fmtMoney, catName, ROLES, resolveRole, canDo, buildReports, applyStockDelta,
   firstAvailableVariant, lowStockList, ordersCsv, reportsCsv, validateReview, normalizeReview,
-  reviewSummary, eligibleReviewOrder, auditEntry, appendAudit, validateAddress, addressKey }
+  reviewSummary, eligibleReviewOrder, auditEntry, appendAudit, validateAddress, addressKey,
+  effectivePrice, discountPct, validateQuestion, normalizeQa, compareRows, searchSuggestions,
+  deliveryCities, filterAdminOrders, duplicateProduct, buildInvoiceText }
   from './core.js';
 
 const SB = 'https://xodyghjchhkhiqevtpad.supabase.co';
@@ -312,6 +325,10 @@ const store = {
 let products = SEED_PRODUCTS.map(normalizeProduct);
 let delivery = {}, coupons = [], policies = {}, admins = [], generalEta = '';
 let reviews = [], reviewModeration = { approvedIds: [], rejectedIds: [] };
+let qaList = [], qaModeration = { approvedIds: [], rejectedIds: [] };
+let compareIds = store.get('compare', []);
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
 let auditLog = [], lowStockThreshold = 5;
 let settingsLoaded = false;
 const cart = new Cart(store.get('cart', []));
@@ -425,19 +442,34 @@ async function loadSettings() {
     reviews = ((v2 && v2.reviews) || []).map(normalizeReview).filter(Boolean);
     reviewModeration = { approvedIds: v2?.reviewModeration?.approvedIds || [],
       rejectedIds: v2?.reviewModeration?.rejectedIds || [] };
+    qaList = ((v2 && v2.qa) || []).map(normalizeQa).filter(Boolean);
+    qaModeration = { approvedIds: v2?.qaModeration?.approvedIds || [],
+      rejectedIds: v2?.qaModeration?.rejectedIds || [] };
     auditLog = (v2 && Array.isArray(v2.auditLog)) ? v2.auditLog : [];
     lowStockThreshold = Number.isFinite(Number(v2?.lowStockThreshold))
       ? Math.max(0, Math.min(1000, Math.floor(Number(v2.lowStockThreshold)))) : 5;
     settingsLoaded = true;
   } catch {}
-  // مزامنة أسعار/مخزون السلة مع الكتالوج الحالي
-  for (const item of [...cart.items.values()]) {
-    const p = products.find(x => x.id === item.id);
-    if (!p) continue;
-    const v = p.variants.find(x => variantKey(p.id, x) === item.key);
-    item.price = v ? variantPrice(p, v) : p.price;
-    item.name = p.name;
+  // مزامنة أسعار/مخزون السلة مع الكتالوج الحالي — منتج حُذف/أُخفي يخرج من السلة،
+  // والكمية لا تتجاوز المتوفر الحقيقي الآن
+  if (settingsLoaded) {
+    let removed = 0, capped = 0;
+    for (const item of [...cart.items.values()]) {
+      const p = products.find(x => x.id === item.id);
+      if (!p || p.active === false) { cart.items.delete(item.key); removed++; continue; }
+      const v = p.variants.find(x => variantKey(p.id, x) === item.key);
+      const st = v ? variantStock(p, v) : productStock(p);
+      if (st !== null && st !== undefined && st <= 0) { cart.items.delete(item.key); removed++; continue; }
+      if (st != null && item.qty > st) { item.qty = st; capped++; }
+      item.price = v ? variantPrice(p, v) : p.price;
+      item.name = p.name; item.img = p.img || '';
+    }
+    if (removed || capped) setTimeout(() => toast(removed
+      ? 'حُدّثت سلتك: منتج لم يعد معروضاً أُزيل منها'
+      : 'حُدّثت كمية في سلتك حسب المتوفر الآن'), 600);
   }
+  compareIds = compareIds.filter(id => { const p = prod(id); return p && p.active !== false; });
+  store.set('compare', compareIds);
   saveCart();
 }
 
@@ -511,18 +543,19 @@ function card(p) {
   const fav = favs.includes(p.id), s = productStock(p);
   return `<article class="card">
    <a class="ph" style="background:${esc(p.bg)}" href="#/product/${encodeURIComponent(p.id)}" aria-label="${esc(p.name)}">${imgHTML(p)}
-    ${s === 0 ? '<span class="tag out">نفد</span>' : p.isNew ? '<span class="tag">جديد</span>' : p.oldPrice ? '<span class="tag">عرض</span>' : ''}</a>
+    ${s === 0 ? '<span class="tag out">نفد</span>' : discountPct(p) ? `<span class="tag">خصم ${discountPct(p)}٪</span>` : p.isNew ? '<span class="tag">جديد</span>' : ''}</a>
    <button class="fav ${fav ? 'on' : ''}" data-fav="${esc(p.id)}" aria-label="المفضلة"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20.5S3.5 15 3.5 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>
    <div class="bd"><span class="cat-name">${esc(catName(p.cat))}</span>
     <h3><a href="#/product/${encodeURIComponent(p.id)}">${esc(p.name)}</a></h3>
     ${p.spec ? `<span class="spec">${esc(p.spec)}</span>` : ''}
     ${(()=>{const r=reviewSummary(reviews,p.id);return r.count?`<span class="spec">★ ${r.avg} (${r.count} تقييم مشترٍ)</span>`:''})()}
     ${priceHtml(p)} ${stockHtml(p)}
-    <div class="row"><button class="add" data-add="${esc(p.id)}" ${s === 0 ? 'disabled' : ''}>${s === 0 ? 'غير متوفر' : 'أضف للسلة'}</button></div>
+    <div class="row"><button class="add" data-add="${esc(p.id)}" ${s === 0 ? 'disabled' : ''}>${s === 0 ? 'غير متوفر' : 'أضف للسلة'}</button>
+    <button class="chip" data-compare="${esc(p.id)}" type="button" aria-pressed="${compareIds.includes(p.id)}">${compareIds.includes(p.id) ? 'في المقارنة ✓' : 'قارن'}</button></div>
    </div></article>`;
 }
 function addToCart(id, variant, qty) {
-  const p = prod(id); if (!p) return;
+  const p = prod(id); if (!p || p.active === false) { toast('هذا المنتج لم يعد معروضاً'); return false; }
   const r = cart.add(p, variant, qty || 1);
   if (!r.ok) { toast(r.error); return false; }
   saveCart(); toast('أُضيف إلى السلة ✓'); return true;
@@ -530,7 +563,7 @@ function addToCart(id, variant, qty) {
 function couponCheck(subtotal) {
   if (!couponState?.code) return null;
   const c = coupons.find(x => x.code === couponState.code);
-  const usedByMe = myOrders.filter(o => o.couponCode === couponState.code).length;
+  const usedByMe = myOrders.filter(o => o.couponCode === couponState.code && !['cancelled', 'refunded'].includes(o.status)).length;
   return validateCoupon(c, subtotal, new Date(), usedByMe);
 }
 function totalsHTML(t, city) {
@@ -565,10 +598,11 @@ function vHome() {
   <div class="sec-head"><h2>منتجاتنا</h2><a href="#/search">عرض الكل ←</a></div>
   ${avail.length ? `<div class="grid">${avail.slice(0, 8).map(card).join('')}</div>`
     : '<div class="empty">لا منتجات معروضة بعد — تابعنا، الجديد قريب.</div>'}
+  ${(()=>{const off=vis.filter(p=>discountPct(p)>0&&productStock(p)!==0);return off.length?`<div class="sec-head"><h2>عروض حقيقية</h2><a href="#/search?sale=1">كل العروض ←</a></div><div class="grid">${off.slice(0,8).map(card).join('')}</div>`:''})()}
   ${fresh.length ? `<div class="sec-head"><h2>وصل حديثاً</h2></div><div class="grid">${fresh.map(card).join('')}</div>` : ''}
   ${(()=>{const rv=recentViewed.map(prod).filter(p=>p&&p.active!==false).slice(0,8);return rv.length?`<div class="sec-head"><h2>شاهدت مؤخراً</h2></div><div class="grid">${rv.map(card).join('')}</div>`:''})()}
   <div class="strip">
-   <div><b>توصيل لمدينتك</b><p>رسوم التوصيل تظهر حسب مدينتك قبل تأكيد الطلب.</p></div>
+   <div><b>توصيل لمدينتك</b><p>رسوم التوصيل تظهر حسب مدينتك قبل تأكيد الطلب. <a href="#/delivery" style="color:var(--clay);font-weight:700">اعرف رسم مدينتك</a></p></div>
    <div><b>الدفع</b><p>عند الاستلام، أو تحويل بنكي يُجهَّز الطلب بعد تأكيد وصول المبلغ.</p></div>
    <div><b>إلغاء وإرجاع</b><p>اطلب الإلغاء أو الإرجاع من صفحة طلبك مباشرة.</p></div>
    <div><b>تتبع طلبك</b><p>حالة التنفيذ والدفع والشحنة واضحة في «طلباتي».</p></div>
@@ -583,18 +617,23 @@ function vSearch(q) {
   if (term) { recentSearches = [term, ...recentSearches.filter(x => x !== term)].slice(0, 6);
     store.set('recentSearches', recentSearches); }
   const avail = q.get('avail') || '';
+  const sale = q.get('sale') === '1';
   let pmin = q.get('min') ? Number(q.get('min')) : null;
   let pmax = q.get('max') ? Number(q.get('max')) : null;
   if (pmin !== null && pmax !== null && pmin > pmax) [pmin, pmax] = [pmax, pmin];
   const keep = over => { const u = new URLSearchParams();
-    const cur = { q: term, cat, sort, avail, min: pmin ?? '', max: pmax ?? '', ...over };
+    const cur = { q: term, cat, sort, avail, sale: sale ? '1' : '', min: pmin ?? '', max: pmax ?? '', ...over };
     for (const [k, v] of Object.entries(cur)) if (v !== '' && v != null) u.set(k, v);
     return '#/search' + (u.toString() ? '?' + u.toString() : ''); };
-  const list = filterProducts(products, { query: term, cat, sort, avail, priceMin: pmin, priceMax: pmax });
-  const title = term ? `نتائج البحث عن «${esc(term)}»` : cat ? catName(cat) : 'كل المنتجات';
+  const ratings = {};
+  for (const p of products) { const r = reviewSummary(reviews, p.id); if (r.count) ratings[p.id] = r; }
+  const list = filterProducts(products, { query: term, cat, sort, avail, onSale: sale,
+    priceMin: pmin, priceMax: pmax, ratings });
+  const title = term ? `نتائج البحث عن «${esc(term)}»` : sale ? 'العروض' : cat ? catName(cat) : 'كل المنتجات';
   return `<h1 class="page">${title}</h1><p class="sub">${list.length} منتج</p>
   <form class="toolbar" id="searchForm" role="search">
-   <label class="hsearch" style="display:flex;flex:1;min-width:180px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> <input name="q" value="${esc(term)}" placeholder="ابحث في المتجر…" aria-label="بحث"></label>
+   <label class="hsearch" style="display:flex;flex:1;min-width:180px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> <input name="q" id="searchQ" list="searchSug" value="${esc(term)}" placeholder="ابحث في المتجر…" aria-label="بحث" autocomplete="off"><datalist id="searchSug"></datalist></label>
+   <button class="voice-btn" id="voiceBtn" type="button" aria-label="بحث صوتي">🎙 صوتي</button>
    <input type="number" name="min" min="0" placeholder="السعر من" value="${pmin ?? ''}" aria-label="السعر من">
    <input type="number" name="max" min="0" placeholder="إلى" value="${pmax ?? ''}" aria-label="السعر إلى">
    <select name="sort" aria-label="الترتيب">
@@ -604,13 +643,18 @@ function vSearch(q) {
     <option value="high" ${sort === 'high' ? 'selected' : ''}>السعر: من الأعلى</option>
     <option value="name" ${sort === 'name' ? 'selected' : ''}>الاسم</option>
     <option value="avail" ${sort === 'avail' ? 'selected' : ''}>المتوفر أولاً</option>
+    <option value="rating" ${sort === 'rating' ? 'selected' : ''}>الأعلى تقييماً</option>
+    <option value="sale" ${sort === 'sale' ? 'selected' : ''}>أكبر خصم</option>
    </select>
+   <input type="hidden" name="cat" value="${esc(cat)}"><input type="hidden" name="avail" value="${esc(avail)}">
+   <input type="hidden" name="sale" value="${sale ? '1' : ''}">
    <button class="btn" type="submit">بحث</button></form>
   ${!term && recentSearches.length ? `<div class="filters" aria-label="بحثك الأخير"><span style="align-self:center;color:var(--muted);font-weight:700;font-size:13px">بحثك الأخير:</span>${recentSearches.map(t=>`<a class="chip" href="#/search?q=${encodeURIComponent(t)}">${esc(t)}</a>`).join('')}<button class="chip" id="clearSearches" type="button">مسح</button></div>` : ''}
   <div class="filters">
    <a class="chip ${!cat ? 'on' : ''}" href="${keep({ cat: '' })}">الكل</a>
    ${CATEGORIES.map(c => `<a class="chip ${cat === c.id ? 'on' : ''}" href="${keep({ cat: c.id })}">${c.name}</a>`).join('')}
    <a class="chip ${avail === 'in' ? 'on' : ''}" href="${keep({ avail: avail === 'in' ? '' : 'in' })}">المتوفر فقط</a>
+   <a class="chip ${sale ? 'on' : ''}" href="${keep({ sale: sale ? '' : '1' })}">العروض فقط</a>
   </div>
   ${list.length ? `<div class="grid">${list.map(card).join('')}</div>`
    : `<div class="empty">لا منتجات مطابقة هنا بعد.<br><br><a class="btn" href="#/search">عرض كل المنتجات</a></div>`}`;
@@ -620,7 +664,7 @@ function vProduct(id) {
   const p = prod(id);
   if (p) { recentViewed = [p.id, ...recentViewed.filter(x => x !== p.id)].slice(0, 12);
     store.set('recent', recentViewed); }
-  if (!p) return `<div class="empty">هذا المنتج غير موجود.<br><br><a class="btn" href="#/search">كل المنتجات</a></div>`;
+  if (!p || p.active === false) return `<div class="empty">هذا المنتج غير موجود أو لم يعد معروضاً.<br><br><a class="btn" href="#/search">كل المنتجات</a></div>`;
   const variants = p.variants.length ? p.variants
     : [{ sku: p.sku || '', color: '', size: '', price: null, stock: null }];
   const firstAvail = firstAvailableVariant(p);
@@ -646,6 +690,7 @@ function vProduct(id) {
     <span class="qty"><button id="qMinus" aria-label="إنقاص">−</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></span>
     <button class="btn ghost" data-fav="${esc(p.id)}">${favs.includes(p.id) ? 'في المفضلة ✓' : 'أضف للمفضلة'}</button>
     <button class="btn ghost" data-share="${esc(p.id)}" type="button">مشاركة المنتج</button>
+    <button class="btn ghost" data-compare="${esc(p.id)}" type="button">${compareIds.includes(p.id) ? 'في المقارنة ✓' : 'أضف للمقارنة'}</button>
    </div>
    ${productStock(p) === 0 ? `<div class="panel" style="margin-top:16px"><h3>نفد من المخزون</h3>
     <p style="color:var(--muted);font-size:14px;margin-bottom:10px">اترك رقم هاتفك ويتواصل معك المجمع عند توفره.</p>
@@ -665,9 +710,65 @@ function vProduct(id) {
     <tr><td>الدفع</td><td>عند الاستلام أو تحويل بنكي</td></tr>
    </table>
   </div></div>
+  ${qaHTML(p)}
   ${reviewsHTML(p)}
   ${rel.length ? `<div class="sec-head"><h2>قد يعجبك أيضاً</h2></div><div class="grid">${rel.map(card).join('')}</div>` : ''}
   <div class="buybar"><span class="bp" id="buybarPrice"></span><button class="btn" id="buybarBuy" type="button">اشترِ الآن</button></div>`;
+}
+function qaHTML(p) {
+  const list = qaList.filter(x => x.productId === p.id);
+  return `<div class="sec-head"><h2>أسئلة عن المنتج</h2></div>
+  <div class="panel">
+   ${list.length ? list.map(x => `<div class="notif-item"><div style="flex:1">
+     <b>${esc(x.name)}:</b> ${esc(x.question)}
+     <div style="margin-top:4px"><b style="color:var(--clay-d)">${STORE}:</b> ${esc(x.answer)}</div>
+     ${x.at ? `<small style="color:var(--muted)">${esc(fmtDate(x.at))}</small>` : ''}</div></div>`).join('')
+    : '<p style="color:var(--muted)">لا أسئلة مجاب عنها بعد — اسألنا وسنجيبك هنا بعد مراجعة سؤالك.</p>'}
+   <h3>اسأل عن هذا المنتج</h3>
+   <div class="field"><label for="qaQ">سؤالك</label>
+    <textarea id="qaQ" rows="2" maxlength="400" placeholder="مثال: هل يناسب فرن الغاز؟"></textarea></div>
+   <div class="frow">
+    <div class="field"><label for="qaName">اسمك</label><input id="qaName" maxlength="60" value="${esc(customer.name)}"></div>
+    <div class="field"><label for="qaPhone">هاتفك (اختياري — لنعلمك بالجواب)</label>
+     <input id="qaPhone" inputmode="tel" maxlength="20" value="${esc(customer.phone)}" placeholder="09xxxxxxxx"></div>
+   </div>
+   <div class="err" id="qaErr"></div><div class="okmsg" id="qaMsg"></div>
+   <button class="btn" id="qaSubmit" type="button">إرسال السؤال للمجمع</button>
+  </div>`;
+}
+function vCompare() {
+  const list = compareIds.map(prod).filter(p => p && p.active !== false);
+  if (!list.length) return `<h1 class="page">مقارنة المنتجات</h1>
+   <div class="empty">لم تختر منتجات للمقارنة بعد — اضغط «قارن» على أي منتج (حتى 3 منتجات).<br><br>
+   <a class="btn" href="#/search">تصفح المنتجات</a></div>`;
+  const rows = compareRows(list, reviews);
+  return `<h1 class="page">مقارنة المنتجات</h1><p class="sub">${list.length} من 3 — بيانات حقيقية من المتجر فقط</p>
+  <div class="cmp-wrap"><table>
+   <tr><th></th>${list.map(p => `<th><a href="#/product/${encodeURIComponent(p.id)}">${esc(p.name)}</a>
+     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+     <button class="add" style="flex:0;padding:9px 16px" data-add="${esc(p.id)}" ${productStock(p) === 0 ? 'disabled' : ''}>أضف للسلة</button>
+     <button class="chip" data-compare="${esc(p.id)}" type="button">إزالة</button></div></th>`).join('')}</tr>
+   ${rows.map(r => `<tr><td>${esc(r.label)}</td>${r.values.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}
+  </table></div>
+  <button class="btn ghost" id="cmpClear" type="button" style="margin-top:14px">مسح المقارنة</button>
+  <a class="btn" href="#/search" style="margin-top:14px">أضف منتجاً آخر</a>`;
+}
+function vDelivery() {
+  const cities = deliveryCities(delivery);
+  return `<h1 class="page">رسوم التوصيل لمدينتك</h1>
+  <p class="sub">الرسوم والمدة كما حددها المجمع — لا أرقام إلا المسعّرة فعلاً</p>
+  <div class="panel" style="max-width:640px;margin-bottom:16px"><h2>اعرف رسم مدينتك</h2>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="dlCity" list="dlCities" maxlength="40" placeholder="اكتب مدينتك" value="${esc(customer.city)}"
+     aria-label="مدينتك" style="flex:1;min-width:170px;border:1.5px solid var(--line);border-radius:6px;padding:12px 14px;min-height:48px">
+    <datalist id="dlCities">${cities.map(c => `<option value="${esc(c.city)}">`).join('')}</datalist>
+    <button class="btn" id="dlCheck" type="button">اعرف الرسم</button></div>
+   <div id="dlResult" style="margin-top:12px"></div></div>
+  ${cities.length ? `<div class="panel"><h2>المدن المسعّرة (${cities.length})</h2>
+   ${cities.map(c => `<div class="totals"><div><span>${esc(c.city)}${c.eta ? ' — ' + esc(c.eta) : ''}</span>
+     <b>${c.fee !== null ? money(c.fee) : 'يُؤكد عند الطلب'}</b></div></div>`).join('')}</div>`
+   : '<div class="empty">لم تُسعَّر مدن بعد — رسم التوصيل لمدينتك يُؤكد معك عند الطلب، بلا رسوم مفاجئة.</div>'}
+  ${generalEta ? `<p class="note">وقت توصيل عام: ${esc(generalEta)}</p>` : ''}`;
 }
 function reviewsHTML(p) {
   const sum = reviewSummary(reviews, p.id);
@@ -696,7 +797,7 @@ function reviewsHTML(p) {
   </div>`;
 }
 function bindProduct(id) {
-  const p = prod(id); if (!p) return;
+  const p = prod(id); if (!p || p.active === false) return;
   const variants = p.variants.length ? p.variants
     : [{ sku: p.sku || '', color: '', size: '', price: null, stock: null }];
   const upd = () => {
@@ -779,6 +880,28 @@ function bindProduct(id) {
       rvBtn.textContent = 'أُرسل التقييم ✓';
     };
   }
+  const qaBtn = $('#qaSubmit');
+  if (qaBtn) qaBtn.onclick = async () => {
+    const v = validateQuestion({ question: $('#qaQ').value, name: $('#qaName').value,
+      phone: $('#qaPhone').value });
+    if (!v.ok) { $('#qaErr').textContent = v.error; return; }
+    const asked = store.get('askedQa', []);
+    const sig = p.id + '|' + v.value.question;
+    if (asked.includes(sig)) { $('#qaMsg').textContent = 'سؤالك وصلنا من قبل ✓ سنجيبك هنا.'; return; }
+    qaBtn.disabled = true;
+    const ref = makeOrderRef().replace('MV2-', 'MV2-Q-');
+    const payload = { type: 'product_question', store: STORE, channel: 'manzelia-v2', ref,
+      date: new Date().toISOString(), productId: p.id, productName: p.name,
+      question: v.value.question, name: v.value.name, phone: v.value.phone,
+      text: `سؤال عن منتج — ${STORE}\nالمنتج: ${p.name}\nالسؤال: ${v.value.question}\nالاسم: ${v.value.name}${v.value.phone ? '\nالهاتف: ' + v.value.phone : ''}` };
+    const sent = await anonInsert('hoor_inquiries', ref, payload);
+    if (!sent) queuePush('inqqueue', { ref, payload });
+    store.set('askedQa', [...asked, sig].slice(-50));
+    qaBtn.textContent = 'أُرسل السؤال ✓';
+    $('#qaMsg').textContent = sent
+      ? 'وصل سؤالك إلى المجمع ✓ جوابه يظهر هنا بعد مراجعته.'
+      : 'حُفظ سؤالك وسيُرسل عند عودة النت ✓';
+  };
   upd();
 }
 function vCart() {
@@ -1084,6 +1207,7 @@ function vOrderDetail(code) {
       `<p style="font-size:14px">• ${esc(statusLabel(h.status))} — ${esc(fmtDate(h.at))}${h.note ? ' — ' + esc(h.note) : ''}</p>`).join('')}` : ''}
     <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
      <button class="chip" id="odRefresh">تحديث الحالة</button>
+     <button class="chip" id="odInvoice" type="button">فاتورة الطلب (طباعة/حفظ)</button>
      <a class="chip" href="#/chat/${encodeURIComponent(o.code)}">محادثة المجمع</a>
      ${o.paymentMethod === 'transfer' ? `<a class="chip" href="#/receipt/${encodeURIComponent(o.code)}">إرسال الواصل</a>` : ''}
      ${['transferred', 'confirmed'].includes(o.status) && !o.received
@@ -1143,6 +1267,12 @@ function bindOrderDetail(code) {
     } else if (announce) toast('تعذّر جلب الحالة الآن — تأكد من الاتصال');
   };
   $('#odRefresh').onclick = () => refresh(true);
+  const inv = $('#odInvoice');
+  if (inv) inv.onclick = () => printInvoice(buildInvoiceText({
+    ref: o.code, date: fmtDate(o.createdAt),
+    customer: { name: o.name, phone: o.phone, city: o.city },
+    items: o.items || [], pricing: o.pricing || {},
+    paymentMethod: o.paymentMethod, bank: o.bank, status: o.status }));
   const rec = $('#odReceived');
   if (rec) rec.onclick = async () => {
     if (o.received) return;
@@ -1159,6 +1289,14 @@ function bindOrderDetail(code) {
     const reason = cleanText($('#cancelReason').value, 300);
     if (reason.length < 3) { $('#odErr').textContent = 'اكتب سبب الإلغاء أولاً'; return; }
     cancel.disabled = true;
+    if (o.status === 'pending_send' && !o.sent) {
+      // الطلب لم يصل المجمع أصلاً: يُحذف من قائمة الانتظار ولا يُرسل لاحقاً
+      store.set('queue', store.get('queue', []).filter(e => e.ref !== o.code));
+      o.status = 'cancelled'; o.history = [...(o.history || []),
+        { status: 'cancelled', at: new Date().toISOString(), note: 'ألغيت طلبك قبل إرساله' }];
+      saveMyOrders(); route();
+      toast('أُلغي طلبك قبل إرساله للمجمع ✓'); return;
+    }
     await sendOrderRequest(o, 'cancel_request', reason);
     $('#odMsg').textContent = 'وصل طلب الإلغاء إلى المجمع ✓ سيؤكده لك في محادثة الطلب.';
     notify('طلب إلغاء مرسل', `طلبك ${o.code} بانتظار تأكيد المجمع`, o.code);
@@ -1453,6 +1591,8 @@ function vAccount() {
    <a href="#/cart"><span>السلة (${cart.count})</span><span>←</span></a>
    <a href="#/notifications"><span>الإشعارات</span><span>←</span></a>
    <a href="#/support"><span>الدعم والمساعدة</span><span>←</span></a>
+   <a href="#/delivery"><span>رسوم التوصيل لمدينتك</span><span>←</span></a>
+   <a href="#/compare"><span>مقارنة المنتجات (${compareIds.length})</span><span>←</span></a>
   </div><div class="panel"><h2 id="authTitle">تسجيل الدخول</h2>
    <div class="field" id="authNameWrap" hidden><label for="acName">الاسم</label><input id="acName" autocomplete="name" maxlength="60"></div>
    <div class="field"><label for="acEmail">البريد الإلكتروني</label><input id="acEmail" type="email" autocomplete="email" dir="ltr" style="text-align:left"></div>
@@ -1472,12 +1612,20 @@ function vAccount() {
     <a href="#/notifications"><span>الإشعارات</span><span>←</span></a>
     ${myRole() ? '<a href="#/admin"><span>لوحة الإدارة</span><span>←</span></a>' : ''}
     <a href="#/support"><span>الدعم والمساعدة</span><span>←</span></a>
+    <a href="#/delivery"><span>رسوم التوصيل لمدينتك</span><span>←</span></a>
+    <a href="#/compare"><span>مقارنة المنتجات (${compareIds.length})</span><span>←</span></a>
    </div>
+   ${installPrompt ? '<button class="btn block" id="installBtn" style="margin-bottom:10px">ثبّت المتجر على هاتفك</button>' : ''}
    <button class="btn ghost block" id="acLogout">تسجيل الخروج</button>
   </div>${addressesHTML()}</div>`;
 }
 function bindAccount() {
   bindAddresses();
+  const ib = $('#installBtn');
+  if (ib) ib.onclick = async () => { try { await installPrompt.prompt();
+    const r = await installPrompt.userChoice;
+    if (r?.outcome === 'accepted') toast('ثُبّت المتجر على هاتفك ✓');
+    installPrompt = null; route(); } catch {} };
   const logout = $('#acLogout');
   if (logout) {
     logout.onclick = async () => {
@@ -1598,7 +1746,7 @@ function vSupport() {
 
 // ---------- لوحة الإدارة بصلاحيات ----------
 const A = { orders: [], proofs: [], requests: [], messages: [], couriers: [],
-  assignments: [], pendingReviews: [], tab: 'orders', chatOpen: new Set(),
+  assignments: [], pendingReviews: [], pendingQuestions: [], tab: 'orders', chatOpen: new Set(), oq: '', ostatus: '',
   loaded: false, canRead: false, err: '' };
 // سجل عمليات: يُلحق بكل حفظ إعدادات، أو يُحفظ وحده بعد عمليات الطلبات/المندوبين
 function withAudit(partial, action, detail) {
@@ -1630,6 +1778,11 @@ async function loadAdminData() {
     && !reviewModeration.approvedIds.includes(x.ref)
     && !reviewModeration.rejectedIds.includes(x.ref)
     && !reviews.some(r => r.id === x.ref));
+  A.pendingQuestions = (inquiries || []).filter(x => x.payload?.type === 'product_question'
+    && x.payload?.store === STORE
+    && !qaModeration.approvedIds.includes(x.ref)
+    && !qaModeration.rejectedIds.includes(x.ref)
+    && !qaList.some(q => q.id === x.ref));
   A.messages = (messages || []).filter(m => refs.has(m.ref));
   A.loaded = true;
   try {
@@ -1697,14 +1850,17 @@ async function changeOrderStatus(o, st, customBody, note) {
     let stockSign = 0;
     if (ACCEPT.includes(st) && !o.payload?.stockDeducted) stockSign = -1;
     if (RELEASE.includes(st) && o.payload?.stockDeducted) stockSign = 1;
-    let prevProducts = null;
+    let prevProducts = null, stockChanged = false;
     if (stockSign) {
+      await loadSettings().catch(() => {}); // أحدث كتالوج قبل الخصم حتى لا نكتب فوق تعديل جهاز آخر
       const res = applyStockDelta(products, o.payload?.items || [], stockSign);
-      if (res.changed) { prevProducts = products; products = res.products;
+      if (res.changed) { prevProducts = products; products = res.products; stockChanged = true;
         await saveSettings({ products }); }
     }
     const payload = withHistory(o, st, note || '');
-    if (stockSign) payload.stockDeducted = stockSign < 0;
+    // العلم فقط إن خُصم/أُرجع فعلياً — وإلا إرجاع لاحق يخترع مخزوناً لم يُخصم
+    if (stockChanged) payload.stockDeducted = stockSign < 0;
+    else if (stockSign > 0) payload.stockDeducted = false;
     let row;
     try { row = await patchOrder(o, payload, st); }
     catch (e) { if (prevProducts) { products = prevProducts;
@@ -1782,6 +1938,7 @@ function adminOrderHTML(o, role) {
        : '<div style="font-size:13px;color:var(--muted)">لا مندوبين مفعّلين — أضف مندوباً من تبويب «المندوبون».</div>'}
     </div>` : ''}
    <button class="chip" data-ochat="${esc(o.id)}">محادثة الزبون (${msgs.length})</button>
+   <button class="chip" data-oinvoice="${esc(o.id)}" type="button">فاتورة (طباعة)</button>
    ${A.chatOpen.has(o.id) ? `<div class="chatbox">${msgs.length ? msgs.map(m =>
      `<div class="msg ${m.sender === 'owner' ? 'me' : 'them'}">${esc(m.body)}<small>${m.sender === 'owner' ? 'أنت' : 'الزبون'} · ${esc(fmtDate(m.created_at))}</small></div>`).join('')
      : '<p style="color:var(--muted)">لا رسائل بعد.</p>'}</div>
@@ -1847,13 +2004,14 @@ function adminProductsHTML() {
     ${p.img ? `<img src="${esc(p.img)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:6px">` : ''}
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-f="isNew" ${p.isNew ? 'checked' : ''} style="width:auto"> جديد</label>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-f="active" ${p.active !== false ? 'checked' : ''} style="width:auto"> معروض</label>
+    <button class="btn ghost" data-pdup="${i}" type="button">نسخ المنتج</button>
     <button class="btn ghost" data-pdel="${i}">حذف المنتج</button>
    </div>
    <textarea data-f="desc" rows="2" maxlength="500" placeholder="وصف دقيق للمنتج" style="width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:6px;padding:10px;background:#fff">${esc(p.desc || '')}</textarea>
    <h3>المتغيرات (لون / مقاس / SKU / سعر / مخزون) — سطر لكل متغير: اللون | المقاس | SKU | السعر | المخزون</h3>
    <textarea data-f="variants" rows="3" placeholder="مثال: أبيض | كبير | MV2-001-W | 50 | 10 — اترك السعر/المخزون فارغاً ليُؤكدا عند الطلب"
      style="width:100%;border:1.5px solid var(--line);border-radius:6px;padding:10px;background:#fff">${esc((p.variants || [])
-       .filter(v => v.color || v.size || v.sku)
+       .filter(v => v.color || v.size || v.sku || v.price != null || v.stock != null)
        .map(v => [v.color, v.size, v.sku, v.price ?? '', v.stock ?? ''].join(' | ')).join('\n'))}</textarea>
   </div>`).join('');
   const cities = Object.keys(delivery); while (cities.length < 4) cities.push('');
@@ -1963,6 +2121,28 @@ function adminReviewsHTML() {
      <button class="chip" data-rvremove="${esc(r.id)}" style="margin-top:10px">حذف من النشر</button>
     </div>`).join('') : '<p style="color:var(--muted)">لا تقييمات منشورة بعد.</p>'}`;
 }
+function adminQuestionsHTML() {
+  return `<h2>أسئلة منتجات بانتظار جوابك (${A.pendingQuestions.length})</h2>
+  <p class="note">اكتب الجواب وانشره — يظهر السؤال والجواب في صفحة المنتج للزبائن. لا يُنشر شيء قبل جوابك.</p>
+  ${A.pendingQuestions.length ? A.pendingQuestions.map(x => { const q = x.payload;
+    return `<div class="order-card">
+     <b>${esc(q.productName || q.productId || '')}</b>
+     <p style="margin:8px 0">${esc(q.question || '')}</p>
+     <div style="color:var(--muted);font-size:13px">${esc(q.name || '')}${q.phone ? ' · <span dir="ltr">' + esc(q.phone) + '</span>' : ''} · ${esc(fmtDate(x.created_at))}</div>
+     <div class="field" style="margin-top:10px"><label for="qa-ans-${esc(x.ref)}">جواب المجمع</label>
+      <textarea id="qa-ans-${esc(x.ref)}" rows="2" maxlength="600" placeholder="اكتب الجواب كما سيظهر للزبائن"></textarea></div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn green" data-qaapprove="${esc(x.ref)}">نشر السؤال والجواب</button>
+      <button class="btn red" data-qareject="${esc(x.ref)}">رفض السؤال</button>
+     </div></div>`; }).join('')
+   : '<div class="empty">لا أسئلة معلّقة.</div>'}
+  <h2 style="margin-top:24px">أسئلة منشورة (${qaList.length})</h2>
+  ${qaList.length ? qaList.map(q => `<div class="order-card">
+     <b>${esc(prod(q.productId)?.name || q.productId)}</b>
+     <p style="margin:8px 0">${esc(q.name)}: ${esc(q.question)}<br><b style="color:var(--clay-d)">المجمع:</b> ${esc(q.answer)}</p>
+     <button class="chip" data-qaremove="${esc(q.id)}">حذف من النشر</button></div>`).join('')
+   : '<p style="color:var(--muted)">لا أسئلة منشورة بعد.</p>'}`;
+}
 function adminAuditHTML() {
   const rows = [...auditLog].reverse();
   return `<h2>سجل عمليات الإدارة</h2>
@@ -1990,10 +2170,12 @@ function vAdmin() {
    <p style="color:var(--muted);margin-top:8px">إن كنت المالك، ادخل ببريد المالك نفسه الذي تدير به مجمع حور العين.</p>
    <button class="btn ghost" id="oLogout" style="margin-top:14px">تسجيل الخروج</button></div>`;
   const tabs = [['orders', 'الطلبات'], ['reviews', 'التقييمات' + (A.pendingReviews.length ? ` (${A.pendingReviews.length})` : '')],
+    ['questions', 'أسئلة المنتجات' + (A.pendingQuestions.length ? ` (${A.pendingQuestions.length})` : '')],
     ['products', 'المنتجات والتوصيل والكوبونات'], ['couriers', 'المندوبون'],
     ['reports', 'التقارير'], ['settings', 'السياسات والصلاحيات'], ['audit', 'سجل العمليات']]
     .filter(([id]) => id === 'orders'
       || (id === 'reviews' && canDo(role, 'reviews'))
+      || (id === 'questions' && canDo(role, 'questions'))
       || (id === 'reports' && canDo(role, 'reports'))
       || (id === 'products' && canDo(role, 'products'))
       || (id === 'couriers' && canDo(role, 'couriers'))
@@ -2009,10 +2191,23 @@ function vAdmin() {
         ? `<div class="alert"><b>${A.pendingReviews.length} تقييم بانتظار مراجعتك</b> في تبويب التقييمات.</div>` : '')
       + (A.requests.length
         ? `<div class="alert"><b>${A.requests.length} طلب إلغاء/إرجاع</b> من الزبائن — تفاصيلها داخل كل طلب.</div>` : '')
-      + (A.orders.length ? A.orders.map(o => adminOrderHTML(o, role)).join('')
-        : '<div class="empty">لا طلبات منزلية واصلة بعد.</div>');
+      + (A.pendingQuestions.length && canDo(role, 'questions')
+        ? `<div class="alert"><b>${A.pendingQuestions.length} سؤال منتج بانتظار جوابك</b> في تبويب أسئلة المنتجات.</div>` : '')
+      + `<div class="toolbar"><input id="oSearch" type="search" value="${esc(A.oq)}"
+          placeholder="ابحث برقم الطلب أو الاسم أو الهاتف أو المدينة أو المنتج" aria-label="بحث في الطلبات"
+          style="flex:1;min-width:200px;border:1px solid var(--line);border-radius:6px;padding:11px 14px;min-height:48px">
+         <select id="oStatusFilter" aria-label="فلتر الحالة">
+          <option value="">كل الحالات</option>
+          ${Object.entries(ORDER_STATUS).filter(([k]) => k !== 'pending_send')
+            .map(([k, v]) => `<option value="${k}" ${A.ostatus === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+         </select>
+         <button class="btn ghost" id="oSearchBtn" type="button">بحث</button></div>`
+      + (() => { const list = filterAdminOrders(A.orders, A.oq, A.ostatus);
+          return list.length ? `<p class="sub">${list.length} طلب</p>` + list.map(o => adminOrderHTML(o, role)).join('')
+            : '<div class="empty">لا طلبات مطابقة لبحثك/فلترك.</div>'; })();
   }
   else if (A.tab === 'reviews') body = adminReviewsHTML();
+  else if (A.tab === 'questions') body = adminQuestionsHTML();
   else if (A.tab === 'audit') body = adminAuditHTML();
   else if (A.tab === 'products') body = adminProductsHTML();
   else if (A.tab === 'couriers') body = adminCouriersHTML();
@@ -2152,6 +2347,61 @@ function bindAdmin() {
   if (refresh) refresh.onclick = async () => {
     await loadAdminData().catch(() => {}); await loadSettings(); route(); toast('حُدّثت البيانات ✓');
   };
+  const oSearchBtn = $('#oSearchBtn');
+  if (oSearchBtn) {
+    const go = () => { A.oq = $('#oSearch').value.trim(); A.ostatus = $('#oStatusFilter').value; route(); };
+    oSearchBtn.onclick = go;
+    $('#oSearch').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    $('#oStatusFilter').addEventListener('change', go);
+  }
+  document.querySelectorAll('[data-oinvoice]').forEach(b => b.onclick = () => {
+    const o = A.orders.find(x => x.id === b.dataset.oinvoice); if (!o) return;
+    const p = o.payload || {}, c = p.customer || {};
+    printInvoice(buildInvoiceText({ ref: o.ref, date: fmtDate(o.created_at),
+      customer: c, items: p.items || [], pricing: p.pricing || {},
+      paymentMethod: p.paymentMethod, bank: p.bank, status: o.status }));
+  });
+  document.querySelectorAll('[data-pdup]').forEach(b => b.onclick = () => {
+    collectProductsDraft();
+    const src = products[Number(b.dataset.pdup)]; if (!src) return;
+    const copy = duplicateProduct(src, 'p-' + Date.now().toString(36));
+    products = [copy, ...products]; route();
+    toast('نُسخ المنتج مخفياً — عدّله ثم فعّل «معروض» واحفظ');
+  });
+  const saveQa = async action => {
+    await saveSettings(withAudit({ qa: qaList, qaModeration }, action, ''));
+    await loadAdminData(); route();
+  };
+  document.querySelectorAll('[data-qaapprove]').forEach(b => b.onclick = async () => {
+    const x = A.pendingQuestions.find(y => y.ref === b.dataset.qaapprove); if (!x) return;
+    const answer = cleanText($('#qa-ans-' + x.ref)?.value || '', 600);
+    if (answer.length < 2) { toast('اكتب جواب المجمع أولاً'); return; }
+    const entry = normalizeQa({ id: x.ref, productId: x.payload.productId,
+      question: x.payload.question, answer, name: x.payload.name, at: new Date().toISOString() });
+    if (!entry) { toast('هذا السؤال ناقص البيانات — ارفضه'); return; }
+    b.disabled = true;
+    qaList = [entry, ...qaList.filter(q => q.id !== entry.id)];
+    qaModeration = { ...qaModeration,
+      approvedIds: [...new Set([...qaModeration.approvedIds, x.ref])] };
+    try { await saveQa('نشر جواب سؤال منتج'); toast('نُشر السؤال والجواب في صفحة المنتج ✓'); }
+    catch { b.disabled = false; toast('تعذر النشر — تأكد من النت وصلاحيتك'); }
+  });
+  document.querySelectorAll('[data-qareject]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    qaModeration = { ...qaModeration,
+      rejectedIds: [...new Set([...qaModeration.rejectedIds, b.dataset.qareject])] };
+    try { await saveQa('رفض سؤال منتج'); toast('رُفض السؤال ولن يظهر'); }
+    catch { b.disabled = false; toast('تعذر الرفض'); }
+  });
+  document.querySelectorAll('[data-qaremove]').forEach(b => b.onclick = async () => {
+    if (!confirm('حذف هذا السؤال والجواب من النشر؟')) return;
+    b.disabled = true;
+    qaList = qaList.filter(q => q.id !== b.dataset.qaremove);
+    qaModeration = { approvedIds: qaModeration.approvedIds.filter(id => id !== b.dataset.qaremove),
+      rejectedIds: [...new Set([...qaModeration.rejectedIds, b.dataset.qaremove])] };
+    try { await saveQa('حذف سؤال منشور'); toast('حُذف من النشر'); }
+    catch { b.disabled = false; toast('تعذر الحذف'); }
+  });
   document.querySelectorAll('[data-ost]').forEach(b => b.onclick = async () => {
     const o = A.orders.find(x => x.id === b.dataset.oid); if (!o) return;
     b.disabled = true;
@@ -2413,7 +2663,21 @@ function renderNav(path) {
     `<a href="${n[0]}" class="${on(n)}"><span class="ic">${n[2]}</span>${n[1]}${n[0] === '#/cart' && cart.count ? `<span class="badge">${cart.count}</span>` : ''}</a>`).join('')}</div>`;
 }
 const safeDecode = x => { try { return decodeURIComponent(x); } catch { return x; } };
-function route() {
+function renderCmpBar() {
+  const bar = $('#cmpBar'); if (!bar) return;
+  const n = compareIds.length;
+  bar.innerHTML = (n && !location.hash.startsWith('#/compare'))
+    ? `<div class="cmpbar"><span>المقارنة: ${n} من 3 منتجات</span>
+       <span style="display:flex;gap:8px"><button id="cmpBarClear" type="button" style="color:#fff;font-weight:700">مسح</button>
+       <a href="#/compare">قارن الآن</a></span></div>` : '';
+  const c = $('#cmpBarClear');
+  if (c) c.onclick = () => { compareIds = []; store.set('compare', []); route(true); };
+}
+function printInvoice(text) {
+  const el = $('#printArea'); el.textContent = text;
+  setTimeout(() => window.print(), 50);
+}
+function route(keepScroll) {
   clearInterval(chatTimer);
   const h = location.hash.slice(2) || '';
   const [path, qs] = h.split('?');
@@ -2435,11 +2699,13 @@ function route() {
   else if (path === 'notifications') html = vNotifications();
   else if (path === 'admin') html = vAdmin();
   else if (path === 'support') html = vSupport();
+  else if (path === 'compare') html = vCompare();
+  else if (path === 'delivery') html = vDelivery();
   else html = `<div class="empty"><h1 class="page">هذه الصفحة غير موجودة</h1>
     <p>الرابط الذي فتحته غير صحيح أو نُقل.</p><br>
     <a class="btn" href="#/">الرئيسية</a> <a class="btn ghost" href="#/search">كل المنتجات</a></div>`;
   app.innerHTML = html;
-  renderNav(path); updateBadges(); window.scrollTo(0, 0);
+  renderNav(path); updateBadges(); renderCmpBar(); if (!keepScroll) window.scrollTo(0, 0);
   bind(path);
 }
 function bind(path) {
@@ -2448,13 +2714,49 @@ function bind(path) {
     e.preventDefault();
     const fd = new FormData(sf);
     const params = new URLSearchParams();
-    if (fd.get('q')) params.set('q', fd.get('q'));
-    if (fd.get('sort')) params.set('sort', fd.get('sort'));
-    if (fd.get('min')) params.set('min', fd.get('min'));
-    if (fd.get('max')) params.set('max', fd.get('max'));
+    for (const k of ['q', 'sort', 'min', 'max', 'cat', 'avail', 'sale'])
+      if (fd.get(k)) params.set(k, fd.get(k));
     location.hash = '#/search?' + params.toString();
   });
   if (sf) sf.querySelector('select[name="sort"]')?.addEventListener('change', () => sf.requestSubmit());
+  const sq = $('#searchQ');
+  if (sq) sq.addEventListener('input', () => {
+    $('#searchSug').innerHTML = searchSuggestions(products, sq.value)
+      .map(x => `<option value="${esc(x)}">`).join('');
+  });
+  const vb = $('#voiceBtn');
+  if (vb) vb.onclick = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('البحث الصوتي غير متاح في متصفحك — اكتب بحثك'); return; }
+    const rec = new SR(); rec.lang = 'ar-LY'; rec.interimResults = false;
+    vb.classList.add('listening'); vb.textContent = '🎙 أستمع…';
+    rec.onresult = e => {
+      const t = e.results?.[0]?.[0]?.transcript || '';
+      vb.classList.remove('listening'); vb.textContent = '🎙 صوتي';
+      if (t.trim()) location.hash = '#/search?q=' + encodeURIComponent(t.trim());
+    };
+    rec.onerror = () => { vb.classList.remove('listening'); vb.textContent = '🎙 صوتي';
+      toast('لم أسمعك جيداً — حاول مرة أخرى أو اكتب بحثك'); };
+    rec.onend = () => { vb.classList.remove('listening'); vb.textContent = '🎙 صوتي'; };
+    try { rec.start(); } catch { vb.classList.remove('listening'); vb.textContent = '🎙 صوتي'; }
+  };
+  if (path === 'compare') {
+    const cc = $('#cmpClear');
+    if (cc) cc.onclick = () => { compareIds = []; store.set('compare', []); route(); };
+  }
+  if (path === 'delivery') {
+    const check = () => {
+      const city = $('#dlCity').value.trim();
+      const d = deliveryFor(delivery, city);
+      $('#dlResult').innerHTML = !city ? ''
+        : d && d.fee !== null && d.fee !== undefined
+          ? `<p class="okmsg">التوصيل إلى ${esc(city)}: <b>${money(d.fee)}</b>${d.eta ? ' — ' + esc(d.eta) : ''}</p>`
+          : `<p style="color:var(--muted)">مدينتك غير مسعّرة بعد — رسم التوصيل إلى ${esc(city)} يُؤكد معك عند الطلب.</p>`;
+    };
+    $('#dlCheck').onclick = check;
+    $('#dlCity').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    if ($('#dlCity').value.trim()) check();
+  }
   if (path.startsWith('product/')) bindProduct(safeDecode(path.slice(8)));
   if (path === 'cart') {
     const apply = $('#applyCoupon');
@@ -2462,7 +2764,7 @@ function bind(path) {
       const code = $('#coupon').value.trim().toUpperCase();
       couponState = code ? { code } : null;
       store.set('coupon', couponState);
-      route();
+      route(true);
       if (code) {
         const sub = totalsFor(cart.toJSON(), delivery, customer.city, generalEta);
         const cc = couponCheck(sub.itemsTotal);
@@ -2544,13 +2846,22 @@ document.addEventListener('click', e => {
     const item = cart.items.get(inc.dataset.inc);
     if (item && !cart.setQty(inc.dataset.inc, item.qty + 1, prod(item.id)))
       toast('لا يمكن إضافة كمية أكبر من المتوفر');
-    saveCart(); route(); return;
+    saveCart(); route(true); return;
   }
   const dec = e.target.closest('[data-dec]');
   if (dec) {
     const item = cart.items.get(dec.dataset.dec);
     if (item) cart.setQty(dec.dataset.dec, item.qty - 1, prod(item.id));
-    saveCart(); route(); return;
+    saveCart(); route(true); return;
+  }
+  const cmp = e.target.closest('[data-compare]');
+  if (cmp) {
+    const id = cmp.dataset.compare;
+    if (compareIds.includes(id)) { compareIds = compareIds.filter(x => x !== id);
+      toast('أُزيل من المقارنة'); }
+    else if (compareIds.length >= 3) { toast('المقارنة لثلاثة منتجات كحد أقصى — أزل واحداً أولاً'); return; }
+    else { compareIds = [...compareIds, id]; toast('أُضيف للمقارنة ✓'); }
+    store.set('compare', compareIds); route(true); return;
   }
   const share = e.target.closest('[data-share]');
   if (share) {
@@ -2566,9 +2877,9 @@ document.addEventListener('click', e => {
     let added = 0, missing = 0;
     for (const i of (o?.items || [])) {
       const p = prod(i.id);
-      if (!p || productStock(p) === 0) { missing++; continue; }
-      const v = p.variants.find(x => (x.color || '') === (i.color || '') && (x.size || '') === (i.size || ''))
-        || p.variants[0];
+      if (!p || p.active === false || productStock(p) === 0) { missing++; continue; }
+      const exact = p.variants.find(x => (x.color || '') === (i.color || '') && (x.size || '') === (i.size || ''));
+      const v = (exact && variantStock(p, exact) !== 0) ? exact : firstAvailableVariant(p);
       const r = cart.add(p, v, i.qty || 1);
       if (r.ok) added++; else missing++;
     }
@@ -2582,7 +2893,7 @@ document.addEventListener('click', e => {
     recentSearches = []; store.set('recentSearches', []); route(); return;
   }
   const rm = e.target.closest('[data-rm]');
-  if (rm) { cart.setQty(rm.dataset.rm, 0); saveCart(); route(); return; }
+  if (rm) { cart.setQty(rm.dataset.rm, 0); saveCart(); route(true); return; }
 });
 $('#hSearch').addEventListener('keydown', e => {
   if (e.key === 'Enter') location.hash = '#/search?q=' + encodeURIComponent(e.target.value.trim());

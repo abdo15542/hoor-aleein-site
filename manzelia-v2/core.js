@@ -46,7 +46,7 @@ export function validateCheckout(input) {
   const address = cleanText(input?.address || '', 200);
   const note = cleanText(input?.note || '', 300);
   if (name.length < 2) errors.name = 'اكتب الاسم';
-  if (!/^(\+?218|0)?9[1-9]\d{7}$/.test(phone)) errors.phone = 'رقم هاتف ليبي غير صحيح';
+  if (!/^(\+?218|00218|0)?9[1-9]\d{7}$/.test(phone)) errors.phone = 'رقم هاتف ليبي غير صحيح';
   if (city.length < 2) errors.city = 'اكتب المدينة';
   return { ok: !Object.keys(errors).length, errors, value: { name, phone, city, address, note } };
 }
@@ -96,7 +96,6 @@ export function normalizeProduct(raw) {
   const v = validateProduct(raw);
   const p = v.value;
   p.id = cleanText(String(raw.id || ''), 60) || ('p-' + Math.abs([...p.name].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)).toString(36));
-  p.icon = '';
   // متغيرات مشتقة من ألوان/مقاسات قديمة إن لم توجد متغيرات صريحة
   if (!p.variants.length && (p.colors.length || p.sizes.length)) {
     const colors = p.colors.length ? p.colors : [''];
@@ -114,18 +113,40 @@ export function firstAvailableVariant(p) {
 export const variantPrice = (p, v) => (v && v.price !== null && v.price !== undefined) ? v.price : p.price;
 export const variantStock = (p, v) => (v && v.stock !== null && v.stock !== undefined) ? v.stock : p.stock;
 export function productStock(p) {
-  if (p.variants?.some(v => v.stock !== null && v.stock !== undefined))
-    return p.variants.reduce((a, v) => a + (v.stock ?? p.stock ?? 0), 0);
+  const vs = p.variants || [];
+  if (vs.length && vs.every(v => v.stock !== null && v.stock !== undefined))
+    return vs.reduce((a, v) => a + v.stock, 0);
+  if (vs.some(v => v.stock !== null && v.stock !== undefined) && p.stock == null) {
+    // بعض المتغيرات معلوم وبعضها لا: المجموع الحقيقي غير معلوم — لا نخترع رقماً،
+    // إلا إذا نفدت كل المعلومة ولا متغير مجهول متوفر... نبقيه مجهولاً بصدق.
+    return null;
+  }
   return p.stock;
 }
-export function priceLabel(p) {
-  const avail = (p.variants || []).filter(v => { const st = variantStock(p, v);
+// أرخص سعر فعلي لمتغير متوفر (سعر المتغير أو سعر المنتج) — لفلتر/ترتيب/بطاقة صادقة
+export function effectivePrice(p) {
+  const vs = p.variants || [];
+  if (!vs.length) return p.price ?? null;
+  const avail = vs.filter(v => { const st = variantStock(p, v);
     return st === null || st === undefined || st > 0; });
-  const vp = (avail.length ? avail : (p.variants || []))
-    .map(v => v.price).filter(x => x !== null && x !== undefined);
+  const pool = avail.length ? avail : vs;
+  const prices = pool.map(v => variantPrice(p, v)).filter(x => x !== null && x !== undefined);
+  return prices.length ? Math.min(...prices) : null;
+}
+export function discountPct(p) {
+  const cur = effectivePrice(p);
+  if (cur === null || !p.oldPrice || p.oldPrice <= cur) return 0;
+  return Math.round((1 - cur / p.oldPrice) * 100);
+}
+export function priceLabel(p) {
+  const vs = p.variants || [];
+  const avail = vs.filter(v => { const st = variantStock(p, v);
+    return st === null || st === undefined || st > 0; });
+  const pool = avail.length ? avail : vs;
+  const vp = pool.map(v => variantPrice(p, v)).filter(x => x !== null && x !== undefined);
   if (vp.length) {
     const min = Math.min(...vp), max = Math.max(...vp);
-    return min === max && min === p.price ? fmtMoney(min) : 'ابتداءً من ' + fmtMoney(min);
+    return min === max ? fmtMoney(min) : 'ابتداءً من ' + fmtMoney(min);
   }
   return (p.price === null || p.price === undefined)
     ? 'السعر يُؤكد عند الطلب' : fmtMoney(p.price);
@@ -142,27 +163,35 @@ export const fmtMoney = n => (Math.round(Number(n) * 100) / 100).toString().repl
 // ---------- بحث عربي متسامح وفلترة وترتيب ----------
 export function normalizeAr(s) {
   return String(s || '').toLowerCase().replace(/[إأآا]/g, 'ا').replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي').replace(/[\u064B-\u065F]/g, '').trim();
+    .replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/[\u064B-\u065F\u0640]/g, '').trim();
 }
 export function filterProducts(products, opts = {}) {
   const { query = '', cat = '', avail = '', sort = '', priceMin = null, priceMax = null,
-    favOnly = false, favs = [] } = opts;
-  const q = normalizeAr(cleanText(query, 80));
+    favOnly = false, favs = [], onSale = false, ratings = {} } = opts;
+  const tokens = normalizeAr(cleanText(query, 80)).split(/\s+/).filter(Boolean);
   let list = (products || []).filter(p => p.active !== false);
   if (cat) list = list.filter(p => p.cat === cat);
-  if (q) list = list.filter(p => normalizeAr(
-    `${p.name} ${p.desc || ''} ${p.spec || ''} ${p.sku || ''} ${catName(p.cat)}`).includes(q));
+  if (tokens.length) list = list.filter(p => {
+    const hay = normalizeAr(`${p.name} ${p.desc || ''} ${p.spec || ''} ${p.material || ''} ${p.sku || ''} ${(p.variants || []).map(v => (v.color || '') + ' ' + (v.size || '') + ' ' + (v.sku || '')).join(' ')} ${catName(p.cat)}`);
+    return tokens.every(t => hay.includes(t));
+  });
   if (favOnly) list = list.filter(p => favs.includes(p.id));
+  if (onSale) list = list.filter(p => discountPct(p) > 0);
   if (avail === 'in') list = list.filter(p => { const s = productStock(p); return s == null || s > 0; });
   if (avail === 'out') list = list.filter(p => productStock(p) === 0);
-  if (priceMin !== null && Number.isFinite(priceMin)) list = list.filter(p => p.price != null && p.price >= priceMin);
-  if (priceMax !== null && Number.isFinite(priceMax)) list = list.filter(p => p.price != null && p.price <= priceMax);
-  const pr = p => (p.price == null ? null : p.price);
+  if (priceMin !== null && Number.isFinite(priceMin)) list = list.filter(p => { const e = effectivePrice(p); return e != null && e >= priceMin; });
+  if (priceMax !== null && Number.isFinite(priceMax)) list = list.filter(p => { const e = effectivePrice(p); return e != null && e <= priceMax; });
+  const pr = p => effectivePrice(p);
   if (sort === 'low') list = [...list].sort((a, b) => (pr(a) ?? Infinity) - (pr(b) ?? Infinity));
   else if (sort === 'high') list = [...list].sort((a, b) => (pr(b) ?? -Infinity) - (pr(a) ?? -Infinity));
   else if (sort === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
   else if (sort === 'new') list = [...list].sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
   else if (sort === 'avail') list = [...list].sort((a, b) => (productStock(a) === 0 ? 1 : 0) - (productStock(b) === 0 ? 1 : 0));
+  else if (sort === 'rating') list = [...list].sort((a, b) =>
+    ((ratings[b.id]?.avg || 0) - (ratings[a.id]?.avg || 0))
+    || ((ratings[b.id]?.count || 0) - (ratings[a.id]?.count || 0)));
+  else if (sort === 'sale') list = [...list].sort((a, b) => discountPct(b) - discountPct(a));
   return list;
 }
 
@@ -401,8 +430,8 @@ export function deliveryCode(ref, phone) {
 
 // ---------- صلاحيات الإدارة ----------
 export const ROLES = {
-  owner: { label: 'المالك', can: ['orders', 'status', 'chat', 'products', 'coupons', 'delivery', 'policies', 'admins', 'reports', 'couriers', 'reviews', 'audit'] },
-  manager: { label: 'مدير متجر', can: ['orders', 'status', 'chat', 'products', 'coupons', 'delivery', 'reports', 'couriers', 'reviews'] },
+  owner: { label: 'المالك', can: ['orders', 'status', 'chat', 'products', 'coupons', 'delivery', 'policies', 'admins', 'reports', 'couriers', 'reviews', 'questions', 'audit'] },
+  manager: { label: 'مدير متجر', can: ['orders', 'status', 'chat', 'products', 'coupons', 'delivery', 'reports', 'couriers', 'reviews', 'questions'] },
   support: { label: 'دعم', can: ['orders', 'chat'] },
 };
 export function resolveRole(email, admins) {
@@ -599,8 +628,122 @@ export function validateAddress(input) {
     city: cleanText(input?.city || '', 40), address: cleanText(input?.address || '', 200) };
   if (a.name.length < 2) return { ok: false, error: 'اكتب الاسم' };
   if (a.city.length < 2) return { ok: false, error: 'اكتب المدينة' };
-  if (a.phone && !/^(\+?218|0)?9[1-9]\d{7}$/.test(a.phone))
+  if (a.phone && !/^(\+?218|00218|0)?9[1-9]\d{7}$/.test(a.phone))
     return { ok: false, error: 'رقم هاتف ليبي غير صحيح' };
   return { ok: true, value: a };
 }
 export const addressKey = a => [a?.phone || '', a?.city || '', a?.address || ''].join('|');
+
+
+// ---------- أسئلة المنتج (يسأل الزبون، يجيب المجمع، لا يُنشر إلا بعد المراجعة) ----------
+export function validateQuestion(input) {
+  const q = cleanText(input?.question || '', 400);
+  const name = cleanText(input?.name || '', 60);
+  const phone = cleanText(input?.phone || '', 20).replace(/[\s-]/g, '');
+  if (q.length < 4) return { ok: false, error: 'اكتب سؤالك عن المنتج' };
+  if (phone && !/^(\+?218|00218|0)?9[1-9]\d{7}$/.test(phone))
+    return { ok: false, error: 'رقم هاتف ليبي غير صحيح' };
+  return { ok: true, value: { question: q, name: name.split(' ')[0] || 'زبون', phone } };
+}
+export function normalizeQa(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const productId = cleanText(String(raw.productId || ''), 60);
+  const question = cleanText(raw.question || '', 400);
+  const answer = cleanText(raw.answer || '', 600);
+  if (!productId || question.length < 4 || answer.length < 2) return null;
+  return { id: cleanText(String(raw.id || ''), 60), productId, question, answer,
+    name: cleanText(raw.name || '', 60).split(' ')[0] || 'زبون',
+    at: cleanText(String(raw.at || ''), 40) };
+}
+
+// ---------- مقارنة منتجات (بيانات حقيقية فقط) ----------
+export function compareRows(products, reviews = []) {
+  const cell = v => (v === null || v === undefined || v === '') ? '—' : String(v);
+  const rows = [
+    ['السعر', p => priceLabel(p)],
+    ['قبل الخصم', p => p.oldPrice ? fmtMoney(p.oldPrice) : '—'],
+    ['التوفر', p => stockLabel(p)],
+    ['القسم', p => catName(p.cat)],
+    ['الخامة', p => cell(p.material)],
+    ['المواصفات', p => cell(p.spec)],
+    ['وحدة البيع', p => cell(p.unit)],
+    ['المتغيرات', p => (p.variants || []).filter(v => v.color || v.size)
+      .map(v => [v.color, v.size].filter(Boolean).join(' · ')).join('، ') || '—'],
+    ['تقييم المشترين', p => { const r = reviewSummary(reviews, p.id);
+      return r.count ? `★ ${r.avg} (${r.count})` : 'لا تقييم معتمد بعد'; }],
+  ];
+  return rows.map(([label, f]) => ({ label, values: (products || []).map(f) }));
+}
+
+// ---------- اقتراحات بحث من الكتالوج الحقيقي ----------
+export function searchSuggestions(products, query, limit = 6) {
+  const q = normalizeAr(cleanText(query, 80));
+  if (q.length < 2) return [];
+  const out = [];
+  for (const p of products || []) {
+    if (p.active === false) continue;
+    if (normalizeAr(p.name).includes(q) && !out.includes(p.name)) out.push(p.name);
+    const c = catName(p.cat);
+    if (c && normalizeAr(c).includes(q) && !out.includes(c)) out.push(c);
+    if (out.length >= limit) break;
+  }
+  return out.slice(0, limit);
+}
+
+// ---------- مدن التوصيل المسعّرة من المالك فقط ----------
+export function deliveryCities(delivery) {
+  if (!delivery || typeof delivery !== 'object') return [];
+  return Object.entries(delivery)
+    .filter(([, d]) => d && (d.fee !== null && d.fee !== undefined && Number.isFinite(Number(d.fee)) || d.eta))
+    .map(([city, d]) => ({ city, fee: d.fee != null && Number.isFinite(Number(d.fee)) ? Number(d.fee) : null,
+      eta: cleanText(d.eta || '', 80) }))
+    .sort((a, b) => a.city.localeCompare(b.city, 'ar'));
+}
+
+// ---------- بحث/فلترة طلبات الإدارة ----------
+export function filterAdminOrders(orders, query = '', status = '') {
+  const q = normalizeAr(cleanText(query, 80));
+  const digits = String(query || '').replace(/\D/g, '');
+  return (orders || []).filter(o => {
+    if (status && o.status !== status) return false;
+    if (!q && !digits) return true;
+    const p = o.payload || {}, c = p.customer || {};
+    const hay = normalizeAr(`${o.ref} ${c.name || ''} ${c.city || ''} ${(p.items || []).map(i => i.name).join(' ')}`);
+    return (q && hay.includes(q))
+      || (digits.length >= 4 && String(c.phone || '').replace(/\D/g, '').includes(digits));
+  });
+}
+
+// ---------- نسخ منتج (مخفي وبلا SKU حتى لا يتكرر ولا يُنشر بالخطأ) ----------
+export function duplicateProduct(p, newId) {
+  const copy = JSON.parse(JSON.stringify(p || {}));
+  copy.id = cleanText(String(newId || ''), 60);
+  copy.name = cleanText((copy.name || 'منتج') + ' — نسخة', 80);
+  copy.sku = ''; copy.active = false;
+  copy.variants = (copy.variants || []).map(v => ({ ...v, sku: '' }));
+  return normalizeProduct(copy);
+}
+
+// ---------- نص فاتورة طلب (طباعة/نسخ — أرقام الطلب نفسه فقط) ----------
+export function buildInvoiceText({ ref, date, customer = {}, items = [], pricing = {},
+  paymentMethod = '', bank = '', status = '' }) {
+  const lines = ['منزلية حور العين — فاتورة طلب', `رقم الطلب: ${ref || ''}`];
+  if (date) lines.push(`التاريخ: ${date}`);
+  if (customer.name) lines.push(`الزبون: ${customer.name}`);
+  if (customer.phone) lines.push(`الهاتف: ${customer.phone}`);
+  if (customer.city) lines.push(`المدينة: ${customer.city}`);
+  if (customer.address) lines.push(`العنوان: ${customer.address}`);
+  lines.push('————————————');
+  (items || []).forEach((i, n) => lines.push(
+    `${n + 1}. ${i.name}${i.color ? ' — ' + i.color : ''}${i.size ? ' (' + i.size + ')' : ''} × ${i.qty}` +
+    (i.price !== null && i.price !== undefined ? ` = ${fmtMoney(i.price * i.qty)}` : ' — السعر يُؤكد عند الطلب')));
+  lines.push('————————————');
+  lines.push(`المنتجات: ${pricing.itemsTotal != null ? fmtMoney(pricing.itemsTotal) : 'يُؤكد عند الطلب'}`);
+  if (pricing.discount) lines.push(`خصم الكوبون: −${fmtMoney(pricing.discount)}`);
+  lines.push(`التوصيل: ${pricing.fee != null ? fmtMoney(pricing.fee) : 'يُؤكد عند الطلب'}`);
+  lines.push(`المجموع: ${pricing.grand != null ? fmtMoney(pricing.grand) : 'يُؤكد عند الطلب'}`);
+  lines.push(paymentMethod === 'cod' ? 'الدفع: عند الاستلام'
+    : `الدفع: تحويل بنكي${bank ? ' — ' + bank : ''}`);
+  if (status) lines.push(`الحالة: ${statusLabel(status)}`);
+  return lines.join('\n');
+}
