@@ -1250,6 +1250,11 @@ function vCheckout() {
     <div class="field"><label for="coPreferred">الوقت المفضّل ${isPickup ? 'للاستلام' : 'للتوصيل'} (اختياري)</label>
      <input id="coPreferred" maxlength="80" value="${esc(draft.preferredTime || '')}" placeholder="مثال: غداً صباحاً / بعد العصر"></div>
     <div class="field"><label for="coNote">ملاحظة للطلب (اختياري)</label><textarea id="coNote" rows="2" maxlength="300">${esc(draft.note || '')}</textarea></div>
+    <div class="field"><label for="coGift">🎁 رسالة هدية تُرفق مع الطلب (اختياري)</label>
+     <textarea id="coGift" rows="2" maxlength="300" placeholder="مثال: كل عام وأنت بخير — من أحمد">${esc(draft.giftMessage || '')}</textarea></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:12px">
+     <input type="checkbox" id="coGiftHide" ${draft.giftHidePrice ? 'checked' : ''} style="width:19px;height:19px;accent-color:var(--clay)">
+     هذا الطلب هدية — لا تضع السعر في الفاتورة المرسلة</label>
     <label style="display:flex;gap:8px;align-items:center;font-weight:600">
      <input type="checkbox" id="coSaveAddr" style="width:19px;height:19px;accent-color:var(--clay)">
      احفظ هذا العنوان لطلباتي القادمة${SESSION ? ' في حسابي' : ' على هذا الجهاز'}</label>
@@ -1352,7 +1357,8 @@ function bindCheckout() {
     name: $('#coName').value, phone: $('#coPhone').value,
     altPhone: $('#coAltPhone')?.value || '', fulfillment: fulfillment(),
     city: $('#coCity')?.value || '', address: $('#coAddr')?.value || '',
-    note: $('#coNote').value, preferredTime: $('#coPreferred')?.value || '', geo });
+    note: $('#coNote').value, preferredTime: $('#coPreferred')?.value || '',
+    giftMessage: $('#coGift')?.value || '', giftHidePrice: !!$('#coGiftHide')?.checked, geo });
   let submitting = false;
   $('#coForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1434,7 +1440,7 @@ function bindCheckout() {
       myOrders = [{ code: ref, phone: cust.phone, name: cust.name, city: cust.city, bank,
         paymentMethod, fulfillment: cust.fulfillment,
         pickup: cust.fulfillment === 'pickup' ? { place: pickup.place, hours: pickup.hours } : null,
-        items: order.payload.items, pricing,
+        items: order.payload.items, pricing, gift: order.payload.gift,
         couponCode: cc?.ok ? cc.code : '',
         status: sent ? order.status : 'pending_send', initialStatus: order.status,
         history: order.payload.history, courier: null, courierStage: '',
@@ -1746,6 +1752,7 @@ function bindOrderDetail(code) {
   $('#odRefresh').onclick = () => refresh(true);
   const inv = $('#odInvoice');
   if (inv) inv.onclick = () => printInvoice(buildInvoiceText({
+    hidePrices: !!o.gift?.hidePrice, giftMessage: o.gift?.message || '',
     ref: o.code, date: fmtDate(o.createdAt),
     customer: { name: o.name, phone: o.phone, city: o.city },
     items: o.items || [], pricing: o.pricing || {},

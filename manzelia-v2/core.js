@@ -68,6 +68,8 @@ export function validateCheckout(input) {
   const address = cleanText(input?.address || '', 200);
   const note = cleanText(input?.note || '', 300);
   const preferredTime = cleanText(input?.preferredTime || '', 80);
+  const giftMessage = cleanText(input?.giftMessage || '', 300);
+  const giftHidePrice = input?.giftHidePrice === true;
   let geo = null;
   if (input?.geo && (input.geo.lat !== '' && input.geo.lat != null)) {
     const lat = parseAmount(input.geo.lat), lng = parseAmount(input.geo.lng);
@@ -82,7 +84,7 @@ export function validateCheckout(input) {
   if (altPhone && !validLibyanPhone(altPhone)) errors.altPhone = 'رقم الهاتف البديل غير صحيح';
   if (fulfillment === 'delivery' && city.length < 2) errors.city = 'اكتب المدينة';
   return { ok: !Object.keys(errors).length, errors,
-    value: { name, phone, altPhone, fulfillment, city, address, note, preferredTime, geo } };
+    value: { name, phone, altPhone, fulfillment, city, address, note, preferredTime, giftMessage, giftHidePrice, geo } };
 }
 
 export function validateVariant(v) {
@@ -205,6 +207,24 @@ export function normalizeAr(s) {
     .replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
     .replace(/[\u064B-\u065F\u0640]/g, '').trim();
 }
+// مرادفات ليبية شائعة لأدوات المنزل — بحث «كاشيك» يجد «ملعقة» وهكذا
+export const SEARCH_SYNONYMS = [
+  ['مق','كوب','كاس','كأس'],['فنجان','فناجين'],['صحن','طبق','صحون','اطباق'],
+  ['قدر','طنجرة','طنجره'],['مقلاة','طاوة','طاوه'],['ملعقة','كاشيك','ملاعق'],
+  ['شوكة','فركيتة','فركيته'],['سكين','موس'],['ابريق','إبريق','براد'],
+  ['منشر','نشر','تجفيف'],['سلة','سبت'],['طاولة','طاوله','ميز'],['مخدة','وسادة','مخده'],
+  ['منشفة','فوطة','فوطه'],['بطانية','بطانيه','حرام'],['فرن','كوشة','كوشه'],
+  ['مكنسة','مكنسه'],['ثلاجة','ثلاجه','فريزر'],['غسالة','غساله'],['خلاط','خلاطة'],
+  ['كرسي','كراسي'],['سرير','تخت'],['خزانة','دولاب','خزانه'],['مرآة','مراية','مرايه'],
+  ['سجادة','زربية','زربيه','سجاده'],['ستارة','ستاره'],['مصباح','لمبة','لمبه','ثريا'],
+  ['صينية','صينيه','سفرة'],['علبة','علبه','حافظة'],['مصفاة','مصفاه','غربال'],
+  ['مكواة','مكواه','حداد'],['دلو','سطل'],['جاروف','مجرفة'],['مبشرة','مبشره'],
+].map(g => g.map(w => normalizeAr(w)));
+export function tokenMatches(token, hay) {
+  if (hay.includes(token)) return true;
+  const group = SEARCH_SYNONYMS.find(g => g.includes(token));
+  return !!group && group.some(w => hay.includes(w));
+}
 export function filterProducts(products, opts = {}) {
   const { query = '', cat = '', avail = '', sort = '', priceMin = null, priceMax = null,
     favOnly = false, favs = [], onSale = false, ratings = {} } = opts;
@@ -213,7 +233,7 @@ export function filterProducts(products, opts = {}) {
   if (cat) list = list.filter(p => p.cat === cat);
   if (tokens.length) list = list.filter(p => {
     const hay = normalizeAr(`${p.name} ${p.desc || ''} ${p.spec || ''} ${p.material || ''} ${p.sku || ''} ${(p.variants || []).map(v => (v.color || '') + ' ' + (v.size || '') + ' ' + (v.sku || '')).join(' ')} ${catName(p.cat)}`);
-    return tokens.every(t => hay.includes(t));
+    return tokens.every(t => tokenMatches(t, hay));
   });
   if (favOnly) list = list.filter(p => favs.includes(p.id));
   if (onSale) list = list.filter(p => discountPct(p) > 0);
@@ -383,7 +403,8 @@ export function checkoutSignature({ items = [], customer = {}, paymentMethod = '
     name: customer.name || '', phone: phoneKey(customer.phone),
     altPhone: phoneKey(customer.altPhone), fulfillment: customer.fulfillment || 'delivery',
     city: cityKey(customer.city), address: customer.address || '',
-    preferredTime: customer.preferredTime || '',
+    preferredTime: customer.preferredTime || '', giftMessage: customer.giftMessage || '',
+    giftHidePrice: customer.giftHidePrice === true,
     geo: customer.geo ? [customer.geo.lat, customer.geo.lng] : null,
     paymentMethod, bank: paymentMethod === 'transfer' ? bank : '', couponCode: couponCode || '',
   });
@@ -475,6 +496,8 @@ export function buildOrder({ ref, idempotencyKey, items, customer, paymentMethod
     ...(geo ? [`الموقع: https://www.google.com/maps?q=${geo.lat},${geo.lng}`] : []),
     ...(customer.preferredTime ? [`الوقت المفضّل: ${customer.preferredTime}`] : []),
     ...(customer.note ? [`ملاحظات: ${customer.note}`] : []),
+    ...(customer.giftMessage ? [`🎁 رسالة هدية: ${customer.giftMessage}`] : []),
+    ...(customer.giftHidePrice ? ['🎁 هدية: لا تضع السعر في الفاتورة المرسلة'] : []),
     '————————————',
     paymentMethod === 'cod' ? (isPickup ? 'الدفع: عند الاستلام من المجمع' : 'الدفع: عند الاستلام')
       : `مصرف التحويل: ${bank}`,
@@ -494,7 +517,8 @@ export function buildOrder({ ref, idempotencyKey, items, customer, paymentMethod
       ...(geo ? { geo } : {}),
       preferredTime: customer.preferredTime || '',
       notes: customer.note || '', email: accountEmail || '' },
-    gift: null, schedule: null, familyName: '', contributors: [],
+    gift: (customer.giftMessage || customer.giftHidePrice)
+      ? { message: customer.giftMessage || '', hidePrice: customer.giftHidePrice === true } : null, schedule: null, familyName: '', contributors: [],
     text: lines.join('\n'),
     history: [{ status: initialStatus, at: createdAt, note: 'تم استلام طلبك' }],
     customerChoice: '' };
@@ -982,7 +1006,8 @@ export function duplicateProduct(p, newId) {
 
 // ---------- نص فاتورة طلب (طباعة/نسخ — أرقام الطلب نفسه فقط) ----------
 export function buildInvoiceText({ ref, date, customer = {}, items = [], pricing = {},
-  paymentMethod = '', bank = '', status = '', fulfillment = '' }) {
+  paymentMethod = '', bank = '', status = '', fulfillment = '', hidePrices = false,
+  giftMessage = '' }) {
   const lines = ['منزلية حور العين — فاتورة طلب', `رقم الطلب: ${ref || ''}`];
   if (date) lines.push(`التاريخ: ${date}`);
   if (customer.name) lines.push(`الزبون: ${customer.name}`);
@@ -992,13 +1017,16 @@ export function buildInvoiceText({ ref, date, customer = {}, items = [], pricing
   lines.push('————————————');
   (items || []).forEach((i, n) => lines.push(
     `${n + 1}. ${i.name}${i.color ? ' — ' + i.color : ''}${i.size ? ' (' + i.size + ')' : ''} × ${i.qty}` +
-    (i.price !== null && i.price !== undefined ? ` = ${fmtMoney(i.price * i.qty)}` : ' — السعر يُؤكد عند الطلب')));
+    (hidePrices ? '' : (i.price !== null && i.price !== undefined ? ` = ${fmtMoney(i.price * i.qty)}` : ' — السعر يُؤكد عند الطلب'))));
   lines.push('————————————');
-  lines.push(`المنتجات: ${pricing.itemsTotal != null ? fmtMoney(pricing.itemsTotal) : 'يُؤكد عند الطلب'}`);
-  if (pricing.discount) lines.push(`خصم الكوبون: −${fmtMoney(pricing.discount)}`);
-  lines.push(fulfillment === 'pickup' ? 'الاستلام: من المجمع (بلا رسم توصيل)'
-    : `التوصيل: ${pricing.fee != null ? fmtMoney(pricing.fee) : 'يُؤكد عند الطلب'}`);
-  lines.push(`المجموع: ${pricing.grand != null ? fmtMoney(pricing.grand) : 'يُؤكد عند الطلب'}`);
+  if (!hidePrices) {
+    lines.push(`المنتجات: ${pricing.itemsTotal != null ? fmtMoney(pricing.itemsTotal) : 'يُؤكد عند الطلب'}`);
+    if (pricing.discount) lines.push(`خصم الكوبون: −${fmtMoney(pricing.discount)}`);
+    lines.push(fulfillment === 'pickup' ? 'الاستلام: من المجمع (بلا رسم توصيل)'
+      : `التوصيل: ${pricing.fee != null ? fmtMoney(pricing.fee) : 'يُؤكد عند الطلب'}`);
+    lines.push(`المجموع: ${pricing.grand != null ? fmtMoney(pricing.grand) : 'يُؤكد عند الطلب'}`);
+  }
+  if (giftMessage) lines.push(`🎁 ${giftMessage}`);
   lines.push(paymentMethod === 'cod' ? 'الدفع: عند الاستلام'
     : `الدفع: تحويل بنكي${bank ? ' — ' + bank : ''}`);
   if (status) lines.push(`الحالة: ${statusLabel(status)}`);
@@ -1398,4 +1426,50 @@ export function priceWatchCheck(watches, products) {
       at: w.at || '' });
   }
   return { alerts, watches: next };
+}
+
+// ---------- قائمة تجهيز الطلب (للفريق/المندوب — بلا أسعار) ----------
+export function buildPackingText({ ref, date, customer = {}, items = [],
+  fulfillment = '', gift = null, code = '' }) {
+  const lines = ['منزلية حور العين — قائمة تجهيز طلب', `رقم الطلب: ${ref || ''}`];
+  if (date) lines.push(`التاريخ: ${date}`);
+  if (customer.name) lines.push(`الزبون: ${customer.name}`);
+  if (customer.phone) lines.push(`الهاتف: ${customer.phone}`);
+  if (customer.secondContact) lines.push(`هاتف بديل: ${customer.secondContact}`);
+  lines.push(fulfillment === 'pickup' ? 'الاستلام: من المجمع'
+    : `المدينة: ${customer.city || ''}`);
+  if (customer.address) lines.push(`العنوان: ${customer.address}`);
+  if (customer.preferredTime) lines.push(`الوقت المفضّل: ${customer.preferredTime}`);
+  if (customer.notes) lines.push(`ملاحظة الزبون: ${customer.notes}`);
+  lines.push('————————————', 'القطع المطلوب تجهيزها:');
+  let pieces = 0;
+  (items || []).forEach((i, n) => { pieces += Number(i.qty) || 0; lines.push(
+    `☐ ${n + 1}. ${i.name}${i.color ? ' — ' + i.color : ''}${i.size ? ' (' + i.size + ')' : ''}` +
+    `${i.sku ? ' [' + i.sku + ']' : ''} × ${i.qty}`); });
+  lines.push(`عدد القطع الكلي: ${pieces}`, '————————————');
+  if (gift?.message) lines.push(`🎁 رسالة هدية تُرفق مع الطلب: ${gift.message}`);
+  if (gift?.hidePrice) lines.push('🎁 هدية: لا تضع فاتورة بأسعار داخل الطلب');
+  if (code) lines.push(`رمز استلام الزبون: ${code}`);
+  return lines.join('\n');
+}
+
+// ---------- جرد المخزون: عدّ فعلي يصحّح مخزون المنتج/المتغير ----------
+export function applyStocktake(products, counts) {
+  const out = (products || []).map(p => normalizeProduct(JSON.parse(JSON.stringify(p))));
+  const changes = [];
+  for (const c of (counts || [])) {
+    const p = out.find(x => x.id === c.id); if (!p) continue;
+    const counted = parseAmount(c.counted);
+    if (counted === null || !Number.isInteger(counted) || counted < 0 || counted > 1e6) continue;
+    if (c.variantIndex === null || c.variantIndex === undefined) {
+      if (p.stock !== counted) { changes.push({ id: p.id, name: p.name, from: p.stock, to: counted });
+        p.stock = counted; }
+    } else {
+      const v = (p.variants || [])[c.variantIndex]; if (!v) continue;
+      if (v.stock !== counted) { changes.push({ id: p.id,
+        name: p.name + (v.color || v.size ? ' — ' + [v.color, v.size].filter(Boolean).join(' ') : ''),
+        from: v.stock, to: counted }); v.stock = counted; }
+    }
+  }
+  return { products: out, changes };
 }
