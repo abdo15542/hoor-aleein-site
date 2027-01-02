@@ -1129,3 +1129,273 @@ export function validateSettingsImport(obj, currentOwnerEmail = '') {
       coupons: coupons.length, admins: admins.length, reviews: reviews.length, qa: qa.length,
       pickup: value.pickup.enabled, exportedAt: cleanText(String(obj.exportedAt || ''), 40) } };
 }
+
+// ---------- استيراد/تصدير منتجات CSV + تعديل أسعار جماعي (أدمن) ----------
+// الهدف: المالك يدخل منتجات كثيرة دفعة واحدة من ملف، بلا اختراع سعر/مخزون:
+// الخلية الفارغة تبقى null («يُؤكد عند الطلب»)، والدمج بـSKU أو الاسم+القسم،
+// وصور/متغيرات المنتج القائم لا تُمسح إن لم تكن في الملف.
+export function parseCsv(text) {
+  const s = String(text || '').replace(/^\ufeff/, '');
+  if (!s.trim()) return [];
+  const firstLine = s.split(/\r?\n/, 1)[0];
+  const delim = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (quoted) {
+      if (ch === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === delim) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && s[i + 1] === '\n') i++;
+      row.push(cell); cell = '';
+      if (row.some(c => c.trim() !== '')) rows.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  row.push(cell);
+  if (row.some(c => c.trim() !== '')) rows.push(row);
+  return rows;
+}
+const CSV_HEADERS = {
+  name: ['الاسم', 'اسم المنتج', 'المنتج', 'name', 'product'],
+  cat: ['القسم', 'قسم', 'cat', 'category'],
+  price: ['السعر', 'سعر', 'price'],
+  oldPrice: ['السعر قبل الخصم', 'قبل الخصم', 'oldprice', 'old price'],
+  stock: ['المخزون', 'مخزون', 'الكمية', 'stock', 'qty'],
+  sku: ['sku', 'الرمز', 'رمز المنتج'],
+  unit: ['وحدة البيع', 'الوحدة', 'unit'],
+  spec: ['المواصفات', 'مواصفات', 'spec'],
+  material: ['الخامة', 'خامة', 'material'],
+  desc: ['الوصف', 'وصف', 'desc', 'description'],
+  img: ['رابط الصورة', 'الصورة', 'img', 'image'],
+  active: ['معروض', 'ظاهر', 'active', 'visible'],
+  isNew: ['جديد', 'isnew', 'new'],
+};
+const csvHeaderKey = h => {
+  const n = normalizeAr(cleanText(String(h || ''), 40));
+  for (const [k, aliases] of Object.entries(CSV_HEADERS))
+    if (aliases.some(a => normalizeAr(a) === n)) return k;
+  return null;
+};
+const catFromText = v => {
+  const t = cleanText(String(v || ''), 60);
+  if (!t) return null;
+  if (CATEGORIES.some(c => c.id === t)) return t;
+  if (CAT_ALIAS[t]) return CAT_ALIAS[t];
+  const n = normalizeAr(t);
+  const hit = CATEGORIES.find(c => normalizeAr(c.name) === n
+    || normalizeAr(c.name).includes(n) || n.includes(normalizeAr(c.name)));
+  return hit ? hit.id : null;
+};
+const csvBool = v => {
+  const t = normalizeAr(cleanText(String(v ?? ''), 20));
+  if (!t) return null;
+  if (['نعم', 'اي', 'صح', '1', 'true', 'yes', 'معروض', 'ظاهر'].includes(t)) return true;
+  if (['لا', '0', 'false', 'no', 'مخفي'].includes(t)) return false;
+  return null;
+};
+export function productsCsv(products) {
+  const head = ['الاسم', 'القسم', 'السعر', 'السعر قبل الخصم', 'المخزون', 'SKU',
+    'وحدة البيع', 'المواصفات', 'الخامة', 'الوصف', 'رابط الصورة', 'معروض', 'جديد'];
+  const rows = (products || []).map(p => [p.name, catName(p.cat), p.price ?? '',
+    p.oldPrice ?? '', p.stock ?? '', p.sku || '', p.unit || 'قطعة', p.spec || '',
+    p.material || '', p.desc || '',
+    (p.img && String(p.img).startsWith('https://')) ? p.img : '',
+    p.active !== false ? 'نعم' : 'لا', p.isNew ? 'نعم' : 'لا'].map(csvCell).join(','));
+  return [head.map(csvCell).join(','), ...rows].join('\n');
+}
+export function importProductsCsv(text, existing = [], idGen = null) {
+  const rows = parseCsv(text);
+  const errors = [];
+  if (rows.length < 2) return { ok: false, errors: ['الملف فارغ أو بلا صفوف منتجات'],
+    products: existing, summary: { added: 0, updated: 0, skipped: 0 } };
+  const head = rows[0].map(csvHeaderKey);
+  if (!head.includes('name'))
+    return { ok: false, errors: ['لا عمود «الاسم» في الملف — صدّر المنتجات أولاً واستعمل نفس الأعمدة'],
+      products: existing, summary: { added: 0, updated: 0, skipped: 0 } };
+  if (rows.length - 1 > 500)
+    return { ok: false, errors: ['أكثر من 500 منتج في ملف واحد — قسّمه'],
+      products: existing, summary: { added: 0, updated: 0, skipped: 0 } };
+  const out = (existing || []).map(p => normalizeProduct(JSON.parse(JSON.stringify(p))));
+  let added = 0, updated = 0, skipped = 0, seq = 0;
+  const bySku = sku => sku ? out.find(p => (p.sku || '').toLowerCase() === sku.toLowerCase()) : null;
+  const byNameCat = (name, cat) => out.find(p =>
+    normalizeAr(p.name) === normalizeAr(name) && (!cat || p.cat === cat));
+  for (let r = 1; r < rows.length; r++) {
+    const raw = {};
+    head.forEach((k, i) => { if (k) raw[k] = cleanText(String(rows[r][i] ?? ''), k === 'desc' ? 500 : 200); });
+    const line = r + 1;
+    if (!raw.name || raw.name.length < 2) { errors.push(`سطر ${line}: اسم المنتج ناقص`); skipped++; continue; }
+    const cat = raw.cat ? catFromText(raw.cat) : null;
+    if (raw.cat && !cat) { errors.push(`سطر ${line}: قسم غير معروف «${raw.cat}»`); skipped++; continue; }
+    const price = raw.price ? parseAmount(raw.price) : null;
+    const oldPrice = raw.oldPrice ? parseAmount(raw.oldPrice) : null;
+    const stock = raw.stock ? parseAmount(raw.stock) : null;
+    if (raw.price && (price === null || price < 0)) { errors.push(`سطر ${line}: سعر غير صحيح`); skipped++; continue; }
+    if (raw.oldPrice && (oldPrice === null || oldPrice < 0)) { errors.push(`سطر ${line}: سعر قبل الخصم غير صحيح`); skipped++; continue; }
+    if (raw.stock && (stock === null || !Number.isInteger(stock) || stock < 0)) { errors.push(`سطر ${line}: مخزون غير صحيح`); skipped++; continue; }
+    const hit = bySku(raw.sku) || byNameCat(raw.name, cat);
+    const base = hit ? JSON.parse(JSON.stringify(hit)) : {
+      id: idGen ? idGen() : ('p-' + Date.now().toString(36) + '-' + (++seq)),
+      name: raw.name, cat: cat || 'kitchen', price: null, stock: null, variants: [] };
+    if (!hit && !cat) { errors.push(`سطر ${line}: منتج جديد بلا قسم معروف`); skipped++; continue; }
+    base.name = raw.name;
+    if (cat) base.cat = cat;
+    if (raw.price) base.price = price;
+    if (raw.oldPrice) base.oldPrice = oldPrice;
+    if (raw.stock) base.stock = stock;
+    if (raw.sku) base.sku = raw.sku;
+    if (raw.unit) base.unit = raw.unit;
+    if (raw.spec) base.spec = raw.spec;
+    if (raw.material) base.material = raw.material;
+    if (raw.desc) base.desc = raw.desc;
+    if (raw.img && raw.img.startsWith('https://')) { base.img = raw.img; base.imgs = [raw.img]; }
+    const act = csvBool(raw.active); if (act !== null) base.active = act;
+    const isn = csvBool(raw.isNew); if (isn !== null) base.isNew = isn;
+    const v = validateProduct(base);
+    if (!v.ok) { errors.push(`سطر ${line}: ${Object.values(v.errors).join('، ')}`); skipped++; continue; }
+    const merged = normalizeProduct({ ...base, ...v.value });
+    if (hit) { out[out.indexOf(hit)] = merged; updated++; }
+    else { out.push(merged); added++; }
+  }
+  return { ok: added + updated > 0, errors, products: out,
+    summary: { added, updated, skipped } };
+}
+// تعديل أسعار جماعي على منتجات مختارة (الظاهرة بالفلتر) — بلا سعر لا يُخترع له سعر
+export function bulkAdjustPrices(products, ids, mode, value) {
+  const v = parseAmount(value);
+  if (v === null || v === 0) return { ok: false, error: 'اكتب مقدار التعديل (موجب للرفع وسالب للخفض)' };
+  if (mode === 'percent' && v <= -100) return { ok: false, error: 'خفض بنسبة 100٪ أو أكثر يصفّر الأسعار — مرفوض' };
+  if (mode !== 'percent' && mode !== 'fixed') return { ok: false, error: 'نوع التعديل غير صحيح' };
+  const idSet = new Set(ids || []);
+  const adj = price => {
+    if (price === null || price === undefined) return null;
+    const next = mode === 'percent' ? price * (1 + v / 100) : price + v;
+    const rounded = Math.round(next * 100) / 100;
+    return rounded > 0 ? rounded : null; // نتيجة صفر/سالبة: لا تُطبق على هذا السعر
+  };
+  let changed = 0, skippedNoPrice = 0, skippedZero = 0;
+  const out = (products || []).map(p => {
+    if (!idSet.has(p.id)) return p;
+    const copy = JSON.parse(JSON.stringify(p));
+    let touched = false, hadPrice = false, zeroed = false;
+    const apply = (obj, key) => {
+      if (obj[key] === null || obj[key] === undefined) return;
+      hadPrice = true;
+      const next = adj(obj[key]);
+      if (next === null) { zeroed = true; return; }
+      if (next !== obj[key]) { obj[key] = next; touched = true; }
+    };
+    apply(copy, 'price');
+    for (const variant of copy.variants || []) apply(variant, 'price');
+    if (copy.oldPrice != null && copy.price != null && copy.oldPrice <= copy.price)
+      copy.oldPrice = null; // خصم لم يعد حقيقياً بعد الرفع — يُحذف لا يُزيَّف
+    if (touched) changed++;
+    else if (!hadPrice) skippedNoPrice++;
+    else if (zeroed) skippedZero++;
+    return normalizeProduct(copy);
+  });
+  return { ok: changed > 0, products: out, summary: { changed, skippedNoPrice, skippedZero },
+    error: changed ? '' : 'لا سعر قابل للتعديل في المنتجات المختارة' };
+}
+
+// ---------- زبائن الأدمن: تجميع حقيقي من الطلبات الواصلة فقط ----------
+export function aggregateCustomers(orders, query = '', sort = 'recent') {
+  const byPhone = new Map();
+  for (const o of orders || []) {
+    const c = o.payload?.customer || {};
+    const key = phoneKey(c.phone);
+    if (key.length < 9) continue;
+    if (!byPhone.has(key)) byPhone.set(key, { phone: c.phone || '', name: c.name || '',
+      city: c.city || '', orders: 0, delivered: 0, cancelled: 0, refunded: 0,
+      paidSum: 0, lastAt: '', lastRef: '', lastStatus: '', items: {} });
+    const g = byPhone.get(key);
+    const at = o.created_at || o.payload?.date || '';
+    g.orders++;
+    if (o.status === 'delivered') g.delivered++;
+    if (o.status === 'cancelled') g.cancelled++;
+    if (o.status === 'refunded') g.refunded++;
+    const dead = ['cancelled', 'refunded'].includes(o.status);
+    const { paid } = deriveStates(o.status, o.payload || {});
+    const amount = o.payload?.pricing?.grand ?? o.payload?.pricing?.itemsTotal;
+    if (paid && !dead && amount != null) g.paidSum += amount;
+    if (!dead) for (const i of o.payload?.items || [])
+      g.items[i.name] = (g.items[i.name] || 0) + (i.qty || 1);
+    if (String(at) >= String(g.lastAt)) {
+      g.lastAt = at; g.lastRef = o.ref || ''; g.lastStatus = o.status || '';
+      if (c.name) g.name = c.name;
+      if (c.city) g.city = c.city;
+      if (c.phone) g.phone = c.phone;
+    }
+  }
+  let list = [...byPhone.values()].map(g => ({ ...g,
+    paidSum: Math.round(g.paidSum * 100) / 100,
+    topItems: Object.entries(g.items).sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([name, qty]) => ({ name, qty })) }));
+  const q = normalizeAr(cleanText(query, 80));
+  if (q) list = list.filter(g => q.split(/\s+/).every(t =>
+    normalizeAr(`${g.name} ${g.city} ${g.phone}`).includes(t)
+    || g.phone.replace(/\D/g, '').includes(t.replace(/\D/g, '') || '\0')));
+  const sorters = {
+    recent: (a, b) => String(b.lastAt).localeCompare(String(a.lastAt)),
+    orders: (a, b) => b.orders - a.orders || String(b.lastAt).localeCompare(String(a.lastAt)),
+    paid: (a, b) => b.paidSum - a.paidSum || String(b.lastAt).localeCompare(String(a.lastAt)),
+    name: (a, b) => String(a.name).localeCompare(String(b.name), 'ar'),
+  };
+  return list.sort(sorters[sort] || sorters.recent);
+}
+
+// ---------- مشاركة السلة برابط: منتجات وكميات فقط، الأسعار من الكتالوج الحي ----------
+export function encodeSharedCart(items) {
+  const compact = (items || []).slice(0, 30)
+    .filter(i => i && typeof i.id === 'string')
+    .map(i => [cleanText(i.id, 60), cleanText(i.color || '', 40),
+      cleanText(i.size || '', 40), Math.max(1, Math.min(99, Math.floor(i.qty) || 1))]);
+  if (!compact.length) return '';
+  const json = JSON.stringify(compact);
+  const b64 = (typeof Buffer !== 'undefined')
+    ? Buffer.from(json, 'utf8').toString('base64')
+    : btoa(String.fromCharCode(...new TextEncoder().encode(json)));
+  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export function decodeSharedCart(code) {
+  try {
+    const s = String(code || '').trim();
+    if (!s || s.length > 4000 || !/^[A-Za-z0-9\-_]+$/.test(s)) return [];
+    const b64 = s.replace(/-/g, '+').replace(/_/g, '/')
+      + '='.repeat((4 - s.length % 4) % 4);
+    const json = (typeof Buffer !== 'undefined')
+      ? Buffer.from(b64, 'base64').toString('utf8')
+      : new TextDecoder().decode(Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)));
+    const arr = JSON.parse(json);
+    if (!Array.isArray(arr)) return [];
+    return arr.slice(0, 30)
+      .filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0])
+      .map(x => ({ id: cleanText(x[0], 60), color: cleanText(String(x[1] || ''), 40),
+        size: cleanText(String(x[2] || ''), 40),
+        qty: Math.max(1, Math.min(99, Math.floor(parseAmount(x[3]) || 1))) }));
+  } catch { return []; }
+}
+
+// ---------- تنبيه سعر على جهاز الزبون: عند تحديد السعر أو انخفاضه ----------
+// watch = {id, price} حيث price هو آخر سعر رآه الزبون (null = لم يُسعَّر بعد).
+// التنبيه مرة واحدة لكل انخفاض، ثم يصبح السعر الجديد هو الأساس.
+export function priceWatchCheck(watches, products) {
+  const alerts = [], next = [];
+  for (const w of watches || []) {
+    if (!w || typeof w.id !== 'string') continue;
+    const p = (products || []).find(x => x.id === w.id);
+    if (!p || p.active === false) { next.push(w); continue; }
+    const cur = effectivePrice(p);
+    const base = (w.price === null || w.price === undefined) ? null : parseAmount(w.price);
+    if (cur !== null && base === null)
+      alerts.push({ id: p.id, name: p.name, kind: 'priced', oldPrice: null, newPrice: cur });
+    else if (cur !== null && base !== null && cur < base)
+      alerts.push({ id: p.id, name: p.name, kind: 'drop', oldPrice: base, newPrice: cur });
+    next.push({ id: w.id, price: cur !== null ? (base === null ? cur : Math.min(base, cur)) : base,
+      at: w.at || '' });
+  }
+  return { alerts, watches: next };
+}

@@ -322,11 +322,12 @@ import { CATEGORIES, SEED_PRODUCTS, Cart, esc, cleanText, validateCheckout, norm
   deliveryCode, productStock, variantPrice, variantStock, variantKey, priceLabel,
   fmtMoney, catName, firstAvailableVariant, validateReview, normalizeReview,
   reviewSummary, eligibleReviewOrder, validateAddress, addressKey,
-  discountPct, validateQuestion, normalizeQa, compareRows, searchSuggestions,
+  effectivePrice, discountPct, validateQuestion, normalizeQa, compareRows, searchSuggestions,
   deliveryCities, buildInvoiceText,
   normalizeDigits, parseAmount, normalizePhone, validLibyanPhone, checkoutSignature,
   checkoutChanges, parsePriceConfirmationMessage, priceResponseMessage,
-  parsePriceResponseMessage, normalizePickup, parseSettingsRows, productImages, validateSupport }
+  parsePriceResponseMessage, normalizePickup, parseSettingsRows, productImages, validateSupport, encodeSharedCart, decodeSharedCart,
+  priceWatchCheck }
   from './core.js';
 
 const SB = 'https://xodyghjchhkhiqevtpad.supabase.co';
@@ -398,6 +399,8 @@ const cart = new Cart(objArr(store.get('cart', []))
   .filter(i => typeof i.key === 'string' && typeof i.id === 'string'
     && Number.isInteger(i.qty) && i.qty > 0));
 let favs = strArr(store.get('favs', []));
+let priceWatches = objArr(store.get('priceWatches', []))
+  .filter(w => typeof w.id === 'string');
 let recentViewed = strArr(store.get('recent', []));
 let recentSearches = strArr(store.get('recentSearches', []));
 let myOrders = objArr(store.get('myorders', [])).filter(o => typeof o.code === 'string');
@@ -451,8 +454,9 @@ function updateBadges() {
   const unread = notifications.filter(n => !n.read).length;
   const nb = $('#notifBadge'); nb.textContent = unread; nb.hidden = !unread;
 }
-function notify(title, body, ref) {
+function notify(title, body, ref, link) {
   notifications = [{ id: Date.now() + Math.random(), title, body, ref: ref || '',
+    link: link || '',
     at: new Date().toISOString(), read: false }, ...notifications].slice(0, 100);
   store.set('notifications', notifications); updateBadges();
   if (ADMIN_APP && window.Native?.notify) { try { Native.notify(title, body); } catch {} return; }
@@ -622,6 +626,15 @@ function applySettings(data, fromCache) {
     ? 'حُدّثت سلتك: منتج لم يعد معروضاً أُزيل منها'
     : 'حُدّثت كمية في سلتك حسب المتوفر الآن'), 600);
   compareIds = compareIds.filter(id => { const p = prod(id); return p && p.active !== false; });
+  if (!ADMIN_APP && !fromCache && priceWatches.length) {
+    const checked = priceWatchCheck(priceWatches, products);
+    priceWatches = checked.watches; store.set('priceWatches', priceWatches);
+    for (const a of checked.alerts) notify(
+      a.kind === 'priced' ? 'حُدّد سعر منتج تراقبه' : 'انخفض سعر منتج تراقبه',
+      a.kind === 'priced' ? `${a.name}: صار سعره ${money(a.newPrice)}`
+        : `${a.name}: من ${money(a.oldPrice)} إلى ${money(a.newPrice)}`,
+      '', '#/product/' + encodeURIComponent(a.id));
+  }
   store.set('compare', compareIds);
   saveCart();
   updateNetBar();
@@ -914,6 +927,7 @@ function vProduct(id) {
     <button class="btn ghost" data-fav="${esc(p.id)}">${favs.includes(p.id) ? 'في المفضلة ✓' : 'أضف للمفضلة'}</button>
     <button class="btn ghost" data-share="${esc(p.id)}" type="button">مشاركة المنتج</button>
     <button class="btn ghost" data-compare="${esc(p.id)}" type="button">${compareIds.includes(p.id) ? 'في المقارنة ✓' : 'أضف للمقارنة'}</button>
+    <button class="btn ghost" data-pricewatch="${esc(p.id)}" type="button">${priceWatches.some(w => w.id === p.id) ? 'تنبيه السعر مفعّل ✓' : (effectivePrice(p) === null ? 'نبّهني عند تحديد السعر' : 'نبّهني عند انخفاض السعر')}</button>
    </div>
    ${productStock(p) === 0 ? `<div class="panel" style="margin-top:16px"><h3>نفد من المخزون</h3>
     <p style="color:var(--muted);font-size:14px;margin-bottom:10px">اترك رقم هاتفك ويتواصل معك المجمع عند توفره.</p>
@@ -1188,6 +1202,7 @@ function vCart() {
      : `<p class="err">${esc(cc?.error || '')}</p>`) : ''}</div></div>
    ${totalsHTML(t, customer.city)}
    <p class="note">رسوم التوصيل النهائية حسب مدينتك عند إتمام الطلب. الأسعار غير المؤكدة يؤكدها المجمع معك قبل التجهيز.</p>
+   <button class="btn ghost block" id="shareCart" type="button" style="margin-bottom:10px">مشاركة هذه السلة برابط</button>
    <a class="btn block" href="#/checkout">إتمام الطلب ←</a>
    <a class="btn ghost block" href="#/search" style="margin-top:10px">متابعة التسوق</a>
   </div></div>`;
@@ -2160,7 +2175,8 @@ function vNotifications() {
      <div style="flex:1"><b>${esc(n.title)}</b>
       <div style="color:var(--muted);font-size:14px">${esc(n.body)}</div>
       <small style="color:var(--muted)">${esc(fmtDate(n.at))}</small></div>
-     ${n.ref ? `<a class="chip" href="#/order/${encodeURIComponent(n.ref)}">طلبك</a>` : ''}
+     ${n.link ? `<a class="chip" href="${esc(n.link)}">عرض المنتج</a>`
+      : n.ref ? `<a class="chip" href="#/order/${encodeURIComponent(n.ref)}">طلبك</a>` : ''}
     </div>`).join('')
     : '<div class="empty">لا إشعارات بعد — تحديثات طلباتك تظهر هنا.</div>'}
    ${notifications.length ? '<button class="btn ghost" id="notifRead" style="margin-top:14px">تعليم الكل كمقروء</button>' : ''}
@@ -2296,9 +2312,9 @@ function route(keepScroll) {
     <a class="btn" href="#/">الرئيسية</a> <a class="btn ghost" href="#/search">كل المنتجات</a></div>`;
   app.innerHTML = html;
   renderNav(path); updateBadges(); renderCmpBar(); if (!keepScroll) window.scrollTo(0, 0);
-  bind(path);
+  bind(path, q);
 }
-function bind(path) {
+function bind(path, q) {
   const sf = $('#searchForm');
   if (sf) sf.addEventListener('submit', e => {
     e.preventDefault();
@@ -2349,6 +2365,32 @@ function bind(path) {
   }
   if (path.startsWith('product/')) bindProduct(safeDecode(path.slice(8)));
   if (path === 'cart') {
+    const sharedCode = q?.get('shared') || '';
+    if (sharedCode && store.get('lastSharedCart', '') !== sharedCode) {
+      store.set('lastSharedCart', sharedCode);
+      let added = 0, missing = 0;
+      for (const i of decodeSharedCart(sharedCode)) {
+        const p = prod(i.id);
+        if (!p || p.active === false || productStock(p) === 0) { missing++; continue; }
+        const exact = p.variants.find(x => (x.color || '') === i.color && (x.size || '') === i.size);
+        const v = (exact && variantStock(p, exact) !== 0) ? exact : firstAvailableVariant(p);
+        const r = cart.add(p, v, i.qty);
+        if (r.ok) added++; else missing++;
+      }
+      saveCart();
+      history.replaceState(null, '', location.pathname + location.search + '#/cart');
+      if (added) { toast(missing ? `أُضيف ${added} من السلة المشتركة — و${missing} غير متوفر الآن`
+        : 'أُضيفت السلة المشتركة إلى سلتك ✓'); route(true); return; }
+      toast('منتجات السلة المشتركة غير متوفرة الآن');
+    }
+    const shareBtn = $('#shareCart');
+    if (shareBtn) shareBtn.onclick = () => {
+      const code = encodeSharedCart(cart.toJSON());
+      if (!code) { toast('سلتك فارغة'); return; }
+      const url = location.origin + location.pathname + '#/cart?shared=' + code;
+      if (navigator.share) navigator.share({ title: 'سلة من ' + STORE, url }).catch(() => {});
+      else copyText(url);
+    };
     const apply = $('#applyCoupon');
     if (apply) apply.onclick = () => {
       const code = normalizeDigits($('#coupon').value).trim().toUpperCase();
@@ -2472,6 +2514,21 @@ document.addEventListener('click', e => {
     else if (compareIds.length >= 3) { toast('المقارنة لثلاثة منتجات كحد أقصى — أزل واحداً أولاً'); return; }
     else { compareIds = [...compareIds, id]; toast('أُضيف للمقارنة ✓'); }
     store.set('compare', compareIds); route(true); return;
+  }
+  const pw = e.target.closest('[data-pricewatch]');
+  if (pw) {
+    const p = prod(pw.dataset.pricewatch); if (!p) return;
+    if (priceWatches.some(w => w.id === p.id)) {
+      priceWatches = priceWatches.filter(w => w.id !== p.id);
+      toast('أُلغي تنبيه السعر لهذا المنتج');
+    } else {
+      priceWatches = [...priceWatches, { id: p.id, price: effectivePrice(p),
+        at: new Date().toISOString() }].slice(-50);
+      toast(effectivePrice(p) === null
+        ? 'سننبّهك هنا عند تحديد سعر هذا المنتج ✓'
+        : 'سننبّهك هنا عند انخفاض سعر هذا المنتج ✓');
+    }
+    store.set('priceWatches', priceWatches); route(true); return;
   }
   const share = e.target.closest('[data-share]');
   if (share) {
